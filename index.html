@@ -2601,6 +2601,7 @@ html,body{height:100vh!important;overflow:hidden!important}
 .capital-mp-modal .btn.yes:hover:not(:disabled){background:#8190ff!important}
 .capital-mp-modal .btn.no{background:#202a38!important;border-color:#354357!important}
 .capital-mp-modal .btn:disabled{opacity:.35;cursor:not-allowed}
+.capital-mp-error-code{display:block;margin-top:8px;color:#ff9ba7;font-size:10px;font-weight:800;letter-spacing:.04em}
 .capital-mp-code{
   font-size:34px;
   font-weight:1000;
@@ -5189,14 +5190,41 @@ html[lang] #gameWrap .board > .tile.corner .corner-label span{
     return mpSupabaseLoading;
   }
 
+  function mpIsTransientSupabaseError(error){
+    const code=String(error?.code||"").toUpperCase();
+    const status=Number(error?.status||error?.statusCode||error?.context?.status||0);
+    const message=String(error?.message||error||"");
+    return [408,425,429,500,502,503,504].includes(status)
+      ||["PGRST000","57014","08000","08003","08006","ECONNRESET","ECONNREFUSED","ETIMEDOUT"].includes(code)
+      ||/failed to fetch|network error|connection refused|temporarily unavailable|gateway timeout|service unavailable|supabase-subscribe-timeout/i.test(message);
+  }
+  async function mpRetryTransientSupabase(operation,attempts=3){
+    let lastError=null;
+    for(let attempt=0;attempt<attempts;attempt++){
+      try{return await operation();}
+      catch(error){
+        lastError=error;
+        if(attempt===attempts-1||!mpIsTransientSupabaseError(error))throw error;
+        await new Promise(resolve=>setTimeout(resolve,500*Math.pow(2,attempt)));
+      }
+    }
+    throw lastError||new Error("Supabase request failed");
+  }
+
   function mpEnsureSupabaseAuth(){
     if(mpSupabaseAuthTask)return mpSupabaseAuthTask;
     mpSupabaseAuthTask=mpLoadSupabase().then(async client=>{
-      const {data,error}=await client.auth.getSession();
-      if(error)throw error;
+      const {data}=await mpRetryTransientSupabase(async()=>{
+        const result=await client.auth.getSession();
+        if(result.error)throw result.error;
+        return result;
+      });
       if(data?.session?.user)return data.session.user;
-      const signed=await client.auth.signInAnonymously();
-      if(signed.error)throw signed.error;
+      const signed=await mpRetryTransientSupabase(async()=>{
+        const result=await client.auth.signInAnonymously();
+        if(result.error)throw result.error;
+        return result;
+      });
       if(!signed.data?.user)throw new Error("Supabase did not return an anonymous user");
       return signed.data.user;
     }).finally(()=>{mpSupabaseAuthTask=null;});
@@ -5548,13 +5576,16 @@ html[lang] #gameWrap .board > .tile.corner .corner-label span{
           const cancel=()=>finish(new Error("cancelled"));
           mp.cancelSubscribe=cancel;
           timer=setTimeout(()=>finish(new Error("supabase-subscribe-timeout")),deadlineMs);
-          channel.subscribe(status=>{
+          channel.subscribe((status,subscribeError)=>{
             if(!current())return;
             if(status==="SUBSCRIBED"){
               mpHandleChannelStatus(status);finish();
             }else if(["CHANNEL_ERROR","TIMED_OUT","CLOSED"].includes(status)){
               mp.connected=false;
-              if(!settled)finish(new Error(status));else mpHandleChannelStatus(status);
+              const failure=new Error(`${status}: ${String(subscribeError?.message||subscribeError||"Realtime authorization or transport failed")}`);
+              failure.code=subscribeError?.code||status;
+              failure.status=subscribeError?.status;
+              if(!settled)finish(failure);else mpHandleChannelStatus(status);
             }
           });
         });
@@ -5621,14 +5652,19 @@ html[lang] #gameWrap .board > .tile.corner .corner-label span{
     const msg=String(err?.message||err||"");
     const sdk=/SDK could not load/i.test(msg);
     const anonymousDisabled=/anonymous_provider_disabled|anonymous sign-in.*disabled|anonymous sign-ins.*disabled/i.test(msg);
+    const status=Number(err?.status||err?.statusCode||0);
+    const accessDenied=status===401||status===403||/permission denied|not authorized|unauthorized|rls/i.test(msg);
+    const timedOut=status===408||status===504||/timeout|timed out|timed-out|channel_error|temporarily unavailable|connection refused|failed to fetch/i.test(msg);
+    const code=String(err?.code||"").trim();
     const head=anonymousDisabled?"Anonymous sign-in is not enabled for this game yet.":sdk?"The multiplayer library could not load.":"Could not connect to multiplayer.";
-    const body=anonymousDisabled?"The project owner needs to enable Anonymous Sign-Ins in Supabase Auth settings, then try again.":"Check your connection and try again. If it continues, the multiplayer service may be temporarily unavailable.";
+    const body=anonymousDisabled?"Enable Anonymous Sign-Ins in Supabase Auth settings, then try again.":accessDenied?"Supabase denied room access. Check anonymous sign-in and the room membership / Realtime policies.":timedOut?"Supabase did not answer in time. The game will retry temporary Auth and database errors; use Retry to reconnect.":"Check the connection and try again. Supabase returned: "+(msg||"unknown connection error");
+    const detail=code&&code!==msg?`<small class="capital-mp-error-code">${escapeHtml(code)}${status?` · HTTP ${status}`:""}</small>`:status?`<small class="capital-mp-error-code">HTTP ${status}</small>`:"";
     modalOpen=true;modalKind="mpError";updateBadge();
     modalRoot.innerHTML=`<div class="modal-bg capital-mp-bg"><div class="modal capital-mp-modal" role="dialog" aria-modal="true">
       <div style="font-size:11px;letter-spacing:.16em;color:#ff8a96;font-weight:900">${"CONNECTION FAILED"}</div>
       <h3 style="margin:6px 0 6px">${escapeHtml(String(room||""))}</h3>
       <p style="margin:0 0 4px;color:#dbe2ec;line-height:1.5">${escapeHtml(head)}</p>
-      <p style="margin:0;font-size:12px;color:#8d9ab0;line-height:1.5">${escapeHtml(body)}</p>
+      <p style="margin:0;font-size:12px;color:#8d9ab0;line-height:1.5;overflow-wrap:anywhere">${escapeHtml(body)}</p>${detail}
       <div class="modal-btns" style="margin-top:16px">
         <button class="btn no" id="mpErrLeave">${"Back"}</button>
         <button class="btn yes" id="mpErrRetry">${"Try again"}</button>
@@ -5676,7 +5712,7 @@ html[lang] #gameWrap .board > .tile.corner .corner-label span{
       // player staring at the menu while those requests are in flight.
       mpShowLobby({connecting:true});
       await mpEnsureSupabaseAuth();
-      const remainsOwner=await mpEnsureRoomMembership(host,restoreSession);
+      const remainsOwner=await mpRetryTransientSupabase(()=>mpEnsureRoomMembership(host,restoreSession),3);
       mpSecureRoomAuth=remainsOwner!=="legacy";
       if(remainsOwner===false){
         mp.host=false;mp.restorePending=false;mp.hostId=null;mp.members=[];mpPersistSession();
