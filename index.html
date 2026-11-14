@@ -4196,6 +4196,22 @@ html[lang] #gameWrap .board > .tile.corner .corner-label span{
 .capital-build-control.sell-one{background:#5c3db4!important}.capital-build-control.sell-all{background:#7045d5!important}.capital-build-control:hover{filter:brightness(1.12)!important}
 .capital-property-other-actions{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px}
 @media(max-width:560px){.capital-build-control{min-height:36px!important}}
+/* Phone fit: keep controls easy to tap and panels comfortable after the
+   square board has been scaled to a narrow viewport. */
+@media(max-width:600px){
+  #gameWrap{padding:8px 8px calc(18px + env(safe-area-inset-bottom))!important}
+  #gameWrap .topbar{align-items:flex-start;flex-wrap:wrap;row-gap:8px!important}
+  #gameWrap .topbar-right{width:100%;justify-content:flex-start!important;gap:6px!important}
+  #gameWrap .topbar-right .btn,#gameWrap #capitalTopbarTools .btn{min-height:42px!important}
+  #gameWrap .layout{gap:10px!important}
+  #gameWrap .side .panel{padding:12px!important;border-radius:12px!important}
+  #gameWrap .player-row{min-height:46px!important;gap:8px!important}
+  #gameWrap .action-panel .btn,#gameWrap .capital-prop-chip{min-height:44px!important}
+  #modalRoot .capital-mp-modal .btn{min-height:44px!important}
+}
+.capital-room-lobby.is-connecting .capital-room-kicker:before{animation:capitalConnectPulse 1.1s ease-in-out infinite}
+@keyframes capitalConnectPulse{50%{opacity:.35;box-shadow:0 0 2px #62dfa4}}
+@media(prefers-reduced-motion:reduce){.capital-room-lobby.is-connecting .capital-room-kicker:before{animation:none}}
 </style>
 
 <link rel="stylesheet" href="board-2d-photo.css?v=capital-go-flags-1">
@@ -5293,14 +5309,15 @@ html[lang] #gameWrap .board > .tile.corner .corner-label span{
     };
     const lobbyDie=(top,front,right)=>`<span class="capital-lobby-die">${lobbyDieFace(front,"front")}${lobbyDieFace(right,"right")}${lobbyDieFace(top,"top")}</span>`;
     const ownCount=members.length;
-    const ready=!preview&&mp.host&&ownCount>=2;
-    const status=preview?"Offline preview · sample players and room code. No room is created and no data is sent.":ownCount<2?"Invite at least one friend to start the game.":mp.host?"You can start now or invite a few more friends first.":"The host will start the game when the table is ready.";
+    const connecting=!!options.connecting;
+    const ready=!preview&&!connecting&&mp.connected&&mp.host&&ownCount>=2;
+    const status=preview?"Offline preview · sample players and room code. No room is created and no data is sent.":connecting?"Connecting securely to the room… This may take a few seconds.":ownCount<2?"Invite at least one friend to start the game.":mp.host?"You can start now or invite a few more friends first.":"The host will start the game when the table is ready.";
     const roster=members.map((m,i)=>`<div class="capital-room-player" style="--seat-color:${PLAYER_COLORS[i]||PLAYER_COLORS[0]}"><span class="capital-room-avatar" aria-hidden="true">${escapeHtml(String(m.name||"Player").trim().charAt(0).toUpperCase()||"P")}</span><span class="capital-room-player-copy"><strong>${escapeHtml(m.name||"Player")}</strong><small>${m.host?`<span class="capital-room-host">Host</span>`:"Player"}${m.clientId===mp.clientId?` · <span class="capital-room-you">You</span>`:""}</small></span><span class="capital-room-seat">${String(i+1).padStart(2,"0")}</span></div>`).join("");
     const emptySeats=Array.from({length:Math.max(0,8-ownCount)},(_,i)=>`<div class="capital-room-empty"><span aria-hidden="true">＋</span><span>Open seat ${ownCount+i+1}</span></div>`).join("");
-    modalRoot.innerHTML=`<div class="modal-bg capital-mp-bg capital-room-bg"><section class="modal capital-mp-modal capital-room-lobby" role="dialog" aria-modal="true" aria-labelledby="capitalRoomTitle">
+    modalRoot.innerHTML=`<div class="modal-bg capital-mp-bg capital-room-bg"><section class="modal capital-mp-modal capital-room-lobby${connecting?" is-connecting":""}" role="dialog" aria-modal="true" aria-labelledby="capitalRoomTitle">
       <main class="capital-room-main">
         <div><div class="capital-room-brand"><span class="capital-room-brand-mark" aria-hidden="true">♟</span><span>CAPITAL<small>BUY · BUILD · TRADE · WIN</small></span></div>
-          <header class="capital-room-intro"><span class="capital-room-kicker">${preview?"Lobby preview":"Multiplayer room"}</span><h2 id="capitalRoomTitle">Gather around the table.</h2><p>Bring your friends in, check the rules, and start building an empire together.</p></header>
+          <header class="capital-room-intro"><span class="capital-room-kicker">${preview?"Lobby preview":connecting?"Connecting":"Multiplayer room"}</span><h2 id="capitalRoomTitle">${connecting?"Opening your game…":"Gather around the table."}</h2><p>${connecting?"Your room is being prepared. You can stay here while the connection starts.":"Bring your friends in, check the rules, and start building an empire together."}</p></header>
           <div class="capital-lobby-board" aria-hidden="true">
             <div class="capital-lobby-tile corner"><span>START</span><small>+ $200</small></div><div class="capital-lobby-tile gold"><span>Merchant</span><small>$220</small></div><div class="capital-lobby-tile pink"><span>CHANCE</span><small>Draw</small></div><div class="capital-lobby-tile gold"><span>Bank Ave.</span><small>$220</small></div><div class="capital-lobby-tile corner"><span>VACATION</span></div>
             <div class="capital-lobby-tile blue"><span>Airport</span><small>$200</small></div><div class="capital-lobby-tile green"><span>Water Co.</span><small>$150</small></div><div class="capital-lobby-tile pink"><span>Surprise</span><small>Draw</small></div>
@@ -5654,6 +5671,10 @@ html[lang] #gameWrap .board > .tile.corner .corner-label span{
       mp.hostId=host?mp.clientId:null;
       mpStopHostWatch();
       mpPersistSession();
+      // Render a responsive lobby immediately. Supabase auth and realtime
+      // subscription can take several seconds on a cold start; never leave the
+      // player staring at the menu while those requests are in flight.
+      mpShowLobby({connecting:true});
       await mpEnsureSupabaseAuth();
       const remainsOwner=await mpEnsureRoomMembership(host,restoreSession);
       mpSecureRoomAuth=remainsOwner!=="legacy";
@@ -5925,7 +5946,7 @@ html[lang] #gameWrap .board > .tile.corner .corner-label span{
     }
   }
   function mpStartGame(){
-    if(!mp.active||!mp.host||mpMembersSorted().length<2)return;
+    if(!mp.active||mp.connecting||!mp.connected||!mp.host||mpMembersSorted().length<2)return;
     mp.matchId=Date.now().toString(36)+"-"+mp.clientId;mp.authorityTerm=0;
     mp.members=mpMembersSorted();mp.pendingStart=mp.members;mpPersistSession();mpSend({kind:"start",members:mp.members,startingMoney:selectedStartingMoney,settings:gameSettings});clearModal();modalOpen=false;modalKind=null;startGame(selectedStartingMoney);
   }
@@ -10681,9 +10702,9 @@ function tileLabel(t){return tileEN[t.id]||t.name;}
     const n=String(profileGet().name||"").trim().slice(0,16);
     return n||"";
   }
-  /* The resume button is a shortcut, never a gate. It only appears when there is
-     a recent room, and pressing it just opens the normal join dialog with the
-     code already filled in - the same path as typing the code by hand. */
+  /* Returning to a previous room is explicit. Silently restoring a local
+     session on page load can occupy the multiplayer controls before the player
+     has a chance to create or join the room they actually want. */
   function profileRenderResume(){
     const btn=document.getElementById("btnResumeRoom");
     if(!btn)return;
@@ -10706,6 +10727,8 @@ function tileLabel(t){return tileEN[t.id]||t.name;}
     if(resume)resume.addEventListener("click",()=>{
       const room=profileRoom();
       if(!room)return;
+      const stored=mpStoredSessionUsable();
+      if(stored&&stored.room===room){mpConnect(room,!!stored.host,stored.name||profileNickname()||"Player",true);return;}
       mpJoin(room,profileNickname());
     });
     profileRenderResume();
@@ -13292,7 +13315,9 @@ document.addEventListener("keydown",e=>{
     try{mpInstallButtons();}catch(e){console.error("CAPITAL multiplayer init error",e);}
     try{mpBootstrapTransport();}catch(e){console.error("CAPITAL multiplayer transport init error",e);}
     try{syncActionPanel();}catch(e){}
-    try{setTimeout(()=>{const session=mpStoredSessionUsable();if(session&&session.room){mpConnect(session.room,!!session.host,session.name||"Player",true);}},250);}catch(e){console.error("CAPITAL multiplayer restore error",e);}
+    // Do not auto-rejoin here. A stale session used to grab the multiplayer
+    // controls on every page load and made Create game appear unresponsive.
+    // The menu's Return to room button still restores a valid saved session.
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",capitalInit,{once:true});
   else capitalInit();
