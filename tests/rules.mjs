@@ -6,7 +6,7 @@
 //
 // The game files are served to the browser straight from disk through
 // Playwright's request interception, and a test hook is spliced into the
-// served copy of index.html only. The game itself never contains the hook.
+// served copy of js/app/main.js only. The game itself never contains the hook.
 // Set CHROME_PATH to use another Chromium, PLAYWRIGHT_MODULE for an external
 // Playwright install, and SOAK_MS to change the length of the bot soak test.
 import fs from 'node:fs';
@@ -19,7 +19,8 @@ const modulePath = process.env.PLAYWRIGHT_MODULE;
 const { chromium } = await import(modulePath ? pathToFileURL(modulePath).href : 'playwright');
 
 const ORIGIN = 'http://capital.test';
-const MARKER = '  window.Capital={';
+const MARKER = '\nwindow.Capital={';
+const HOOKED = '/js/app/main.js';
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
   '.wav': 'audio/wav', '.mp3': 'audio/mpeg', '.png': 'image/png', '.svg': 'image/svg+xml' };
 
@@ -56,10 +57,10 @@ await context.route('**/*', route => {
   const file = path.join(ROOT, decodeURIComponent(url.pathname));
   if (!file.startsWith(ROOT) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) return route.fulfill({ status: 404, body: '' });
   let body = fs.readFileSync(file);
-  if (url.pathname === '/index.html') {
+  if (url.pathname === HOOKED) {
     const html = body.toString('utf8');
-    assert.ok(html.includes(MARKER), 'test hook marker missing from index.html');
-    body = html.replace(MARKER, hook + '\n' + MARKER);
+    assert.ok(html.includes(MARKER), 'test hook marker missing from ' + HOOKED);
+    body = html.replace(MARKER, '\n' + hook + MARKER);
   }
   return route.fulfill({ body, contentType: TYPES[path.extname(file)] || 'application/octet-stream' });
 });

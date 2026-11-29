@@ -17,7 +17,9 @@ const url=process.env.GAME_URL||'https://capital.test/index.html';
 const diskOrigin=process.env.GAME_URL?null:'https://capital.test';
 const ROOT=new URL('..',import.meta.url).pathname;
 const TYPES={'.html':'text/html','.js':'text/javascript','.css':'text/css','.wav':'audio/wav','.mp3':'audio/mpeg'};
-const source=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
+// The test hook is spliced into the served copy of js/app/main.js, never into the game.
+const source=fs.readFileSync(new URL('../js/app/main.js',import.meta.url),'utf8');
+if(!source.includes('\nwindow.Capital={'))throw new Error('test hook marker missing from js/app/main.js');
 const hook=`window.__moneySeen=[];
 new MutationObserver(records=>{for(const record of records)for(const node of record.addedNodes){
   if(node.nodeType!==1)continue;
@@ -58,7 +60,7 @@ async function page(){
   });
   const p=await context.newPage();
   p.on('pageerror',e=>errors.push(e.message));
-  await p.route('**/index.html',r=>r.fulfill({contentType:'text/html',body:source.replace('  window.Capital={',hook+'\n  window.Capital={')}));
+  await p.route('**/js/app/main.js',r=>r.fulfill({contentType:'text/javascript',body:source.replace('\nwindow.Capital={','\n'+hook+'\nwindow.Capital={')}));
   await p.goto(url);await p.waitForFunction(()=>!!window.__test);return p;
 }
 async function wait(p,fn,arg){
