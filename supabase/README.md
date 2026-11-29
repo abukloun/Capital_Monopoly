@@ -18,3 +18,19 @@ by the room owner, and Realtime is limited to members of the matching room.
 
 Room codes are invitations: anyone who knows a valid code can join that room.
 The publishable API key does not grant room access on its own.
+
+## Signed room messages
+
+`migrations/20261129_signed_room_messages.sql` adds `room_keys`. Each browser
+tab makes an ECDSA P-256 key pair, registers the public key there under its own
+anonymous user, and signs every realtime message. Receivers drop any message
+whose signature does not match the key registered for its sender, so a room
+member cannot act for another player or pose as the host. The database's
+registration order also decides the host election.
+
+Signing needs WebCrypto, which browsers only offer on secure pages: https,
+`localhost`, or a file opened from disk. Without the table, or without
+WebCrypto, rooms keep working unsigned and the console says why.
+
+What this does not cover: the host runs the game, so the host is trusted. A
+player who becomes host after a migration is trusted in the same way.

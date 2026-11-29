@@ -4983,7 +4983,7 @@ html[lang] #gameWrap .board > .tile.corner .corner-label span{
     if(!ids.length)return mp.clientId;
     // Plain string sort: stable, and identical on every client because it is
     // the same set of the same opaque ids.
-    return ids.sort()[0];
+    return mpSecElectionOrder(ids)[0];
   }
   function mpIsElectedHost(){return mpElectedHostId()===mp.clientId;}
   function mpStopHostWatch(){
@@ -5179,8 +5179,9 @@ html[lang] #gameWrap .board > .tile.corner .corner-label span{
     if(mpSupabaseLoading)return mpSupabaseLoading;
     mpSupabaseLoading=new Promise((resolve,reject)=>{
       const urls=[
-        "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js",
-        "https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.min.js"
+        "vendor/supabase.js",
+        "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js",
+        "https://unpkg.com/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js"
       ];
       let i=0;
       const next=()=>{
@@ -5261,9 +5262,12 @@ html[lang] #gameWrap .board > .tile.corner .corner-label span{
       const channel=mp.channel;
       const message={...payload,_capitalTs:Date.now(),_capitalSender:mp.clientId,
         _capitalRoom:mp.room,_capitalMatch:mp.matchId,_capitalTerm:mp.authorityTerm,_capitalSeq:++mp.packetSeq,_capitalSession:mp.transportSession};
-      Promise.resolve(channel.send({type:"broadcast",event:"capital",payload:message})).then(result=>{
+      const onResult=(result,e)=>{
+        if(e){console.warn("CAPITAL send failed",e);if(!mp.host)mpRequestSync();return;}
         if(result!=="ok"&&mp.channel===channel){console.warn("CAPITAL send not acknowledged",result);if(!mp.host)mpRequestSync();}
-      }).catch(e=>{console.warn("CAPITAL send failed",e);if(!mp.host)mpRequestSync();});
+      };
+      if(mpSecActive())mpSecSend(channel,message,onResult);
+      else Promise.resolve(channel.send({type:"broadcast",event:"capital",payload:message})).then(r=>onResult(r,null)).catch(e=>onResult(null,e));
       if(payload.kind==="action"){
         mp.awaitingSnapshot=true;
         mpRequestSync();
@@ -5328,7 +5332,7 @@ html[lang] #gameWrap .board > .tile.corner .corner-label span{
       if(!list.some(x=>x.clientId===mp.clientId))list.push(mpLocalPresence());
       const before=JSON.stringify(mp.members.map(x=>x.clientId).sort());
       mp.members=mpMembersSortedFrom(list);
-      if(!mp.hostId){const host=mp.members.find(m=>m.host);if(host)mp.hostId=String(host.clientId);}
+      if(!mp.hostId){const host=mp.members.find(m=>m.host&&mpSecMayBeHost(m.clientId));if(host)mp.hostId=String(host.clientId);}
       const after=JSON.stringify(mp.members.map(x=>x.clientId).sort());
       if(mp.host&&announce&&before!==after){mpSend({kind:"lobby",members:mp.members});if(modalKind==="mpLobby")mpShowLobby();mpServerDropIfEmpty();}
     }catch(e){console.warn("CAPITAL presence sync failed",e);}
@@ -5566,11 +5570,19 @@ html[lang] #gameWrap .board > .tile.corner .corner-label span{
       const current=()=>mp.active&&mp.transportEpoch===epoch&&mp.channel===channel;
       channel.on("broadcast",{event:"capital"},({payload})=>{
         if(!current()||payload?._capitalSender===mp.clientId)return;
-        try{mpHandle(payload);}catch(e){console.error("CAPITAL message failed",e);if(!mp.host)mpRequestSync();}
+        const deliver=msg=>{
+          if(!current())return;
+          try{mpHandle(msg);}catch(e){console.error("CAPITAL message failed",e);if(!mp.host)mpRequestSync();}
+        };
+        // Signed rooms accept signed messages only; an unsigned one is a forgery
+        // or a stale client, and is dropped either way.
+        if(mpSecActive()){if(payload&&typeof payload._s==="string")mpSecReceive(payload,deliver);return;}
+        deliver(payload);
       });
       for(const event of ["sync","join","leave"]){
         channel.on("presence",{event},()=>{
           if(!current())return;
+          if(event!=="leave"&&mpSecActive())mpSecRefreshKeys();
           mpRefreshMembersFromPresence(!!mp.host);
           if(event==="leave"&&mp.host)mpScheduleRosterCheck();
         });
@@ -5685,6 +5697,153 @@ html[lang] #gameWrap .board > .tile.corner .corner-label span{
       mpConnect(room,host,name);
     });
   }
+  /* ---------- Signed multiplayer messages ----------
+     Realtime broadcast does not tell a receiver who sent a message: the sender
+     id inside it is whatever the sending browser wrote there. On its own that
+     let any room member act on another player's turn, or pose as the host and
+     publish a made-up game state.
+
+     Every tab now makes an ECDSA P-256 key pair whose private half never leaves
+     the browser, and registers the public half in room_keys under its own
+     anonymous Supabase user. Row-level security only lets a user write rows
+     for themselves, so a client id, once registered, is bound to one user and
+     one key. Every message is signed; receivers check the signature against the
+     key registered for the claimed sender and drop anything that does not
+     verify. The registration order (seq, assigned by the database) is also what
+     the host election sorts on, so a late joiner cannot pick an id that sorts
+     first and jump the queue.
+
+     If the database has no room_keys table yet (migration not applied), the
+     room runs exactly as before and the console says so. */
+  const MP_SEC_KEY_ALGO={name:"ECDSA",namedCurve:"P-256"};
+  const MP_SEC_SIGN_ALGO={name:"ECDSA",hash:"SHA-256"};
+  const mpSec={mode:"legacy",room:"",uid:null,ownerId:null,keyPair:null,publicJwk:null,keys:new Map(),refreshTask:null,lastRefreshAt:0,sendChain:Promise.resolve(),recvChain:Promise.resolve()};
+  function mpSecActive(){return mpSec.mode==="secure"&&mpSec.room===mpServerRoomCode();}
+  function mpSecB64(buf){let s="";const b=new Uint8Array(buf);for(let i=0;i<b.length;i++)s+=String.fromCharCode(b[i]);return btoa(s);}
+  function mpSecUnB64(str){const s=atob(String(str||""));const b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);return b;}
+  async function mpSecEnsureKeyPair(){
+    if(mpSec.keyPair)return mpSec.keyPair;
+    const pair=await crypto.subtle.generateKey(MP_SEC_KEY_ALGO,false,["sign","verify"]);
+    mpSec.publicJwk=await crypto.subtle.exportKey("jwk",pair.publicKey);
+    mpSec.keyPair=pair;
+    return pair;
+  }
+  function mpSecIsMissingTable(error){return /42P01|PGRST205|PGRST202|could not find|does not exist/i.test(String(error?.code||"")+" "+String(error?.message||""));}
+  /* Register this tab's key for the room. Returns "secure", or "legacy" when the
+     database predates signed rooms. */
+  async function mpSecRegister(){
+    const code=mpServerRoomCode();
+    mpSec.mode="legacy";mpSec.room=code;mpSec.keys.clear();mpSec.ownerId=null;mpSec.lastRefreshAt=0;
+    if(!window.crypto?.subtle){console.warn("CAPITAL: WebCrypto unavailable, multiplayer messages are unsigned");return "legacy";}
+    const client=await mpLoadSupabase();
+    const {data:authData,error:authError}=await client.auth.getUser();
+    if(authError||!authData?.user)throw authError||new Error("Anonymous sign-in is required");
+    mpSec.uid=authData.user.id;
+    await mpSecEnsureKeyPair();
+    const row={room_code:code,client_id:mp.clientId,user_id:mpSec.uid,public_key:JSON.stringify(mpSec.publicJwk)};
+    let {error}=await client.from("room_keys").upsert(row,{onConflict:"room_code,client_id"});
+    if(error&&mpSecIsMissingTable(error)){
+      console.warn("CAPITAL: room_keys table missing - apply supabase/migrations/20261129_signed_room_messages.sql to sign multiplayer messages");
+      return "legacy";
+    }
+    if(error&&(error.code==="42501"||error.code==="23505")){
+      // This client id is registered to a different user (storage was cleared
+      // since). Take a fresh id rather than fight over the old one.
+      const old=mp.clientId;
+      mp.clientId="c_"+Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>b.toString(36).padStart(2,"0")).join("").slice(0,10);
+      if(mp.hostId===old)mp.hostId=mp.clientId;
+      (mp.members||[]).forEach(m=>{if(m.clientId===old)m.clientId=mp.clientId;});
+      mpPersistSession();
+      row.client_id=mp.clientId;
+      ({error}=await client.from("room_keys").upsert(row,{onConflict:"room_code,client_id"}));
+    }
+    if(error)throw error;
+    mpSec.mode="secure";
+    await mpSecRefreshKeys(true);
+    return "secure";
+  }
+  /* Load every registered key in the room, plus the room owner. Throttled: an
+     unknown sender triggers at most one reload a second. */
+  function mpSecRefreshKeys(force=false){
+    if(mpSec.refreshTask)return mpSec.refreshTask;
+    if(!force&&Date.now()-mpSec.lastRefreshAt<1000)return Promise.resolve(false);
+    const code=mpSec.room;
+    mpSec.refreshTask=(async()=>{
+      const client=await mpLoadSupabase();
+      const [{data:rows,error},{data:room}]=await Promise.all([
+        client.from("room_keys").select("client_id,user_id,public_key,seq").eq("room_code",code),
+        client.from("rooms").select("owner_id").eq("code",code).limit(1)
+      ]);
+      if(error)throw error;
+      if(code!==mpSec.room)return false;
+      mpSec.ownerId=room?.[0]?.owner_id||null;
+      for(const r of rows||[]){
+        const known=mpSec.keys.get(r.client_id);
+        if(known&&known.raw===r.public_key&&known.userId===r.user_id){known.seq=Number(r.seq)||0;continue;}
+        try{
+          const key=await crypto.subtle.importKey("jwk",JSON.parse(r.public_key),MP_SEC_KEY_ALGO,false,["verify"]);
+          mpSec.keys.set(r.client_id,{key,raw:r.public_key,userId:r.user_id,seq:Number(r.seq)||0});
+        }catch(e){console.warn("CAPITAL: unusable key for",r.client_id,e);}
+      }
+      return true;
+    })().catch(e=>{console.warn("CAPITAL key refresh failed",e);return false;}).finally(()=>{mpSec.lastRefreshAt=Date.now();mpSec.refreshTask=null;});
+    return mpSec.refreshTask;
+  }
+  /* Sign and send in call order: signing is asynchronous, and the game relies on
+     messages from one sender arriving in the order they were sent. */
+  function mpSecSend(channel,message,onResult){
+    const body=JSON.stringify(message);
+    const pair=mpSec.keyPair;
+    mpSec.sendChain=mpSec.sendChain.then(async()=>{
+      const sig=await crypto.subtle.sign(MP_SEC_SIGN_ALGO,pair.privateKey,new TextEncoder().encode(body));
+      const result=await channel.send({type:"broadcast",event:"capital",payload:{_capitalSender:message._capitalSender,_s:body,_g:mpSecB64(sig)}});
+      onResult(result,null);
+    }).catch(e=>onResult(null,e));
+  }
+  async function mpSecVerify(payload){
+    const sender=String(payload?._capitalSender||"");
+    if(!sender||typeof payload._s!=="string"||typeof payload._g!=="string")return null;
+    const check=async entry=>{
+      if(!entry)return false;
+      try{return await crypto.subtle.verify(MP_SEC_SIGN_ALGO,entry.key,mpSecUnB64(payload._g),new TextEncoder().encode(payload._s));}catch(_){return false;}
+    };
+    let ok=await check(mpSec.keys.get(sender));
+    // Unknown sender, or a sender who reloaded and registered a new key since
+    // the cache was filled: reload the keys once and check again.
+    if(!ok){await mpSecRefreshKeys();ok=await check(mpSec.keys.get(sender));}
+    if(!ok)return null;
+    const msg=JSON.parse(payload._s);
+    // The signed body must name the same sender as the envelope.
+    if(String(msg?._capitalSender||"")!==sender)return null;
+    return msg;
+  }
+  /* Messages are verified one after another so a slow key lookup can never let
+     a later message overtake an earlier one. */
+  function mpSecReceive(payload,deliver){
+    mpSec.recvChain=mpSec.recvChain.then(async()=>{
+      const msg=await mpSecVerify(payload);
+      if(!msg){console.warn("CAPITAL: dropped a message that failed signature check from",payload?._capitalSender);return;}
+      deliver(msg);
+    }).catch(e=>console.warn("CAPITAL verify failed",e));
+  }
+  /* Whether a client may be trusted as host when this client has not yet heard
+     from one. Presence metadata is written by each client about itself, so a
+     "host" flag there proves nothing; the database's room owner and the
+     registration order do. */
+  function mpSecMayBeHost(clientId){
+    if(!mpSecActive())return true;
+    const entry=mpSec.keys.get(String(clientId||""));
+    if(!entry)return false;
+    if(mpSec.ownerId&&entry.userId===mpSec.ownerId)return true;
+    return mpElectedHostId(null)===String(clientId);
+  }
+  /* Election order: database registration order when rooms are signed, so
+     nobody can choose an id that wins; plain id order otherwise. */
+  function mpSecElectionOrder(ids){
+    if(!mpSecActive())return ids.sort();
+    const seq=id=>{const e=mpSec.keys.get(id);return e?e.seq:Number.MAX_SAFE_INTEGER;};
+    return ids.sort((a,b)=>seq(a)-seq(b)||(a<b?-1:a>b?1:0));
+  }
   async function mpConnect(room,host,name,restoreSession=false){
     let epoch;
     try{
@@ -5727,6 +5886,9 @@ html[lang] #gameWrap .board > .tile.corner .corner-label span{
       if(remainsOwner===false){
         mp.host=false;mp.restorePending=false;mp.hostId=null;mp.members=[];mpPersistSession();
       }
+      if(epoch!==mp.transportEpoch||!mp.active)return false;
+      if(mpSecureRoomAuth)await mpRetryTransientSupabase(()=>mpSecRegister(),3);
+      else{mpSec.mode="legacy";mpSec.room=mpServerRoomCode();}
       if(epoch!==mp.transportEpoch||!mp.active)return false;
       await mpSubscribeWithRetry(3);
       if(epoch!==mp.transportEpoch||!mp.active)return false;
@@ -5798,7 +5960,7 @@ html[lang] #gameWrap .board > .tile.corner .corner-label span{
     if(!sid)return false;
     if(mp.hostId)return String(mp.hostId)===sid;
     const flagged=(mp.members||[]).filter(m=>m&&m.host);
-    return flagged.some(m=>String(m.clientId)===sid);
+    return flagged.some(m=>String(m.clientId)===sid)&&mpSecMayBeHost(sid);
   }
   function mpHandle(msg){
     if(!mp.active||!msg||!msg.kind)return;
@@ -6802,34 +6964,7 @@ html[lang] #gameWrap .board > .tile.corner .corner-label span{
     }
 
     if(a.type==="devMoney"||a.type==="devZero"||a.type==="devWin"||a.type==="devLose"||a.type==="devTakeProps"||a.type==="devDice"){
-      if(msg.playerId!==mp.clientId)return;
-      const target=Number.isInteger(Number(a.targetId))?players[Number(a.targetId)]:p;
-      const tp=target||p;
-      if(a.type==="devMoney"){
-        const delta=Number(a.delta)||0;
-        tp.money=Math.max(0,tp.money+delta);
-        if(tp.money>0&&tp.bankrupt)tp.bankrupt=false;
-        log(`DEV: ${playerLabel(tp)} → $${Math.floor(tp.money)}.`);
-      }else if(a.type==="devZero"){
-        tp.money=0;
-        if(!tp.bankrupt)checkBankrupt(tp,null);
-      }else if(a.type==="devTakeProps"){
-        let count=0;
-        TILES.forEach(t=>{if(["prop","station","util"].includes(t.type)&&t.owner!=null&&t.owner!==tp.id){t.owner=tp.id;count++;}});
-        log(`DEV: вся недвижимость передана ${playerLabel(tp)}.`);
-      }else if(a.type==="devDice"){
-        const d1=Number(a.d1),d2=Number(a.d2);
-        if(d1>=1&&d1<=6&&d2>=1&&d2<=6)devDiceOverride=[d1,d2];
-      }else if(a.type==="devWin"||a.type==="devLose"){
-        const winner=a.type==="devWin"?tp:(players.find(x=>x&&!x.bankrupt&&x.id!==tp.id)||null);
-        if(winner){
-          players.forEach(x=>{if(x&&x.id!==winner.id){x.bankrupt=true;x.money=0;TILES.forEach(t=>{if(t.owner===x.id){t.owner=null;t.houses=0;t.hotel=false;t.mortgaged=false;}});}});
-          winner.bankrupt=false;
-          renderTokens();renderPlayers();mpPublishSnapshot(true);showGameOver(winner);
-          return;
-        }
-      }
-      renderTokens();renderPlayers();refreshDevPlayers();mpPublishSnapshot(true);
+      // Developer actions are never honoured in a multiplayer room.
       return;
     }
   }
@@ -11434,6 +11569,14 @@ function tileLabel(t){return tileEN[t.id]||t.name;}
     const grid=gridPos(Number(tid)),isSide=(grid.c===1||grid.c===11)&&grid.r>1&&grid.r<11;
     card.classList.toggle("capital-property-side-card",isSide);
     const cr=card.getBoundingClientRect();
+    // On a phone there is no room beside a tile: centre the card on screen.
+    if(innerWidth<=600){
+      card.classList.remove("capital-property-side-card");
+      const w=card.getBoundingClientRect();
+      card.style.left=Math.round(Math.max(8,(innerWidth-w.width)/2))+"px";
+      card.style.top=Math.round(Math.max(8,(innerHeight-w.height)/2))+"px";
+      return;
+    }
     if(boardView==="3d"&&cap3d.ready&&cap3d.renderer&&cap3d.camera&&cap3d.tiles.has(Number(tid))){
       const rect=cap3d.renderer.domElement.getBoundingClientRect(),entry=cap3d.tiles.get(Number(tid)),point=cap3d.tmpV;
       point.set(entry.group.position.x,.3,entry.group.position.z).project(cap3d.camera);
@@ -13042,6 +13185,7 @@ function setCount(n){selectedCount=Math.max(2,Math.min(8,Number(n)||4));window.c
   function devRefresh(){refreshDevPlayers();renderPlayers();renderTokens();updateBadge();}
   function mpDevIsGuest(){return mp.active&&!mp.host;}
   function devChangeMoney(delta,setExact=false){
+    if(devBlocked())return false;
     if(state===STATES.GAME_OVER){devStatus("Игра уже завершена.");return;}
     const p=devSelectedPlayer();if(!p){devStatus("Нет игрока.");return;}
     if(mpDevIsGuest()){
@@ -13061,6 +13205,7 @@ function setCount(n){selectedCount=Math.max(2,Math.min(8,Number(n)||4));window.c
     devStatus(`${playerLabel(p)}: $${Math.floor(p.money)}`);
   }
   function devZero(){
+    if(devBlocked())return false;
     const p=devSelectedPlayer();if(!p)return;
     if(mpDevIsGuest()){mpProxyAction({type:"devZero",targetId:p.id});devStatus(lang==="en"?"DEV sent to host…":"DEV отправлен хосту…");return;}
     p.money=0;
@@ -13073,6 +13218,7 @@ function setCount(n){selectedCount=Math.max(2,Math.min(8,Number(n)||4));window.c
     devStatus(`${playerLabel(p)}: $0`);
   }
   function devLose(){
+    if(devBlocked())return false;
     if(!players.length){devStatus("Сначала начни игру.");return;}
     const me=devSelectedPlayer()||mpLocalPlayer()||players.find(p=>p.human)||players[0];
     if(mpDevIsGuest()){mpProxyAction({type:"devLose",targetId:me?.id});devStatus(lang==="en"?"DEV sent to host…":"DEV отправлен хосту…");return;}
@@ -13091,6 +13237,7 @@ function setCount(n){selectedCount=Math.max(2,Math.min(8,Number(n)||4));window.c
     devStatus(`${playerLabel(me)} проиграл. ${playerLabel(winner)} победил.`);
   }
   function devWin(){
+    if(devBlocked())return false;
     if(!players.length){devStatus("Сначала начни игру.");return;}
     const winner=devSelectedPlayer()||mpLocalPlayer()||players.find(p=>p.human&&!p.bankrupt)||players[0];
     if(mpDevIsGuest()){mpProxyAction({type:"devWin",targetId:winner?.id});devStatus(lang==="en"?"DEV sent to host…":"DEV отправлен хосту…");return;}
@@ -13103,6 +13250,7 @@ function setCount(n){selectedCount=Math.max(2,Math.min(8,Number(n)||4));window.c
     showGameOver(winner);devStatus(`${playerLabel(winner)} победил.`);
   }
   function devTakeProperties(){
+    if(devBlocked())return false;
     const me=devSelectedPlayer()||mpLocalPlayer()||players.find(p=>p.human)||players[0];if(!me){devStatus("Сначала начни игру.");return;}
     if(mpDevIsGuest()){mpProxyAction({type:"devTakeProps",targetId:me.id});devStatus(lang==="en"?"DEV sent to host…":"DEV отправлен хосту…");return;}
     let count=0;
@@ -13112,6 +13260,7 @@ function setCount(n){selectedCount=Math.max(2,Math.min(8,Number(n)||4));window.c
     devStatus(`Передано недвижимости: ${count}`);log(`DEV: вся недвижимость передана ${playerLabel(me)}.`);
   }
   function devSetDice(a,b){
+    if(devBlocked())return false;
     const fromArgs=arguments.length>=2;
     const va=fromArgs?Number(a):Number(document.getElementById("devD1")?.value);
     const vb=fromArgs?Number(b):Number(document.getElementById("devD2")?.value);
@@ -13126,14 +13275,27 @@ function setCount(n){selectedCount=Math.max(2,Math.min(8,Number(n)||4));window.c
     return !!panel;
   }
   window.devTogglePanel=devTogglePanel;
-  let devUnlocked=false;
+  /* Developer tools change money, dice and the winner, so they only exist where
+     nobody else is affected: a copy of the game opened from disk or from a local
+     server, and never in a multiplayer room. A password written in the page
+     protected nothing, since anyone could read it in the source. */
+  function devAllowedHere(){
+    try{return location.protocol==="file:"||["localhost","127.0.0.1","[::1]","::1"].includes(location.hostname);}catch(_){return false;}
+  }
+  function devBlocked(){
+    if(!devAllowedHere())return true;
+    if(mp.active){devStatus("Developer tools are disabled in multiplayer.");return true;}
+    return false;
+  }
   function toggleDevWithPassword(){
     const panel=document.getElementById("capitalDevPanel");if(!panel)return;
-    if(!devUnlocked){const pass=prompt(lang==="en"?"Developer password:":"Пароль панели разработчика:");if(pass!=="Jkpoo@23")return;devUnlocked=true;}
+    if(!devAllowedHere())return;
+    if(mp.active&&!panel.classList.contains("open")){toast("Developer tools are disabled in multiplayer.","warn");return;}
     panel.classList.toggle("open");refreshDevPlayers();
   }
   function initDevPanel(){
     const root=document.getElementById("capitalDevRoot"),panel=document.getElementById("capitalDevPanel"),toggle=document.getElementById("capitalDevToggle");if(!root||!panel||!toggle)return;
+    if(!devAllowedHere()){root.remove();return;}
     toggle.onclick=toggleDevWithPassword;
     const close=document.getElementById("devClose");if(close)close.onclick=()=>panel.classList.remove("open");
     const add=document.getElementById("devAdd");if(add)add.onclick=()=>devChangeMoney(Number(document.getElementById("devAmount")?.value)||0);

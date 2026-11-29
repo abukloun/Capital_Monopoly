@@ -72,6 +72,9 @@ still in the repository history: restore the bilingual `index.html` with
 Clicking a property on the board, or its coloured chip in the players panel,
 opens the build / sell / mortgage menu.
 
+Developer tools (the ` or ё key) only exist in a copy opened from disk or from
+`localhost`, and never in a multiplayer room.
+
 ## Sound
 
 Music and sound effects have separate volume controls, both on a perceptual
@@ -101,8 +104,9 @@ root.
 ## How it is built
 
 One `index.html` holds the whole game — markup, styles, engine and renderer.
-Three.js is vendored in `vendor/`; the Supabase client loads from a CDN. Multiplayer uses Supabase
-Realtime and the `rooms` table; fonts load from Google Fonts. The 2D bot game
+Three.js and the Supabase client are vendored in `vendor/`, with CDNs as fallback. Multiplayer uses Supabase
+Realtime with signed messages, plus the `rooms`, `room_members` and `room_keys`
+tables (see `supabase/README.md`); fonts load from Google Fonts. The 2D bot game
 does not require the multiplayer service.
 
 That is a deliberate choice. There is no build to run, no lockfile to rot, and
@@ -132,13 +136,14 @@ migration, and cleanup when a new game starts. It creates temporary test rooms.
 
 ```bash
 npm install --no-save playwright
-python3 -m http.server 8000
-# In another terminal (Chrome is used by default on macOS):
 node tests/stability.mjs
 ```
 
-Set `CHROME_PATH` for another Chromium installation, `GAME_URL` for a different
-local address, or `PLAYWRIGHT_MODULE` for an external Playwright installation.
+The game files are served from disk, so no local server is needed. It also
+checks that forged actions and forged host snapshots are dropped.
+
+Set `CHROME_PATH` for another Chromium installation, `GAME_URL` to test a running
+server instead, or `PLAYWRIGHT_MODULE` for an external Playwright installation.
 
 ## Licence
 
