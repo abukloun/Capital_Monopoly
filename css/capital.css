@@ -8,17 +8,15 @@ body{font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",san
 button,input{font:inherit}
 button{cursor:pointer}
 h1,h2,h3,p{margin:0}
-.wrap{width:min(1480px,100%);margin:0 auto;padding:18px 22px 26px}
+.wrap{width:min(1480px,100%);padding:18px 22px 26px}
 .topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:16px}
-.topbar h1{font-size:22px;font-weight:800;letter-spacing:-.04em;color:#fff}
-.topbar p{margin-top:3px;color:var(--muted);font-size:12px}
+.topbar h1{font-size:22px}
+.topbar p{margin-top:3px}
 .badge{
   display:inline-flex;
   align-items:center;
   gap:7px;
   padding:8px 12px;
-  border-radius:999px;
-  background:#171e2a;
   border:1px solid var(--line);
   color:#dce3ed;
   font-size:12px;
@@ -28,16 +26,10 @@ h1,h2,h3,p{margin:0}
 .layout{display:grid;grid-template-columns:minmax(0,1fr) 315px;gap:16px;align-items:start}
 .board-outer{min-width:0}
 .board{
-  display:grid;
-  grid-template-columns:repeat(11,1fr);
-  grid-template-rows:repeat(11,1fr);
   width:100%;
   aspect-ratio:1;
-  background:#dfe3e8;
   border:8px solid #252c37;
   border-radius:18px;
-  overflow:hidden;
-  box-shadow:0 18px 50px #0007,0 0 0 1px #fff1;
 }
 .tile{
   position:relative;
@@ -71,7 +63,6 @@ h1,h2,h3,p{margin:0}
 .center{
   grid-row:2/11;
   grid-column:2/11;
-  background:radial-gradient(circle at 50% 35%,#252e3d 0%,#171e29 70%);
   display:flex;
   flex-direction:column;
   align-items:center;
@@ -79,38 +70,23 @@ h1,h2,h3,p{margin:0}
   gap:16px;
   padding:18px;
   text-align:center;
-  border:1px solid #303b4b;
-  border-radius:12px;
 }
 .center h2{color:#fff;font-size:clamp(20px,3vw,34px);font-weight:850;letter-spacing:-.06em}
-.dice-row{display:flex;align-items:center}
 .roll-btn{
-  background:var(--accent);
-  color:#fff;
-  border:0;
   padding:12px 22px;
-  font-size:14px;
-  font-weight:800;
-  border-radius:10px;
-  box-shadow:0 7px 18px #6d7cff38;
-  transition:.15s;
 }
 .roll-btn:hover:not(:disabled){background:var(--accent2);transform:translateY(-1px)}
 .roll-btn:active:not(:disabled){transform:translateY(1px)}
 .roll-btn:disabled{opacity:.4;cursor:default;box-shadow:none}
-.log{font-size:12px;color:#aeb8c7;max-width:360px;min-height:18px}
+.log{font-size:12px;min-height:18px}
 .side{min-width:0;display:flex;flex-direction:column;gap:12px}
-.panel{background:rgba(21,27,36,.94);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:0 12px 30px #0003}
-.panel h3{font-size:11px;color:#7f8b9d;text-transform:uppercase;letter-spacing:.1em;margin-bottom:10px;font-weight:800}
-.player-row{display:flex;align-items:center;gap:9px;padding:9px 8px;border-bottom:1px solid #fff1;font-size:13px;color:#e9edf3;border-radius:9px}
-.player-row:last-child{border-bottom:0}
+.panel{border-radius:14px;padding:14px}
+.panel h3{text-transform:uppercase;font-weight:800}
+.player-row{align-items:center;gap:9px;color:#e9edf3}
 .player-row .dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;box-shadow:0 0 0 3px #fff1}
-.player-row .pname{flex:1;min-width:0}
-.player-row .pmoney{color:#fff;font-weight:800;font-size:13px}
 .player-row.active{background:#6d7cff14;outline:1px solid #6d7cff44}
 .player-row.bankrupt{opacity:.35;text-decoration:line-through}
-.eventlog{list-style:none;margin:0;padding:0;font-size:12px;color:#aeb8c7;max-height:300px;overflow:auto;display:flex;flex-direction:column-reverse}
-.eventlog li{padding:7px 0;border-bottom:1px solid #fff1}
+.eventlog{list-style:none;margin:0;padding:0;max-height:300px}
 .modal-bg{
   position:fixed;
   inset:0;
@@ -141,23 +117,19 @@ h1,h2,h3,p{margin:0}
 .btn.no{background:#252e3b;color:#dce3ed;border:1px solid #364252}
 .btn:disabled{opacity:.35;cursor:default}
 .setup-label{display:block;text-align:left;color:#8995a7;font-size:11px;margin:14px 0 6px;font-weight:700}
-.setup-input{width:100%;padding:11px 12px;border-radius:9px;border:1px solid #344052;background:#0f141b;color:#fff;font-size:14px;outline:0}
+.setup-input{width:100%;padding:11px 12px;font-size:14px;outline:0}
 .setup-input:focus{border-color:#6d7cff;box-shadow:0 0 0 3px #6d7cff18}
-.count-row{display:flex;gap:7px;flex-wrap:wrap;justify-content:center}
-.count-btn{width:36px;height:36px;border-radius:9px;border:1px solid #344052;background:#10161e;color:#cbd3df;font-weight:800;cursor:pointer}
+.count-row{flex-wrap:wrap}
 .count-btn.sel{background:var(--accent);color:#fff;border-color:var(--accent)}
 .menu-bg{
   position:fixed;
   inset:0;
-  background:radial-gradient(circle at 50% 15%,#202a40 0%,transparent 40%),radial-gradient(circle at 20% 90%,#141d2b 0%,transparent 35%),#0b0e13;
   display:flex;
   align-items:center;
   justify-content:center;
-  z-index:30;
   padding:20px;
 }
 .menu-card{
-  position:relative;
   background:#141a23f0;
   border:1px solid #303b4b;
   border-radius:20px;
@@ -173,16 +145,11 @@ h1,h2,h3,p{margin:0}
 .menu-btns{display:flex;flex-direction:column;gap:9px}
 .btn.wide{width:100%;padding:13px 16px;font-size:14px}
 .menu-card .btn.yes{box-shadow:0 10px 28px #6d7cff2e}
-@media (max-width:1050px){
-  .layout{grid-template-columns:1fr}
-}
 @media (max-width:760px){
   .wrap{padding:10px}
-  .topbar{margin-bottom:10px}
-  .side{display:flex}
   .board{border-radius:12px}
   .center{gap:10px;padding:8px}
-  .roll-btn{padding:10px 16px;font-size:13px}
+  .roll-btn{padding:10px 16px}
 }
 
 /* ── base-2 ── */
@@ -192,9 +159,6 @@ h1,h2,h3,p{margin:0}
 
 #gameWrap .roll-btn{padding:13px 25px}
 #gameWrap .log{max-width:430px}
-@media (max-width:760px){
-  
-}
 
 /* ── capital-v2-redesign ── */
 /* CAPITAL V2 — gameplay redesign */
@@ -211,7 +175,6 @@ h1,h2,h3,p{margin:0}
   --cat5:#2879c7;
   --cat6:#8a5a2b;
 }
-body{color:var(--text)!important}
 button{font-family:inherit!important}
 /* Modern category colors */
 
@@ -245,7 +208,7 @@ html,body{background:var(--c-bg)!important;color:var(--c-text)!important}
   background:var(--c-surface)!important;
   color:var(--c-text)!important;
   border-radius:14px!important;
-  transition:.18s ease!important;
+  transition:.18s ease;
 }
 #menuScreen button:hover{background:var(--c-surface-3)!important;border-color:#46536b!important;transform:translateY(-1px)}
 /* SETUP */
@@ -298,7 +261,6 @@ html,body{background:var(--c-bg)!important;color:var(--c-text)!important}
 #gameWrap .topbar h1{
   font-weight:900!important;
   background:linear-gradient(90deg,#fff,#cbd4e3);
-  -webkit-background-clip:text;
   background-clip:text;
   color:transparent!important;
 }
@@ -306,7 +268,7 @@ html,body{background:var(--c-bg)!important;color:var(--c-text)!important}
 #gameWrap .tile .name{text-align:center}
 #gameWrap .tile .price{text-align:center}
 #gameWrap .tile .owner-dot{border-color:#0d1520!important}
-#gameWrap .center{overflow:hidden!important;position:relative}
+#gameWrap .center{overflow:hidden;position:relative}
 #gameWrap .center:before{
   display:none!important;
   content:"";
@@ -336,27 +298,24 @@ html,body{background:var(--c-bg)!important;color:var(--c-text)!important}
 #gameWrap .btn.yes{background:linear-gradient(135deg,#6f82ff,#8d63ff)!important}
 #gameWrap .btn.no{background:#1a2432!important;border-color:#344256!important}
 @media (max-width:1050px){
-  .side{display:grid!important;grid-template-columns:1fr 1fr}
+  .side{display:grid!important}
 }
 @media (max-width:760px){
-  #gameWrap .layout{display:flex!important;flex-direction:column!important}
+  #gameWrap .layout{display:flex!important;flex-direction:column}
   .board{border-width:4px!important}
   .center h2{font-size:30px!important}
-  .roll-btn{min-width:150px!important}
-  #gameWrap .die2d{width:156px!important;height:156px!important}
-  #gameWrap .dice-stage{gap:6px!important;min-height:200px!important}
+  .roll-btn{min-width:150px}
+  #gameWrap .dice-stage{min-height:200px!important}
 }
 
 /* ── capital-perfect-board ── */
 #gameWrap .tile{border-color:#2d3a4c!important}
-#gameWrap .center{border-color:#354258!important}
-#gameWrap .panel{border-color:#29374b!important}
 
 /* ── capital-setup-fix ── */
-#setupScreen .count-row{min-height:42px!important;margin-top:2px!important}
+#setupScreen .count-row{min-height:42px!important}
 #setupScreen .count-btn{
   display:flex!important;
-  align-items:center!important;
+  align-items:center;
   justify-content:center!important;
   padding:0!important;
   flex:0 0 40px!important;
@@ -401,7 +360,7 @@ body{
   background:radial-gradient(900px 520px at 50% -220px,rgba(123,134,255,.16),transparent 70%), radial-gradient(700px 500px at 100% 100%,rgba(80,100,160,.08),transparent 70%), var(--cap-bg)!important;
 }
 #gameWrap{max-width:1540px!important;margin:auto!important}
-#gameWrap .topbar{margin-bottom:12px!important}
+#gameWrap .topbar{margin-bottom:12px}
 #gameWrap .topbar h1{font-size:26px!important;letter-spacing:-.055em!important}
 #gameWrap .topbar p{font-size:11px!important;letter-spacing:.14em!important;font-weight:800!important;color:#667286!important}
 #gameWrap .badge{
@@ -461,7 +420,7 @@ body{
   gap:17px!important;
 }
 #gameWrap .center h2{font-size:clamp(22px,3.2vw,38px)!important;text-shadow:0 8px 32px rgba(244,201,93,.13)!important}
-#gameWrap .dice-row{perspective:600px!important}
+#gameWrap .dice-row{perspective:600px}
 #gameWrap .roll-btn{
   min-width:190px!important;
   min-height:56px!important;
@@ -481,7 +440,7 @@ body{
   box-shadow:0 14px 40px rgba(0,0,0,.23)!important;
   padding:15px!important;
 }
-#gameWrap .panel h3{color:#8d9aad!important;font-size:10px!important;letter-spacing:.14em!important;margin-bottom:11px!important}
+#gameWrap .panel h3{color:#8d9aad!important;font-size:10px!important;letter-spacing:.14em!important;margin-bottom:11px}
 #gameWrap .player-row{position:relative!important;transition:background .18s ease,transform .18s ease,border-color .18s ease!important}
 #gameWrap .player-row.active{transform:translateX(2px)!important}
 #gameWrap .player-row.active:before{
@@ -495,8 +454,8 @@ body{
   background:var(--cap-accent)!important;
 }
 #gameWrap .player-row .pname{color:#e6ebf2!important;line-height:1.25!important}
-#gameWrap .player-row .pmoney{color:#fff!important;font-size:15px!important}
-#gameWrap .eventlog{max-height:390px!important;color:#aab5c4!important;font-size:12px!important;line-height:1.42!important}
+#gameWrap .player-row .pmoney{color:#fff!important}
+#gameWrap .eventlog{max-height:390px;color:#aab5c4!important;font-size:12px!important;line-height:1.42!important}
 #gameWrap .eventlog li{border-bottom:1px solid rgba(255,255,255,.045)!important;padding:8px 0!important;animation:logIn .22s ease both!important}
 @keyframes logIn{
   from{opacity:0;transform:translateY(4px)}
@@ -557,14 +516,14 @@ body{
 #gameWrap .board{
   display:grid!important;
   width:100%!important;
-  aspect-ratio:1/1!important;
+  aspect-ratio:1/1;
   gap:0!important;
   padding:0!important;
-  overflow:hidden!important;
+  overflow:hidden;
   background:#080e16!important;
   border:6px solid #1d2836!important;
   border-radius:20px!important;
-  box-sizing:border-box!important;
+  box-sizing:border-box;
 }
 #gameWrap .board > .tile{
   position:relative!important;
@@ -617,7 +576,7 @@ body{
 }
 
 /* ── capital-roll-final ── */
-#gameWrap #rollBtn{position:relative!important;z-index:20!important;pointer-events:auto!important;user-select:none!important}
+#gameWrap #rollBtn{position:relative!important;z-index:20!important;pointer-events:auto!important;user-select:none}
 #gameWrap #rollBtn:disabled{cursor:not-allowed!important}
 #gameWrap #rollBtn:not(:disabled){animation:capitalRollReady 1.8s ease-in-out infinite!important}
 @keyframes capitalRollReady{
@@ -895,14 +854,11 @@ body{
 /* ── capital-menu-audio-final ── */
 .menu-audio-controls{position:absolute;top:14px;right:14px;display:block;margin:0;padding:0;z-index:4}
 .menu-audio-btn{
-  min-width:0!important;
+  min-width:0;
   width:42px!important;
   height:42px!important;
   padding:0!important;
-  border-radius:12px!important;
   font-size:18px!important;
-  background:rgba(255,255,255,.045)!important;
-  border-color:rgba(255,255,255,.10)!important;
   box-shadow:0 8px 22px rgba(0,0,0,.18)!important;
 }
 #capitalMusicSettings .cap-sfx-row{margin-top:14px}
@@ -911,23 +867,11 @@ body{
 
 /* ── capital-ai-setup-ui ── */
 #setupScreen .count-row{
-  display:grid!important;
   grid-template-columns:repeat(4,40px)!important;
-  justify-content:center!important;
-  align-items:center!important;
-  gap:8px!important;
   width:max-content!important;
-  max-width:100%!important;
-  margin:2px auto 0!important;
-}
-#setupScreen .count-btn{width:40px!important;height:40px!important}
-@media (max-width:430px){
-  #setupScreen .count-row{grid-template-columns:repeat(4,38px)!important;gap:7px!important}
-  #setupScreen .count-btn{width:38px!important;height:38px!important}
 }
 .capital-personality{
   display:inline-block;
-  margin-left:6px;
   padding:2px 6px;
   border-radius:999px;
   font-size:9px;
@@ -943,13 +887,13 @@ body{
 #setupScreen #countRow{
   display:grid!important;
   grid-template-columns:repeat(7,40px)!important;
-  grid-auto-rows:40px!important;
+  grid-auto-rows:40px;
   gap:8px!important;
   width:max-content!important;
   max-width:100%!important;
   margin:2px auto 0!important;
   justify-content:center!important;
-  align-items:center!important;
+  align-items:center;
 }
 #setupScreen #countRow .count-btn{width:40px!important;height:40px!important;min-width:40px!important;margin:0!important}
 @media (max-width:430px){
@@ -1000,12 +944,12 @@ body{
 /* ── capital-players-scroll-fix ── */
 #gameWrap #players{
   overflow-y:auto!important;
-  max-height:260px!important;
-  overscroll-behavior:contain!important;
-  scrollbar-width:thin!important;
-  scrollbar-color:#3b485d transparent!important;
+  max-height:260px;
+  overscroll-behavior:contain;
+  scrollbar-width:thin;
+  scrollbar-color:#3b485d transparent;
   display:flex!important;
-  flex-direction:column!important;
+  flex-direction:column;
   min-height:0!important;
   padding-right:4px!important;
 }
@@ -1145,19 +1089,18 @@ body{
 /* CAPITAL — automatic event log scrolling. Newest events are rendered at the top, so scrollTop: 0 is always the position the player needs to see. */
 #gameWrap #eventlog{
   display:flex!important;
-  flex-direction:column!important;
+  flex-direction:column;
   overflow-y:auto!important;
   overflow-x:hidden!important;
-  overscroll-behavior:contain!important;
-  overflow-anchor:none!important;
-  scroll-behavior:smooth!important;
+  overscroll-behavior:contain;
+  overflow-anchor:none;
+  scroll-behavior:smooth;
   scroll-padding-top:4px;
 }
 /* Keep the newest event visually distinct without changing the existing theme. */
 #gameWrap #eventlog > li:first-child{scroll-margin-top:4px}
 
 /* ── capital-richup-auction ── */
-#gameWrap .eventlog{flex-direction:column!important;overflow-anchor:none!important;scroll-behavior:smooth!important}
 .capital-log-auction{color:#f4c95d!important}
 .auction-live-bg{padding:18px!important}
 /* ---- Live auction layout: the property on top, the auction underneath.
@@ -1314,7 +1257,7 @@ body{
 }
 #modalRoot .capital-debt-row-btn{
   min-width:94px;min-height:32px;padding:6px 13px!important;font-size:12px!important;
-  font-weight:800;border-radius:9px!important;white-space:nowrap!important;
+  font-weight:800;border-radius:9px!important;white-space:nowrap;
 }
 /* Footer */
 #modalRoot .capital-debt-foot{
@@ -1408,7 +1351,7 @@ body{
 }
 .auction-live-modal{max-width:520px!important;text-align:left!important}
 .auction-head{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:16px}
-.auction-kicker{font-size:10px;font-weight:900;letter-spacing:.16em;color:#f4c95d;margin-bottom:5px}
+.auction-kicker{font-size:10px;font-weight:900;letter-spacing:.16em;color:#f4c95d}
 .auction-head h3{margin:0!important}
 .auction-timer-wrap{min-width:72px;text-align:center;padding:8px 10px;border:1px solid #3a4659;border-radius:12px;background:#0c121b}
 .auction-timer-wrap span{display:block;font-size:10px;color:#8290a3;text-transform:uppercase;letter-spacing:.1em}
@@ -1440,7 +1383,7 @@ body{
   0%{box-shadow:inset 0 1px 2px rgba(0,0,0,.55),0 0 0 0 rgba(245,196,81,.5)}
   100%{box-shadow:inset 0 1px 2px rgba(0,0,0,.55),0 0 0 12px rgba(245,196,81,0)}
 }
-.auction-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.auction-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .auction-stats>div{padding:10px;border:1px solid #29374a;border-radius:11px;background:#0e151f}
 .auction-stats span{display:block;font-size:10px;color:#7f8c9f;margin-bottom:4px}
 .auction-stats strong{font-size:16px;color:#fff}
@@ -1474,11 +1417,7 @@ body{
   width:min(560px,calc(100vw - 28px));
   max-width:560px;
   padding:0;
-  overflow:hidden;
   text-align:left;
-  background:linear-gradient(145deg,#151d29,#0f151f);
-  border:1px solid rgba(255,255,255,.12);
-  box-shadow:0 40px 120px rgba(0,0,0,.72),0 0 0 1px rgba(109,124,255,.08);
   animation:propertyModalIn .38s cubic-bezier(.2,.9,.25,1) both;
 }
 @keyframes propertyModalIn{
@@ -1489,7 +1428,6 @@ body{
   position:relative;
   padding:24px 24px 20px;
   overflow:hidden;
-  background:radial-gradient(circle at 90% 0%,var(--property-glow),transparent 48%),linear-gradient(135deg,rgba(255,255,255,.035),transparent);
 }
 .capital-property-hero::after{
   content:"";
@@ -1505,104 +1443,67 @@ body{
 .capital-property-kicker{
   position:relative;
   z-index:2;
-  display:flex;
-  align-items:center;
-  gap:8px;
-  color:#9aa8ba;
-  font-size:10px;
-  font-weight:900;
-  letter-spacing:.14em;
   text-transform:uppercase;
 }
-.capital-property-swatch{width:9px;height:34px;border-radius:7px;box-shadow:0 0 18px var(--property-glow)}
-.capital-property-title{position:relative;z-index:2;margin-top:11px;color:#fff;font-size:25px;font-weight:900;letter-spacing:-.045em}
-.capital-property-price{position:relative;z-index:2;margin-top:5px;color:#f5c451;font-size:28px;font-weight:950;letter-spacing:-.04em}
+.capital-property-title{position:relative;z-index:2;font-size:25px}
+.capital-property-price{position:relative;z-index:2}
 .capital-property-owner{
   position:relative;
   z-index:2;
   display:inline-flex;
   align-items:center;
   gap:7px;
-  margin-top:12px;
-  padding:7px 10px;
   border-radius:999px;
-  background:rgba(255,255,255,.055);
-  border:1px solid rgba(255,255,255,.08);
-  color:#d8e0eb;
-  font-size:11px;
-  font-weight:800;
 }
 .capital-property-owner-dot{width:8px;height:8px;border-radius:50%;box-shadow:0 0 0 3px rgba(255,255,255,.06)}
 .capital-property-body{padding:18px 24px 22px}
-.capital-property-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
-.capital-property-stat{padding:12px;border:1px solid rgba(255,255,255,.08);border-radius:13px;background:rgba(255,255,255,.025)}
-.capital-property-stat span{display:block;color:#7f8da0;font-size:10px;font-weight:750;text-transform:uppercase;letter-spacing:.08em}
-.capital-property-stat strong{display:block;margin-top:5px;color:#fff;font-size:15px;font-weight:900}
-.capital-monopoly-card{
-  padding:13px;
-  border:1px solid rgba(255,255,255,.08);
-  border-radius:14px;
-  background:linear-gradient(135deg,rgba(109,124,255,.08),rgba(255,255,255,.02));
-  margin-bottom:12px;
-}
-.capital-monopoly-head{display:flex;justify-content:space-between;gap:10px;align-items:center;color:#dfe6ef;font-size:12px;font-weight:850}
-.capital-monopoly-head strong{color:#f5c451}
-.capital-monopoly-track{height:7px;margin-top:9px;border-radius:99px;background:#0b1119;overflow:hidden;border:1px solid rgba(255,255,255,.06)}
+.capital-property-stats{display:grid;grid-template-columns:repeat(3,1fr)}
+.capital-property-stat span{display:block;text-transform:uppercase}
+.capital-property-stat strong{display:block}
+.capital-monopoly-head{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.capital-monopoly-track{border-radius:99px;overflow:hidden}
 .capital-monopoly-fill{
   height:100%;
   border-radius:99px;
-  background:linear-gradient(90deg,var(--property-color),#f5c451);
   box-shadow:0 0 14px var(--property-glow);
   transition:width .45s ease;
 }
-.capital-rent-ladder{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-bottom:15px}
+.capital-rent-ladder{display:grid;grid-template-columns:repeat(6,1fr);margin-bottom:15px}
 .capital-rent-step{padding:8px 4px;border-radius:9px;text-align:center;background:#0d141e;border:1px solid rgba(255,255,255,.065);color:#8491a3}
 .capital-rent-step span{display:block;font-size:9px;font-weight:800;text-transform:uppercase}
 .capital-rent-step strong{display:block;margin-top:4px;color:#e8edf4;font-size:11px}
 .capital-rent-step.active{border-color:rgba(245,196,81,.48);background:rgba(245,196,81,.09);box-shadow:inset 0 0 0 1px rgba(245,196,81,.08)}
 #modalRoot .modal-bg.capital-property-modal-bg-2d{display:block!important;padding:0!important;background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;pointer-events:none!important;animation:none!important}
-#modalRoot .capital-property-modal.capital-property-modal-2d{position:fixed!important;width:min(280px,calc(100vw - 24px))!important;max-width:280px!important;max-height:min(70dvh,calc(100dvh - 24px))!important;overflow:auto!important;padding:0!important;border:1px solid #344154!important;border-radius:14px!important;background:radial-gradient(circle at 90% 0%,var(--property-glow),transparent 48%),linear-gradient(145deg,#151d29,#0f151f)!important;box-shadow:0 24px 60px rgba(0,0,0,.62),0 0 0 1px rgba(109,124,255,.08)!important;animation:propertyModalIn .2s cubic-bezier(.2,.9,.25,1) both!important}
+#modalRoot .capital-property-modal.capital-property-modal-2d{position:fixed!important;width:min(280px,calc(100vw - 24px))!important;max-width:280px!important;max-height:min(70dvh,calc(100dvh - 24px));overflow:auto!important;padding:0!important;animation:propertyModalIn .2s cubic-bezier(.2,.9,.25,1) both!important}
 #modalRoot .capital-property-modal.capital-property-modal-2d::before{display:none!important}
 .capital-property-modal-2d{pointer-events:auto}
 .capital-property-side-card,.capital-property-side-card *{writing-mode:horizontal-tb!important;text-orientation:mixed!important}
-.capital-property-modal-2d .capital-property-hero{padding:11px 13px 8px;background:radial-gradient(circle at 90% 0%,var(--property-glow),transparent 48%),linear-gradient(135deg,rgba(255,255,255,.035),transparent);text-align:center}
 .capital-property-modal-2d .capital-property-hero:after{display:none}
-.capital-property-2d-kicker{display:flex;align-items:center;justify-content:center;gap:7px;margin:0 0 5px;color:#9aa8ba;font-size:8px;font-weight:900;letter-spacing:.13em;text-transform:uppercase}
-.capital-property-2d-kicker i{display:block;width:23px;height:3px;border-radius:9px;background:var(--property-color);box-shadow:0 0 10px var(--property-glow)}
+.capital-property-2d-kicker{display:flex;align-items:center;gap:7px;font-weight:900;text-transform:uppercase}
+.capital-property-2d-kicker i{display:block;border-radius:9px;background:var(--property-color);box-shadow:0 0 10px var(--property-glow)}
 .capital-property-modal-2d .capital-property-kicker{justify-content:center;margin-bottom:5px;font-size:9px;color:#9aa8ba}
 .capital-property-modal-2d .capital-property-kicker .capital-property-swatch{flex:0 0 38px}
 .capital-property-modal-2d .capital-property-swatch{width:38px;height:4px;border-radius:99px}
-.capital-property-modal-2d .capital-property-title{margin-top:2px;font-size:18px;font-weight:900;letter-spacing:-.04em}
 .capital-property-modal-2d .capital-property-title.has-city-flag{display:flex;align-items:center;justify-content:center;gap:7px}
-.capital-property-city-flag{display:inline-grid;place-items:center;width:22px;height:22px;flex:0 0 22px;border:2px solid rgba(255,255,255,.9);border-radius:50%;background:#fff;box-shadow:0 2px 7px rgba(0,0,0,.35);font:14px/1 "Apple Color Emoji","Segoe UI Emoji",sans-serif}
+.capital-property-city-flag{display:inline-grid;place-items:center;flex:0 0 22px;border-radius:50%;background:#fff;font:14px/1 "Apple Color Emoji","Segoe UI Emoji",sans-serif}
 .capital-property-modal-2d .capital-property-symbol{margin:0 auto 3px;color:#dce6ff;font-size:20px;line-height:1;filter:drop-shadow(0 0 12px rgba(109,124,255,.35))}
 .capital-property-modal-2d .capital-property-symbol svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .capital-property-modal-2d .capital-property-price{display:none}
-.capital-property-modal-2d .capital-property-owner{margin-top:6px;padding:4px 9px;font-size:10px;color:#d9e1ed}
-.capital-property-modal-2d .capital-property-body{padding:6px 13px 10px}
 .capital-property-2d-table{margin:0 0 9px}
 .capital-property-2d-table-head,.capital-property-2d-rent-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:18px}
-.capital-property-2d-table-head{padding:0 2px 6px;border-bottom:1px solid rgba(109,124,255,.3);color:#9aa8ba;font-size:10px;font-weight:800}
-.capital-property-2d-rent-row{min-height:26px;padding:3px 2px;border-bottom:1px solid rgba(255,255,255,.055);color:#d8e0eb;font-size:10px}
-.capital-property-2d-rent-row strong{color:#e8edf4;font-size:12px;font-weight:800;font-variant-numeric:tabular-nums}
-.capital-property-2d-rent-row.is-current{color:#fff}
-.capital-property-2d-rent-row.is-current strong{color:#f5c451}
-.capital-property-2d-costs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding-top:7px;border-top:1px solid rgba(109,124,255,.28);text-align:center}
+.capital-property-2d-table-head{padding:0 2px 6px;border-bottom:1px solid rgba(109,124,255,.3)}
+.capital-property-2d-rent-row{padding:3px 2px;border-bottom:1px solid rgba(255,255,255,.055)}
+.capital-property-2d-rent-row strong{font-variant-numeric:tabular-nums}
+.capital-property-2d-costs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid rgba(109,124,255,.28);text-align:center}
 .capital-property-2d-costs-single{grid-template-columns:1fr;width:42%;margin:0 auto}
-.capital-property-2d-cost{display:flex;min-width:0;flex-direction:column;align-items:center;gap:4px;color:#9aa8ba}
-.capital-property-2d-cost span{font-size:10px}
+.capital-property-2d-cost{display:flex;min-width:0;flex-direction:column;align-items:center}
 .capital-property-2d-cost svg{width:17px;height:17px;fill:none;stroke:#aebcde;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.capital-property-2d-cost strong{color:#f5c451;font-size:12px;font-weight:850;font-variant-numeric:tabular-nums}
+.capital-property-2d-cost strong{font-weight:850;font-variant-numeric:tabular-nums}
 .capital-property-modal-2d .capital-property-actions{margin-top:10px}
 .capital-property-modal-2d .capital-property-actions .btn{min-height:34px;font-size:10px}
 .capital-property-modal-2d .capital-property-actions #mClose{grid-column:1/-1}
 @media(max-width:560px){
-  #modalRoot .capital-property-modal.capital-property-modal-2d{width:min(280px,calc(100vw - 20px))!important;max-width:280px!important;max-height:min(72dvh,calc(100dvh - 20px))!important;border-radius:13px!important}
-  .capital-property-modal-2d .capital-property-hero{padding:10px 12px 7px}
-  .capital-property-modal-2d .capital-property-body{padding:5px 12px 9px}
-  .capital-property-2d-rent-row{min-height:25px;font-size:10px}
-  .capital-property-2d-rent-row strong{font-size:12px}
-  .capital-property-2d-costs{padding-top:7px}
+  #modalRoot .capital-property-modal.capital-property-modal-2d{max-height:min(72dvh,calc(100dvh - 20px))}
   .capital-property-2d-costs-single{width:48%}
 }
 .capital-property-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -1619,13 +1520,12 @@ body{
   transform:translateY(-2px)!important;
   box-shadow:0 16px 36px rgba(245,196,81,.28),inset 0 1px 0 rgba(255,255,255,.45)!important;
 }
-.capital-property-auction{border-color:rgba(245,196,81,.28)!important;color:#f5d477!important;background:rgba(245,196,81,.07)!important}
 /* The purchase dialog has exactly two decisions, so it runs as two stacked rows:
    Buy fills the first and Skip fills the second. It needs its own class because
    .capital-property-actions is also the management dialog's grid, where several
    actions sit side by side and must keep doing that. */
 .capital-property-actions-buy .capital-property-auction{grid-column:1/-1}
-.capital-property-note{margin:11px 0 0!important;text-align:center;color:#8d9aad!important;font-size:10px!important;line-height:1.45!important}
+.capital-property-note{margin:11px 0 0!important;text-align:center}
 .capital-acquired-fx{
   position:fixed;
   left:50%;
@@ -1653,12 +1553,10 @@ body{
 }
 @media (max-width:560px){
   .capital-property-stats{grid-template-columns:1fr 1fr}
-  .capital-rent-ladder{grid-template-columns:repeat(3,1fr)}
-  .capital-property-body,.capital-property-hero{padding-left:16px;padding-right:16px}
 }
 
 /* ── capital-real-3d-dice ── */
-.dice-row{perspective:900px!important;transform-style:preserve-3d!important;gap:18px!important}
+.dice-row{transform-style:preserve-3d}
 .die-pips{width:100%;height:100%;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:2px}
 .die-pip{
   width:10px;
@@ -1713,7 +1611,7 @@ body{
   100%{opacity:1;transform:translateY(0) scale(1)}
 }
 /* 3D dice roll + settle bounce */
-#gameWrap #d1,#gameWrap #d2{transform-style:preserve-3d!important;perspective:700px!important;will-change:transform!important}
+#gameWrap #d1,#gameWrap #d2{transform-style:preserve-3d;perspective:700px;will-change:transform}
 /* Live auction feed */
 #modalRoot .auction-history-row{animation:capitalBidIn .2s ease both}
 @keyframes capitalBidIn{
@@ -1730,7 +1628,6 @@ body{
 
 /* ── capital-monopoly-dice-save-fix ── */
 /* Single, valid dice style block. The game uses .die3d elements. */
-#gameWrap .dice-stage{perspective:900px}
 #gameWrap .die-pips{
   width:100%;
   height:100%;
@@ -1791,7 +1688,6 @@ body{
   cursor:pointer;
   user-select:none;
   overflow:hidden;
-  will-change:transform,filter;
 }
 #gameWrap .die2d::after{content:"";position:absolute;inset:1px;border-radius:16px;box-shadow:inset 0 0 0 1px rgba(30,40,55,.08);pointer-events:none}
 /* Rendered-3D portrait mode: the image is the whole die, so the container's
@@ -2018,34 +1914,6 @@ body{
    start from 9px and go down to 8px on top of it. These are now level with the
    English sizes, which is also one fewer thing to keep in step. */
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-@media (max-width:1050px){
-  
-  
-}
-@media (max-width:760px){
-  
-  
-  
-}
-
 /* ── capital-action-events-and-gameover-scroll ── */
 /* In-game action feedback: one consistent, non-blocking cinematic card for purchases, taxes, rent and other events. */
 .capital-action-event{position:fixed;left:50%;z-index:100000;pointer-events:none}
@@ -2175,13 +2043,12 @@ body{
   to{transform:translateY(-3px) rotate(1deg)}
 }
 /* One continuous standings list: rows 1 → last are all inside the same scroll area. */
-.capital-win-modal-v2{max-height:calc(100vh - 28px)!important}
+.capital-win-modal-v2{max-height:calc(100vh - 28px)}
 .capital-win-modal-v2 .capital-win-standings-scroll{
   position:relative;
   z-index:3;
   gap:6px;
   padding:2px 7px 3px 0;
-  -webkit-overflow-scrolling:touch;
   scrollbar-width:thin;
   scrollbar-color:#46536a transparent;
 }
@@ -2191,18 +2058,10 @@ body{
 .capital-win-standings-scroll::-webkit-scrollbar-thumb:hover{background:#5c6b86}
 .capital-win-modal-v2 .capital-win-actions{background:linear-gradient(180deg,transparent,rgba(12,18,28,.96) 24%);padding-top:8px}
 .capital-win-modal-v2 .capital-gameover-icon{position:relative;z-index:3}
-.capital-defeat-v2-bg{
-  overflow-y:auto!important;
-  overflow-x:hidden!important;
-  box-sizing:border-box!important;
-  -webkit-overflow-scrolling:touch!important;
-}
 .capital-defeat-modal-v2{
   width:min(720px,94vw)!important;
-  max-height:calc(100vh - 28px)!important;
+  max-height:calc(100vh - 28px);
   padding:22px 24px 20px!important;
-  text-align:left!important;
-  background:linear-gradient(145deg,rgba(22,29,41,.985),rgba(12,18,28,.995))!important;
 }
 .capital-defeat-modal-v2 .capital-win-kicker{color:#f0f3f7!important}
 .capital-defeat-modal-v2 .capital-win-summary{color:#8794a7}
@@ -2236,7 +2095,6 @@ body{
   .capital-action-copy b{font-size:12px}
   .capital-action-copy small{font-size:9px}
   .capital-action-amount{font-size:15px}
-  .capital-win-modal-v2,.capital-defeat-modal-v2{max-height:calc(100vh - 14px)!important}
   .capital-win-modal-v2 .capital-win-actions .btn{width:100%}
 }
 @media (prefers-reduced-motion:reduce){
@@ -2255,8 +2113,8 @@ body{
   z-index:30003!important;
   pointer-events:auto!important;
   cursor:pointer!important;
-  touch-action:manipulation!important;
-  user-select:none!important;
+  touch-action:manipulation;
+  user-select:none;
 }
 #menuScreen #menuButtons .capital-mp-menu-btn span{pointer-events:none!important}
 
@@ -2271,9 +2129,6 @@ body{
 
 /* ── capital-v15-runtime-fix ── */
 #menuScreen .capital-mp-menu-btn{
-  pointer-events:auto!important;
-  cursor:pointer!important;
-  touch-action:manipulation!important;
   -webkit-tap-highlight-color:transparent;
 }
 #capitalV15Status{
@@ -2307,28 +2162,24 @@ body{
 #gameWrap .board > .moving-piece{backface-visibility:hidden!important;-webkit-backface-visibility:hidden!important}
 
 /* ── capital-v20-scroll-performance ── */
-#players,#eventlog{contain:content;overscroll-behavior:contain;scrollbar-gutter:stable}
-#eventlog{overflow-anchor:none}
+#players,#eventlog{contain:content;scrollbar-gutter:stable}
 
 /* ── capital-final-visual-polish ── */
 html,body{height:100vh!important;overflow:hidden!important}
 #gameWrap .board > .tile .name{font-weight:700!important;transform:none!important}
-#gameWrap .side > .panel:nth-child(2){display:flex!important;flex-direction:column!important}
+#gameWrap .side > .panel:nth-child(2){display:flex!important;flex-direction:column}
 #gameWrap .side > .panel:nth-child(2) .eventlog{
   flex:1 1 auto!important;
   min-height:0!important;
-  max-height:none!important;
-  overflow-y:auto!important;
-  scrollbar-width:thin!important;
-  scrollbar-color:#46546a transparent!important;
+  max-height:none;
+  scrollbar-width:thin;
+  scrollbar-color:#46546a transparent;
   padding-right:4px!important;
 }
 #gameWrap .side > .panel:nth-child(2) .eventlog::-webkit-scrollbar{width:6px}
 #gameWrap .side > .panel:nth-child(2) .eventlog::-webkit-scrollbar-track{background:transparent}
 #gameWrap .side > .panel:nth-child(2) .eventlog::-webkit-scrollbar-thumb{background:#46546a;border-radius:99px}
 #gameWrap .player-row{
-  padding:6px 8px!important;
-  margin-bottom:5px!important;
   border:1px solid #2a3547!important;
   border-radius:12px!important;
   background:rgba(20,29,41,.92)!important;
@@ -2341,9 +2192,6 @@ html,body{height:100vh!important;overflow:hidden!important}
   box-shadow:0 0 15px rgba(109,124,255,.25)!important;
 }
 #gameWrap .roll-btn{
-  font-size:18px!important;
-  font-weight:850!important;
-  letter-spacing:.01em!important;
   transition:transform .15s ease,box-shadow .18s ease,filter .15s ease!important;
 }
 #gameWrap .roll-btn:hover:not(:disabled){
@@ -2357,20 +2205,20 @@ html,body{height:100vh!important;overflow:hidden!important}
 @media (min-width:1051px){
   #gameWrap{
     height:100vh!important;
-    max-height:100vh!important;
+    max-height:100vh;
     min-height:0!important;
-    overflow:hidden!important;
+    overflow:hidden;
     padding:10px 18px!important;
-    box-sizing:border-box!important;
+    box-sizing:border-box;
   }
-  #gameWrap .topbar{margin-bottom:10px!important}
-  #gameWrap .layout{height:calc(100vh - 70px)!important;max-height:calc(100vh - 70px)!important;min-height:0!important;align-items:stretch!important}
+  #gameWrap .topbar{margin-bottom:10px}
+  #gameWrap .layout{height:calc(100vh - 70px)!important;max-height:calc(100vh - 70px);min-height:0!important;align-items:stretch}
   #gameWrap .board-outer{
     min-width:0!important;
     min-height:0!important;
     height:100%!important;
     display:flex!important;
-    align-items:center!important;
+    align-items:center;
     justify-content:center!important;
     overflow:hidden!important;
   }
@@ -2378,24 +2226,20 @@ html,body{height:100vh!important;overflow:hidden!important}
     width:min(100%,calc(100vh - 100px))!important;
     height:auto!important;
     max-width:100%!important;
-    max-height:calc(100vh - 100px)!important;
-    aspect-ratio:1 / 1!important;
+    max-height:calc(100vh - 100px);
+    aspect-ratio:1 / 1;
     flex:0 0 auto!important;
   }
-  #gameWrap .side{height:100%!important;min-height:0!important;max-height:100%!important;overflow:hidden!important}
+  #gameWrap .side{height:100%!important;min-height:0!important;max-height:100%;overflow:hidden}
   #gameWrap .side > .panel:first-child{flex:0 0 auto!important;min-height:0!important;overflow:hidden!important}
   #gameWrap .side > .panel:nth-child(2){flex:1 1 auto!important;min-height:0!important;overflow:hidden!important}
   #gameWrap .side > .panel:nth-child(2) .eventlog{
     height:100%!important;
-    max-height:none!important;
+    max-height:none;
     min-height:0!important;
-    overflow-y:auto!important;
-    overflow-x:hidden!important;
-    scrollbar-width:thin;
   }
   #gameWrap .side > .action-panel{flex:0 0 auto!important}
   /* Compact player cards so 4–8 players fit without page scrolling. */
-  #gameWrap .player-row{padding:5px 8px!important;margin-bottom:3px!important}
   #gameWrap .capital-inventory{margin-top:4px!important;min-height:13px!important}
   /* Never let an overlay accidentally swallow game controls. */
   #gameWrap button,#gameWrap .btn,#gameWrap #rollBtn,#gameWrap .capital-prop-chip{pointer-events:auto!important}
@@ -2407,13 +2251,10 @@ html,body{height:100vh!important;overflow:hidden!important}
   #gameWrap .player-row{padding:4px 8px!important;margin-bottom:2px!important}
   #gameWrap .eventlog li{padding:5px 0!important}
 }
-@media (max-width:1050px){
-  #gameWrap .eventlog{overflow-y:auto!important;max-height:360px!important}
-}
 
 /* ── capital-clickability-guard ── */
 #gameWrap #rollBtn,#gameWrap button,#gameWrap .btn,#gameWrap .capital-prop-chip{pointer-events:auto!important}
-#gameWrap #rollBtn{cursor:pointer!important;touch-action:manipulation!important}
+#gameWrap #rollBtn{cursor:pointer!important;touch-action:manipulation}
 #gameWrap .capital-prop-chip{cursor:pointer!important}
 
 /* ── capital-pause ── */
@@ -2542,7 +2383,6 @@ html,body{height:100vh!important;overflow:hidden!important}
 }
 
 /* ── capital-mp-style ── */
-.capital-mp-bg{background:rgba(3,5,9,.78)!important;backdrop-filter:blur(12px)!important}
 .capital-mp-modal{
   width:min(440px,92vw)!important;
   padding:28px!important;
@@ -2718,7 +2558,6 @@ html,body{height:100vh!important;overflow:hidden!important}
 .capital-win-bg{background:radial-gradient(circle at 50% 38%,rgba(255,205,78,.10),rgba(2,7,15,.82) 48%,rgba(2,7,15,.94));backdrop-filter:blur(10px)}
 .capital-win-modal{
   position:relative;
-  overflow:hidden;
   width:min(640px,92vw)!important;
   padding:34px 34px 30px!important;
   border:1px solid rgba(255,213,91,.28)!important;
@@ -2739,17 +2578,12 @@ html,body{height:100vh!important;overflow:hidden!important}
   animation:capitalWinGlow 2.8s ease-in-out infinite;
 }
 .capital-win-trophy{
-  position:relative;
-  z-index:2;
-  font-size:58px;
   line-height:1;
-  margin:2px 0 12px;
   filter:drop-shadow(0 10px 18px rgba(255,190,40,.28));
   animation:capitalTrophyFloat 2.4s ease-in-out infinite;
 }
-.capital-win-kicker{position:relative;z-index:2;font-size:11px;font-weight:900;letter-spacing:.20em;color:#9ca9bd;margin-bottom:5px}
+.capital-win-kicker{position:relative;z-index:2;font-size:11px}
 .capital-win-modal h3{position:relative;z-index:2;font-size:34px;letter-spacing:.01em;margin:0 0 7px;color:#fff}
-.capital-win-actions{position:relative;z-index:2}
 .capital-win-actions .btn.yes{box-shadow:0 10px 30px rgba(120,100,255,.20)}
 .capital-win-sparkles{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .capital-win-sparkles i{
@@ -2795,17 +2629,12 @@ html,body{height:100vh!important;overflow:hidden!important}
 .win-bankrupt{font-size:11px;color:#8995a6;font-weight:700}
 .capital-win-avatar{
   position:relative;
-  width:44px;
-  height:50px;
-  flex:0 0 44px;
   filter:drop-shadow(0 7px 8px rgba(0,0,0,.42));
   animation:capitalWinAvatarFloat 2.8s ease-in-out infinite;
 }
 .capital-win-avatar .win-avatar-shadow{
   position:absolute;
-  left:5px;
   bottom:2px;
-  width:34px;
   height:8px;
   border-radius:50%;
   background:rgba(0,0,0,.45);
@@ -2813,9 +2642,7 @@ html,body{height:100vh!important;overflow:hidden!important}
 }
 .capital-win-avatar .win-avatar-base{
   position:absolute;
-  left:5px;
   bottom:2px;
-  width:34px;
   height:10px;
   border-radius:50%;
   background:linear-gradient(180deg,#fff,#c9d1dc 65%,#778293);
@@ -2824,7 +2651,6 @@ html,body{height:100vh!important;overflow:hidden!important}
 }
 .capital-win-avatar .win-avatar-body{
   position:absolute;
-  left:12px;
   bottom:10px;
   width:20px;
   height:23px;
@@ -2866,7 +2692,6 @@ html,body{height:100vh!important;overflow:hidden!important}
 .win-avatar-arm.right{right:-4px;transform:rotate(-12deg)}
 .capital-win-avatar .win-avatar-head{
   position:absolute;
-  left:15px;
   bottom:29px;
   width:16px;
   height:15px;
@@ -2901,24 +2726,22 @@ html,body{height:100vh!important;overflow:hidden!important}
 
 /* ── capital-win-redesign-v2 ── */
 .capital-win-bg{
-  overflow-y:auto!important;
-  overflow-x:hidden!important;
+  overflow-y:auto;
+  overflow-x:hidden;
   align-items:flex-start!important;
   padding:18px!important;
-  box-sizing:border-box!important;
-  -webkit-overflow-scrolling:touch!important;
+  box-sizing:border-box;
+  -webkit-overflow-scrolling:touch;
 }
 .capital-win-modal-v2{
   width:min(720px,94vw)!important;
-  max-height:calc(100vh - 36px)!important;
-  overflow-y:auto!important;
-  overflow-x:hidden!important;
+  max-height:calc(100vh - 36px);
   margin:0 auto!important;
   padding:22px 24px 20px!important;
   text-align:left!important;
   background:linear-gradient(145deg,rgba(22,29,41,.98),rgba(12,18,28,.99))!important;
-  -webkit-overflow-scrolling:touch!important;
-  overscroll-behavior:contain!important;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior:contain;
 }
 .capital-win-modal-v2::-webkit-scrollbar{width:6px}
 .capital-win-modal-v2::-webkit-scrollbar-thumb{background:#ffffff18;border-radius:10px}
@@ -3009,7 +2832,6 @@ html,body{height:100vh!important;overflow:hidden!important}
 
 
 @media (max-width:560px){
-  .capital-win-modal-v2{padding:18px 14px 16px!important}
   .capital-win-modal-v2 .capital-win-kicker{font-size:30px}
   .capital-win-hero{gap:10px;padding:11px}
   .capital-win-hero-avatar{transform:scale(.9)}
@@ -3019,18 +2841,11 @@ html,body{height:100vh!important;overflow:hidden!important}
 
 /* ── capital-final-standings-and-defeat ── */
 /* Victory standings: first four stay visible; only rows 5+ scroll inside the same list. */
-.capital-win-modal-v2{max-height:calc(100vh - 36px)!important}
-@media (max-width:560px){
-  .capital-win-modal-v2{max-height:calc(100vh - 20px)!important}
-}
+.capital-win-modal-v2{max-height:calc(100vh - 36px)}
 /* Separate, restrained defeat screen. */
 .capital-defeat-bg{
-  align-items:center!important;
-  justify-content:center!important;
-  padding:18px!important;
-  overflow:auto!important;
-  box-sizing:border-box!important;
-  -webkit-overflow-scrolling:touch!important;
+  box-sizing:border-box;
+  -webkit-overflow-scrolling:touch;
   background:rgba(2,6,12,.78)!important;
 }
 
@@ -3105,29 +2920,9 @@ html,body{height:100vh!important;overflow:hidden!important}
 /* ── capital-russian-board-ux ── */
 /* Russian board UX only — English layout is intentionally untouched. */
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-@media (max-width:1100px){
-  
-  
-}
-
 /* ── capital-win-scroll-final-fix ── */
 /* Victory screen: rows 1-4 stay fixed; rows 5+ scroll inside the same standings list. */
-.capital-win-modal-v2{max-height:calc(100dvh - 24px)!important}
+.capital-win-modal-v2{max-height:calc(100dvh - 24px)}
 @media (max-height:760px){
   .capital-win-modal-v2{max-height:calc(100dvh - 12px)!important;padding-top:16px!important;padding-bottom:12px!important}
   .capital-win-modal-v2 .capital-win-trophy{font-size:42px!important;margin-bottom:6px!important}
@@ -3139,8 +2934,6 @@ html,body{height:100vh!important;overflow:hidden!important}
   .capital-win-modal-v2 .capital-win-actions{margin-top:10px!important}
 }
 @media (max-width:560px){
-  .capital-win-modal-v2{max-height:calc(100dvh - 10px)!important;width:min(640px,96vw)!important}
-  .capital-win-modal-v2 .capital-win-actions{flex-direction:row!important}
   .capital-win-modal-v2 .capital-win-actions .btn.yes,.capital-win-modal-v2 .capital-win-actions .btn.no{
     width:auto!important;
     min-width:0!important;
@@ -3153,40 +2946,40 @@ html,body{height:100vh!important;overflow:hidden!important}
 .capital-win-modal-v2{
   display:flex!important;
   flex-direction:column!important;
-  overflow:hidden!important;
+  overflow:hidden;
   max-height:calc(100dvh - 24px)!important;
   height:auto!important;
-  box-sizing:border-box!important;
+  box-sizing:border-box;
 }
 .capital-win-modal-v2 .capital-win-standings-scroll{
   display:grid!important;
   flex:1 1 auto!important;
   min-height:0!important;
-  max-height:none!important;
-  overflow-y:auto!important;
-  overflow-x:hidden!important;
-  overscroll-behavior:contain!important;
-  -webkit-overflow-scrolling:touch!important;
+  max-height:none;
+  overflow-y:auto;
+  overflow-x:hidden;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
 }
 .capital-win-modal-v2 .capital-win-actions{flex:0 0 auto!important;position:relative!important;z-index:10!important}
-.capital-defeat-v2-bg{align-items:center!important;justify-content:center!important;overflow:auto!important;padding:10px!important}
+.capital-defeat-v2-bg{align-items:center!important;justify-content:center!important;overflow:auto;padding:10px!important}
 .capital-defeat-modal-v2{
   display:flex!important;
   flex-direction:column!important;
-  overflow:hidden!important;
+  overflow:hidden;
   max-height:calc(100dvh - 20px)!important;
   height:auto!important;
-  box-sizing:border-box!important;
+  box-sizing:border-box;
 }
 .capital-defeat-modal-v2 .capital-win-standings-scroll{
   display:grid!important;
   flex:1 1 auto!important;
   min-height:0!important;
-  max-height:none!important;
-  overflow-y:auto!important;
-  overflow-x:hidden!important;
-  overscroll-behavior:contain!important;
-  -webkit-overflow-scrolling:touch!important;
+  max-height:none;
+  overflow-y:auto;
+  overflow-x:hidden;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
 }
 .capital-defeat-modal-v2 .capital-win-actions{flex:0 0 auto!important;position:relative!important;z-index:10!important}
 @media (max-width:560px){
@@ -3327,7 +3120,7 @@ html,body{height:100vh!important;overflow:hidden!important}
 /* ── capital-v22-ui ── */
 /* CAPITAL v22 — interface pass. Placed last so it wins over the older layers above. */
 /* ---------- Board grid: tiles may shrink below their text width (fixes phone overflow) ---------- */
-#gameWrap .board{grid-template-columns:repeat(11,minmax(0,1fr))!important;grid-template-rows:repeat(11,minmax(0,1fr))!important}
+#gameWrap .board{grid-template-columns:repeat(11,minmax(0,1fr))!important;grid-template-rows:repeat(11,minmax(0,1fr))}
 /* ---------- Buildings on the color stripe ---------- */
 #gameWrap .board > .tile .capital-buildings{
   position:absolute;
@@ -3402,8 +3195,8 @@ html[lang] #gameWrap .board > .tile.corner .corner-label span{
 }
 /* ---------- Players panel ---------- */
 @media (min-width:1051px){
-  #gameWrap .side > .panel:first-child{display:flex!important;flex-direction:column!important;max-height:52%!important}
-  #gameWrap .side > .panel:first-child #players{flex:1 1 auto!important;max-height:none!important;min-height:0!important}
+  #gameWrap .side > .panel:first-child{display:flex!important;flex-direction:column;max-height:52%}
+  #gameWrap .side > .panel:first-child #players{flex:1 1 auto!important;max-height:none;min-height:0!important}
 }
 #gameWrap #players{gap:5px!important}
 #gameWrap #players .player-row{display:block!important;padding:8px 10px 8px 9px!important;line-height:1.2!important}
@@ -3420,8 +3213,6 @@ html[lang] #gameWrap .board > .tile.corner .corner-label span{
   font-weight:800;
   line-height:15px;
   white-space:nowrap;
-  color:#aeb9c8;
-  background:#1d2736;
   border:1px solid #2e3b50;
 }
 #gameWrap #players .pr-tag.pr-you{color:#d3d8ff;background:rgba(109,124,255,.18);border-color:rgba(109,124,255,.45)}
@@ -3475,7 +3266,7 @@ html[lang] #gameWrap .board > .tile.corner .corner-label span{
   font-size:15px!important;
   font-weight:850!important;
   font-variant-numeric:tabular-nums;
-  white-space:nowrap!important;
+  white-space:nowrap;
 }
 #gameWrap #players .player-row.bankrupt .pmoney{font-size:12px!important;color:#ff8a96!important;text-transform:uppercase;letter-spacing:.06em}
 #gameWrap #players .capital-inventory{margin:7px 0 0 37px!important;gap:4px!important;min-height:0!important}
@@ -3517,9 +3308,6 @@ html[lang] #gameWrap .board > .tile.corner .corner-label span{
 .capital-rent-ladder.capital-rent-ladder-7{grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:4px!important}
 .capital-rent-ladder-7 .capital-rent-step{padding-left:2px!important;padding-right:2px!important;min-width:0}
 .capital-rent-ladder-7 .capital-rent-step span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
-@media (max-width:560px){
-  .capital-rent-ladder.capital-rent-ladder-7{grid-template-columns:repeat(4,minmax(0,1fr))!important}
-}
 /* ---------- Chance / Community Chest card ---------- */
 #modalRoot .modal.capital-card-modal{max-width:380px!important;padding:26px 24px 22px!important;border-top:3px solid #f5cc62!important}
 #modalRoot .modal.capital-card-chest{border-top-color:#4ca6e7!important}
@@ -3588,7 +3376,7 @@ html[lang] #gameWrap .board > .tile.corner .corner-label span{
   .capital-action-event{top:8px!important}
 }
 @media (max-width:760px){
-  #gameWrap .layout > .side{width:100%!important;max-width:none!important;min-width:0!important;flex:1 1 auto!important;justify-self:stretch!important;align-self:stretch!important}
+  #gameWrap .layout > .side{width:100%!important;max-width:none!important;min-width:0!important;flex:1 1 auto!important;justify-self:stretch;align-self:stretch}
   #gameWrap .dice-stage .cap-live-dice-canvas{width:74%!important;height:74%!important}
 }
 @media (prefers-reduced-motion:reduce){
@@ -3671,7 +3459,6 @@ html[lang] #gameWrap .board > .tile.corner .corner-label span{
 .capital-trade-modal .ct-col h4{margin:0;font-size:11px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:#8d9aad}
 .capital-trade-modal .ct-list{display:grid;gap:6px;max-height:230px;overflow-y:auto;padding-right:2px;scrollbar-width:thin}
 .capital-trade-modal .ct-prop{
-  -webkit-appearance:none;
   appearance:none;
   display:grid;
   grid-template-columns:8px minmax(0,1fr) auto;
@@ -3910,31 +3697,31 @@ html[lang] #gameWrap .board > .tile.corner .corner-label span{
 /* ---------- Tablet & phone: page scrolls, board fits the width ---------- */
 @media (max-width:1050px){
   html,body{height:auto!important;min-height:100%!important;overflow-x:hidden!important;overflow-y:auto!important}
-  #gameWrap{height:auto!important;max-height:none!important;overflow:visible!important;padding:10px 12px 18px!important}
-  #gameWrap .layout{display:flex!important;flex-direction:column!important;height:auto!important;max-height:none!important;gap:12px!important}
+  #gameWrap{height:auto!important;max-height:none;overflow:visible;padding:10px 12px 18px!important}
+  #gameWrap .layout{display:flex!important;flex-direction:column;height:auto!important;max-height:none;gap:12px!important}
   #gameWrap .board-outer{width:100%!important;height:auto!important;overflow:visible!important;display:block!important}
   #gameWrap .board{
     width:100%!important;
     min-width:0!important;
     max-width:720px!important;
     height:auto!important;
-    max-height:none!important;
+    max-height:none;
     margin:0 auto!important;
   }
   #gameWrap .side{
     display:grid!important;
     grid-template-columns:1fr 1fr!important;
     height:auto!important;
-    max-height:none!important;
-    overflow:visible!important;
+    max-height:none;
+    overflow:visible;
     gap:12px!important;
   }
-  #gameWrap .side > .panel:first-child{max-height:none!important;overflow:visible!important}
-  #gameWrap .side > .panel:first-child #players{max-height:420px!important}
+  #gameWrap .side > .panel:first-child{max-height:none;overflow:visible!important}
+  #gameWrap .side > .panel:first-child #players{max-height:420px}
   #gameWrap .side > .action-panel{grid-column:1 / -1}
 }
 @media (max-width:760px){
-  #gameWrap .side{display:flex!important;flex-direction:column!important}
+  #gameWrap .side{display:flex!important;flex-direction:column}
   #gameWrap .topbar{gap:8px!important;margin-bottom:8px!important}
   #gameWrap .topbar p{display:none!important}
   #gameWrap .topbar h1{font-size:19px!important}
@@ -3995,7 +3782,7 @@ html[lang] #gameWrap .board > .tile.corner .corner-label span{
   }
   #gameWrap .center{gap:8px!important;padding:6px!important}
   #gameWrap .center h2{font-size:20px!important}
-  #gameWrap .roll-btn{font-size:14px!important;padding:9px 16px!important;min-width:0!important}
+  #gameWrap .roll-btn{padding:9px 16px!important;min-width:0!important}
   #gameWrap .log{font-size:11px!important}
   #gameWrap #turnHint{font-size:10.5px}
 }
@@ -4042,7 +3829,7 @@ html[lang] #gameWrap .board > .tile.corner .corner-label span{
 #cap3dLoading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#9aa8ba;font-size:13px;font-weight:700;background:rgba(7,11,18,.72);z-index:6}
 /* 3D occupies the exact same board viewport as 2D — same box per breakpoint. */
 @media (min-width:1051px){
-  #gameWrap .board-outer #cap3dWrap{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;aspect-ratio:auto!important;flex:0 0 auto!important;margin:0!important;min-height:0!important}
+  #gameWrap .board-outer #cap3dWrap{width:100%!important;height:100%!important;max-width:none!important;max-height:none;aspect-ratio:auto;flex:0 0 auto!important;margin:0!important;min-height:0!important}
 }
 @media (max-width:1050px){
   #gameWrap .board-outer #cap3dWrap{width:100%!important;max-width:720px!important;height:auto!important;margin:0 auto!important}
@@ -4127,7 +3914,7 @@ html[lang] #gameWrap .board > .tile.corner .corner-label span{
   box-shadow:0 2px 7px rgba(0,0,0,.42),0 0 0 1px rgba(15,24,36,.35)!important;
   font-family:"Apple Color Emoji","Segoe UI Emoji",sans-serif!important;
   font-size:clamp(11px,1.2vw,15px)!important;line-height:1!important;
-  pointer-events:none!important;overflow:hidden!important;
+  pointer-events:none!important;overflow:hidden;
 }
 #gameWrap:not(.view-3d) .board>.tile.property:has(>.city-flag){overflow:visible!important;z-index:4!important}
 #gameWrap:not(.view-3d) .board>.tile.property:has(>.city-flag) .stripe{display:none!important}
@@ -4197,7 +3984,7 @@ html[lang] #gameWrap .board > .tile.corner .corner-label span{
   #gameWrap .topbar-right .btn,#gameWrap #capitalTopbarTools .btn{min-height:42px!important}
   #gameWrap .layout{gap:10px!important}
   #gameWrap .side .panel{padding:12px!important;border-radius:12px!important}
-  #gameWrap .player-row{min-height:46px!important;gap:8px!important}
+  #gameWrap .player-row{gap:8px!important}
   #gameWrap .action-panel .btn,#gameWrap .capital-prop-chip{min-height:44px!important}
   #modalRoot .capital-mp-modal .btn{min-height:44px!important}
 }

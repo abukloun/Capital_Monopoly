@@ -186,51 +186,25 @@ html body #modalRoot .capital-property-modal.capital-property-modal-2d *{
   font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;
 }
 html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d){
-  position:relative!important;font-family:'Oswald','Arial Narrow',sans-serif!important;color:#fff!important;
-  background:linear-gradient(180deg,#262d58 0%,#221e49 55%,#1a1740 100%)!important;
-  border:1px solid rgba(190,196,230,.20)!important;border-radius:20px!important;
-  box-shadow:0 30px 90px rgba(5,3,20,.75),0 0 0 6px #0b1022,0 0 0 7px rgba(190,196,230,.10)!important;
+  position:relative!important;
 }
-html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) *{font-family:'Oswald','Arial Narrow',sans-serif!important}
 html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-property-hero{
   padding:26px 28px 22px!important;
-  background:radial-gradient(120% 140% at 100% 0%,var(--property-glow),transparent 55%),linear-gradient(180deg,rgba(255,255,255,.04),transparent)!important;
-  border-bottom:1px solid rgba(190,196,230,.12)!important;
 }
-html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-property-hero::after{border-color:rgba(190,196,230,.07)!important}
+html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-property-hero::after{border-color:rgba(190,196,230,.07)}
 html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-property-kicker{
-  display:inline-flex!important;width:fit-content!important;align-items:center!important;gap:9px!important;
-  padding:6px 14px 6px 10px!important;border-radius:9px!important;background:rgba(190,196,230,.20)!important;
-  color:#e9ebf7!important;font-size:14px!important;font-weight:500!important;letter-spacing:.12em!important;
+  display:inline-flex!important;width:fit-content!important;align-items:center;gap:9px!important;border-radius:9px!important;
 }
-html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-property-swatch{width:11px!important;height:11px!important;border-radius:50%!important;box-shadow:0 0 12px var(--property-glow)!important}
-html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-property-title{margin-top:16px!important;font-size:44px!important;line-height:1.05!important;font-weight:500!important;letter-spacing:-.01em!important;color:#fff!important;text-shadow:0 2px 6px rgba(0,0,0,.35)}
-html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-property-price{
-  display:block!important;width:fit-content!important;margin-top:12px!important;padding:4px 16px!important;border-radius:10px!important;
-  background:rgba(190,196,230,.24)!important;color:#fff!important;font-size:34px!important;font-weight:500!important;letter-spacing:0!important;line-height:1.25!important;
-}
-html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-property-owner{
-  margin-top:16px!important;padding:7px 14px!important;border-radius:10px!important;font-size:15px!important;font-weight:400!important;
-  background:rgba(15,12,35,.45)!important;border:1px solid rgba(190,196,230,.18)!important;color:#e9ebf7!important;
+html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-property-swatch{border-radius:50%!important}
+html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-property-title{font-size:44px!important;color:#fff!important}
+html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-property-price{width:fit-content!important;letter-spacing:0!important;
 }
 html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .bm-flag{
   position:absolute;right:30px;top:26px;width:72px;height:72px;border-radius:50%;z-index:5;
   background-color:#fff;background-size:cover;background-position:center;box-shadow:0 8px 20px rgba(0,0,0,.5);
 }
 html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-property-body{padding:20px 28px 24px!important}
-html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-property-stats{gap:10px!important;margin-bottom:12px!important}
-html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-property-stat{
-  padding:12px 14px!important;border-radius:12px!important;background:rgba(190,196,230,.11)!important;border:1px solid rgba(190,196,230,.16)!important;
-}
-html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-property-stat span{color:#aab0d4!important;font-size:12px!important;font-weight:400!important;letter-spacing:.12em!important}
-html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-property-stat strong{margin-top:4px!important;color:#fff!important;font-size:26px!important;font-weight:500!important}
-html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-monopoly-card{
-  padding:14px 16px!important;border-radius:12px!important;margin-bottom:12px!important;
-  background:rgba(190,196,230,.11)!important;border:1px solid rgba(190,196,230,.16)!important;
-}
-html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-monopoly-head{color:#fff!important;font-size:16px!important;font-weight:500!important;letter-spacing:.04em!important}
-html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-monopoly-head strong{color:#f2a33a!important;font-weight:500!important}
-html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-monopoly-track{height:9px!important;margin-top:10px!important;background:#0b1022!important;border:0!important}
+html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-monopoly-track{border:0!important}
 html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-monopoly-fill{background:linear-gradient(90deg,var(--property-color),#f2a33a)!important}
 html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-rent-step{
   padding:9px 1px!important;border-radius:10px!important;background:rgba(190,196,230,.10)!important;
@@ -240,26 +214,18 @@ html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .ca
 html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d)::before,html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d)::after{display:none!important}
 html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-rent-step strong{margin-top:3px!important;font-size:16px!important;font-weight:500!important;color:#fff!important}
 html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-rent-step.active{border-color:#f2a33a!important;background:rgba(242,163,58,.14)!important;box-shadow:none!important}
-html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-property-actions{gap:10px!important}
 html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-property-actions .btn{
   min-height:52px!important;border-radius:12px!important;font-size:20px!important;font-weight:500!important;letter-spacing:.02em!important;
 }
 html body #modalRoot #buyYes,html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-property-actions .btn.yes{
   background:linear-gradient(180deg,#6d59c4 0%,#4d3f98 100%)!important;color:#fff!important;border:1px solid rgba(190,196,230,.28)!important;
-  box-shadow:0 8px 22px rgba(80,60,170,.40),inset 0 1px 0 rgba(255,255,255,.18)!important;text-shadow:0 1px 2px rgba(0,0,0,.3)!important;
+  box-shadow:0 8px 22px rgba(80,60,170,.40),inset 0 1px 0 rgba(255,255,255,.18)!important;text-shadow:0 1px 2px rgba(0,0,0,.3);
 }
 html body #modalRoot #buyYes:hover:not(:disabled){filter:brightness(1.12)!important;transform:translateY(-1px)}
 html body #modalRoot #buyYes:disabled{opacity:.45!important;box-shadow:none!important}
-html body #modalRoot #buyNo,html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-property-auction{
-  background:rgba(190,196,230,.12)!important;color:#f2a33a!important;border:1px solid rgba(190,196,230,.24)!important;box-shadow:none!important;
-}
 html body #modalRoot #buyNo:hover{background:rgba(190,196,230,.20)!important}
-html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-property-note{color:#aab0d4!important;font-size:14px!important;font-weight:400!important;line-height:1.35!important}
 @media (max-width:560px){
-  html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-property-title{font-size:34px!important}
   html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .bm-flag{width:54px;height:54px;right:18px;top:20px}
-  html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-property-hero,html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-property-body{padding-left:18px!important;padding-right:18px!important}
-  html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-property-stat strong{font-size:21px!important}
 }
 
 html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .bm-flag[data-flag="🇧🇷"]{background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Ccircle cx=%2232%22 cy=%2232%22 r=%2232%22 fill=%22%236da544%22/%3E%3Cpath d=%22M32 9 57 32 32 55 7 32z%22 fill=%22%23ffda44%22/%3E%3Ccircle cx=%2232%22 cy=%2232%22 r=%2212%22 fill=%22%23f0f0f0%22/%3E%3Ccircle cx=%2232%22 cy=%2232%22 r=%229.5%22 fill=%22%232e4fa8%22/%3E%3C/svg%3E")}
@@ -278,7 +244,7 @@ html body #modalRoot .modal-bg.capital-property-modal-bg:not(.capital-property-m
 }
 html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d){
   width:min(500px,calc(100vw - 32px))!important;max-width:500px!important;
-  max-height:min(88dvh,760px)!important;overflow:auto!important;
+  max-height:min(88dvh,760px);overflow:auto!important;
   color:#eef3fa!important;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;
   background:linear-gradient(155deg,#172231 0%,#111a27 58%,#0d1520 100%)!important;
   border:1px solid rgba(157,178,205,.22)!important;border-radius:18px!important;
@@ -294,7 +260,7 @@ html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .ca
   padding:0!important;background:none!important;color:#a8b6c8!important;font-size:10px!important;font-weight:750!important;letter-spacing:.13em!important;
 }
 html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-property-swatch{width:8px!important;height:8px!important;box-shadow:0 0 10px var(--property-glow)!important}
-html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-property-title{margin-top:10px!important;font-size:32px!important;line-height:1.12!important;font-weight:800!important;letter-spacing:-.04em!important;text-shadow:none!important}
+html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-property-title{margin-top:10px!important;font-size:32px!important;line-height:1.12!important;font-weight:800!important;letter-spacing:-.04em!important;text-shadow:none}
 html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-property-price{
   display:inline-flex!important;margin-top:9px!important;padding:4px 10px!important;border-radius:8px!important;
   background:rgba(255,255,255,.07)!important;color:#f4c95d!important;font-size:19px!important;font-weight:800!important;line-height:1.25!important;
@@ -305,11 +271,11 @@ html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .ca
 }
 html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .bm-flag{width:50px;height:50px;right:20px;top:18px;box-shadow:0 5px 16px rgba(0,0,0,.32)}
 html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-property-body{padding:16px 22px 19px!important}
-html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-property-stats{gap:8px!important;margin-bottom:10px!important}
+html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-property-stats{gap:8px!important;margin-bottom:10px}
 html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-property-stat{padding:10px 11px!important;border-radius:11px!important;background:rgba(255,255,255,.035)!important;border:1px solid rgba(157,178,205,.12)!important}
 html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-property-stat span{color:#91a1b5!important;font-size:9px!important;font-weight:700!important;letter-spacing:.09em!important}
 html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-property-stat strong{margin-top:4px!important;color:#f1f5fa!important;font-size:19px!important;font-weight:750!important}
-html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-monopoly-card{padding:11px 12px!important;border-radius:11px!important;margin-bottom:10px!important;background:rgba(255,255,255,.03)!important;border:1px solid rgba(157,178,205,.12)!important}
+html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-monopoly-card{padding:11px 12px!important;border-radius:11px!important;margin-bottom:10px;background:rgba(255,255,255,.03)!important;border:1px solid rgba(157,178,205,.12)!important}
 html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-monopoly-head{color:#dce5ef!important;font-size:11px!important;font-weight:700!important;letter-spacing:.01em!important}
 html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-monopoly-head strong{color:#f4c95d!important;font-weight:750!important}
 html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-monopoly-track{height:6px!important;margin-top:8px!important;background:#0a111a!important}
@@ -321,7 +287,7 @@ html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .ca
 html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-property-actions .btn{min-height:46px!important;border-radius:10px!important;font-size:15px!important;font-weight:750!important;letter-spacing:0!important}
 html body #modalRoot #buyYes,html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-property-actions .btn.yes{
   background:linear-gradient(180deg,#f6cf69 0%,#e8b844 100%)!important;color:#17202b!important;border:1px solid rgba(255,255,255,.2)!important;
-  box-shadow:0 7px 18px rgba(206,157,47,.2),inset 0 1px rgba(255,255,255,.32)!important;text-shadow:none!important;
+  box-shadow:0 7px 18px rgba(206,157,47,.2),inset 0 1px rgba(255,255,255,.32)!important;text-shadow:none;
 }
 html body #modalRoot #buyYes:hover:not(:disabled){filter:brightness(1.04)!important;transform:translateY(-1px)}
 html body #modalRoot #buyNo,html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-property-auction{background:rgba(255,255,255,.04)!important;color:#cbd6e4!important;border:1px solid rgba(157,178,205,.16)!important;box-shadow:none!important}
