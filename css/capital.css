@@ -396,7 +396,7 @@ body{
   border:2px solid #0c121b!important;
   box-shadow:0 0 0 1px rgba(255,255,255,.12),0 2px 8px rgba(0,0,0,.45)!important;
 }
-#gameWrap .tile .tokens{bottom:4px!important;left:4px!important}
+#gameWrap .tile .tokens{bottom:4px;left:4px!important}
 #gameWrap .tile .token{
   width:13px!important;
   height:13px!important;
@@ -448,7 +448,7 @@ body{
   position:absolute!important;
   left:-1px!important;
   top:9px!important;
-  bottom:9px!important;
+  bottom:9px;
   width:3px!important;
   border-radius:3px!important;
   background:var(--cap-accent)!important;
@@ -533,10 +533,10 @@ body{
   min-width:0!important;
   min-height:0!important;
   display:flex!important;
-  flex-direction:column!important;
-  align-items:stretch!important;
+  flex-direction:column;
+  align-items:stretch;
   justify-content:flex-start!important;
-  box-sizing:border-box!important;
+  box-sizing:border-box;
   z-index:2!important;
   background:linear-gradient(145deg,#161f2b,#101721)!important;
   border:1px solid #2c394b!important;
@@ -560,7 +560,7 @@ body{
 #gameWrap .board > .tile.corner{
   background:linear-gradient(145deg,#101923,#0b121b)!important;
   justify-content:center!important;
-  align-items:center!important;
+  align-items:center;
   font-size:clamp(9px,.75vw,12px)!important;
 }
 #gameWrap .board > .tile .token{
@@ -1477,7 +1477,7 @@ body{
 #modalRoot .capital-property-modal.capital-property-modal-2d{position:fixed!important;width:min(280px,calc(100vw - 24px))!important;max-width:280px!important;max-height:min(70dvh,calc(100dvh - 24px));overflow:auto!important;padding:0!important;animation:propertyModalIn .2s cubic-bezier(.2,.9,.25,1) both!important}
 #modalRoot .capital-property-modal.capital-property-modal-2d::before{display:none!important}
 .capital-property-modal-2d{pointer-events:auto}
-.capital-property-side-card,.capital-property-side-card *{writing-mode:horizontal-tb!important;text-orientation:mixed!important}
+.capital-property-side-card,.capital-property-side-card *{writing-mode:horizontal-tb;text-orientation:mixed}
 .capital-property-modal-2d .capital-property-hero:after{display:none}
 .capital-property-2d-kicker{display:flex;align-items:center;gap:7px;font-weight:900;text-transform:uppercase}
 .capital-property-2d-kicker i{display:block;border-radius:9px;background:var(--property-color);box-shadow:0 0 10px var(--property-glow)}
@@ -1574,7 +1574,7 @@ body{
 /* Saturated group strips with soft glow */
 #gameWrap .tile .stripe{
   position:relative!important;
-  overflow:visible!important;
+  overflow:visible;
   box-shadow:0 0 10px rgba(255,255,255,.10),inset 0 -1px rgba(0,0,0,.2)!important;
 }
 #gameWrap .tile .stripe::after{
@@ -1740,17 +1740,17 @@ body{
 #gameWrap .die2d .die-pips{
   display:grid!important;
   grid-template-columns:repeat(3,1fr)!important;
-  grid-template-rows:repeat(3,1fr)!important;
+  grid-template-rows:repeat(3,1fr);
   width:78%!important;
   height:78%!important;
   align-items:center!important;
-  justify-items:center!important;
+  justify-items:center;
 }
 #gameWrap .die2d .die-pip{display:block!important;width:12px!important;height:12px!important;border-radius:50%!important}
 
 /* ── capital-board-ux-v2 ── */
 /* Clean board typography: never break words into ugly fragments. */
-#gameWrap .board > .tile .name{display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:2!important}
+#gameWrap .board > .tile .name{display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2}
 #gameWrap .board > .tile .price{margin-top:2px!important}
 /* Board player pieces: miniature 3D character/pawn instead of flat dots. */
 /* ---- The figure, copied from the 3D pawn ----
@@ -2159,7 +2159,7 @@ body{
 
 /* ── capital-v19-performance-fix ── */
 /* V19: token movement is compositor-only. Do not animate left/top. */
-#gameWrap .board > .moving-piece{backface-visibility:hidden!important;-webkit-backface-visibility:hidden!important}
+#gameWrap .board > .moving-piece{backface-visibility:hidden;-webkit-backface-visibility:hidden}
 
 /* ── capital-v20-scroll-performance ── */
 #players,#eventlog{contain:content;scrollbar-gutter:stable}
@@ -2245,9 +2245,9 @@ html,body{height:100vh!important;overflow:hidden!important}
   #gameWrap button,#gameWrap .btn,#gameWrap #rollBtn,#gameWrap .capital-prop-chip{pointer-events:auto!important}
 }
 @media (min-width:1051px) and (max-height:760px){
-  #gameWrap .topbar{margin-bottom:7px!important}
+  #gameWrap .topbar{margin-bottom:7px}
   #gameWrap .panel{padding:10px!important}
-  #gameWrap .panel h3{margin-bottom:6px!important}
+  #gameWrap .panel h3{margin-bottom:6px}
   #gameWrap .player-row{padding:4px 8px!important;margin-bottom:2px!important}
   #gameWrap .eventlog li{padding:5px 0!important}
 }
@@ -2861,23 +2861,23 @@ html,body{height:100vh!important;overflow:hidden!important}
   flex:0 0 11px!important;
   height:11px!important;
   min-height:11px!important;
-  max-height:11px!important;
+  max-height:11px;
   border-radius:4px!important;
   margin:0 0 2px!important;
 }
 #gameWrap .board > .tile .name{
   display:-webkit-box!important;
-  -webkit-box-orient:vertical!important;
-  -webkit-line-clamp:2!important;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:2;
   overflow:hidden!important;
-  text-overflow:ellipsis!important;
-  white-space:normal!important;
-  word-break:keep-all!important;
+  text-overflow:ellipsis;
+  white-space:normal;
+  word-break:keep-all;
   overflow-wrap:normal!important;
-  hyphens:none!important;
+  hyphens:none;
   min-width:0!important;
   min-height:0!important;
-  max-height:2.35em!important;
+  max-height:2.35em;
   flex:1 1 auto!important;
   font-size:clamp(9px,.68vw,12px)!important;
   line-height:1.08!important;
@@ -2887,7 +2887,7 @@ html,body{height:100vh!important;overflow:hidden!important}
 }
 #gameWrap .board > .tile .price{
   flex:0 0 auto!important;
-  white-space:nowrap!important;
+  white-space:nowrap;
   font-size:clamp(9px,.66vw,11px)!important;
   line-height:1!important;
   padding:4px 1px 2px!important;
@@ -2924,8 +2924,8 @@ html,body{height:100vh!important;overflow:hidden!important}
 /* Victory screen: rows 1-4 stay fixed; rows 5+ scroll inside the same standings list. */
 .capital-win-modal-v2{max-height:calc(100dvh - 24px)}
 @media (max-height:760px){
-  .capital-win-modal-v2{max-height:calc(100dvh - 12px)!important;padding-top:16px!important;padding-bottom:12px!important}
-  .capital-win-modal-v2 .capital-win-trophy{font-size:42px!important;margin-bottom:6px!important}
+  .capital-win-modal-v2{max-height:calc(100dvh - 12px);padding-top:16px!important;padding-bottom:12px!important}
+  .capital-win-modal-v2 .capital-win-trophy{font-size:42px!important;margin-bottom:6px}
   .capital-win-modal-v2 .capital-win-kicker{font-size:30px!important}
   .capital-win-modal-v2 .capital-win-summary{margin:6px auto 12px!important}
   .capital-win-modal-v2 .capital-win-hero{padding:9px!important}
@@ -2947,7 +2947,7 @@ html,body{height:100vh!important;overflow:hidden!important}
   display:flex!important;
   flex-direction:column!important;
   overflow:hidden;
-  max-height:calc(100dvh - 24px)!important;
+  max-height:calc(100dvh - 24px);
   height:auto!important;
   box-sizing:border-box;
 }
@@ -2967,7 +2967,7 @@ html,body{height:100vh!important;overflow:hidden!important}
   display:flex!important;
   flex-direction:column!important;
   overflow:hidden;
-  max-height:calc(100dvh - 20px)!important;
+  max-height:calc(100dvh - 20px);
   height:auto!important;
   box-sizing:border-box;
 }
@@ -2985,7 +2985,7 @@ html,body{height:100vh!important;overflow:hidden!important}
 @media (max-width:560px){
   .capital-win-modal-v2,.capital-defeat-modal-v2{
     width:min(96vw,720px)!important;
-    max-height:calc(100dvh - 10px)!important;
+    max-height:calc(100dvh - 10px);
     padding:16px 13px 13px!important;
   }
   .capital-win-modal-v2 .capital-win-standings-scroll,.capital-defeat-modal-v2 .capital-win-standings-scroll{min-height:130px!important}
@@ -2997,7 +2997,7 @@ html,body{height:100vh!important;overflow:hidden!important}
   }
 }
 @media (max-height:620px){
-  .capital-win-modal-v2,.capital-defeat-modal-v2{max-height:calc(100dvh - 8px)!important;padding-top:10px!important;padding-bottom:9px!important}
+  .capital-win-modal-v2,.capital-defeat-modal-v2{max-height:calc(100dvh - 8px);padding-top:10px!important;padding-bottom:9px!important}
   .capital-win-modal-v2 .capital-win-trophy{font-size:40px!important;margin:0!important}
   .capital-win-modal-v2 .capital-win-kicker{font-size:29px!important}
   .capital-win-modal-v2 .capital-win-summary{margin:5px 0 9px!important}
@@ -3019,8 +3019,8 @@ html,body{height:100vh!important;overflow:hidden!important}
   transform:translate3d(0,0,0);
   animation:none!important;
   transition:none!important;
-  will-change:transform!important;
-  contain:layout style paint!important;
+  will-change:transform;
+  contain:layout style paint;
 }
 
 /* ── capital-russian-parking-fix ── */
@@ -3055,7 +3055,7 @@ html,body{height:100vh!important;overflow:hidden!important}
   position:absolute!important;
   left:3px!important;
   right:3px!important;
-  bottom:3px!important;
+  bottom:3px;
   height:auto!important;
   min-height:0!important;
   display:flex!important;
@@ -3084,7 +3084,7 @@ html,body{height:100vh!important;overflow:hidden!important}
   position:absolute!important;
   inset:5px 3px 5px!important;
   display:flex!important;
-  flex-direction:column!important;
+  flex-direction:column;
   align-items:center!important;
   justify-content:center!important;
   text-align:center!important;
@@ -3178,9 +3178,9 @@ html[lang] #gameWrap .board > .tile.corner .corner-label span{
   line-height:1.05!important;
   font-weight:800!important;
   letter-spacing:.02em!important;
-  text-transform:uppercase!important;
+  text-transform:uppercase;
   color:#9fb0c8!important;
-  white-space:normal!important;
+  white-space:normal;
 }
 #gameWrap .board > .tile.corner .corner-gotojail strong{font-size:clamp(16px,1.6vw,24px)!important}
 #gameWrap .board > .tile.corner .corner-go strong{font-size:clamp(12px,1.15vw,18px)!important;color:#f5cc62!important;letter-spacing:.04em!important}
@@ -3722,7 +3722,7 @@ html[lang] #gameWrap .board > .tile.corner .corner-label span{
 }
 @media (max-width:760px){
   #gameWrap .side{display:flex!important;flex-direction:column}
-  #gameWrap .topbar{gap:8px!important;margin-bottom:8px!important}
+  #gameWrap .topbar{gap:8px!important;margin-bottom:8px}
   #gameWrap .topbar p{display:none!important}
   #gameWrap .topbar h1{font-size:19px!important}
   #gameWrap #turnBadge{
@@ -3744,7 +3744,7 @@ html[lang] #gameWrap .board > .tile.corner .corner-label span{
     flex-basis:6px!important;
     height:6px!important;
     min-height:6px!important;
-    max-height:6px!important;
+    max-height:6px;
     border-radius:2px!important;
     margin:0 0 1px!important;
   }
@@ -3754,7 +3754,7 @@ html[lang] #gameWrap .board > .tile.corner .corner-label span{
     padding:1px 0!important;
     letter-spacing:-.02em!important;
     min-height:0!important;
-    max-height:2.2em!important;
+    max-height:2.2em;
   }
   html[lang] #gameWrap .board > .tile[class][id] .price{font-size:6.5px!important;padding:1px 0 0!important}
   html[lang] #gameWrap .board > .tile .capital-buildings{top:2px;left:1px;right:1px;height:6px;gap:1px}
@@ -3822,7 +3822,7 @@ html[lang] #gameWrap .board > .tile.corner .corner-label span{
 #gameWrap.view-3d .player-row .pmoney{color:#fff!important}
 #gameWrap.view-3d .eventlog li{border-bottom:1px solid rgba(255,255,255,.06)!important}
 #gameWrap.view-3d .side{overflow-y:auto!important;overflow-x:hidden!important;scrollbar-width:thin}
-#gameWrap.view-3d .side > .panel:first-child{max-height:none!important}
+#gameWrap.view-3d .side > .panel:first-child{max-height:none}
 #gameWrap.view-3d .action-panel .btn.yes{background:linear-gradient(135deg,#f7d36a,#dfa83c)!important;color:#151a21!important;border:0!important}
 #gameWrap.view-3d .action-panel .btn.no:hover{border-color:rgba(244,201,93,.4)!important}
 #gameWrap.view-3d #turnBadge{border-color:rgba(244,201,93,.35)!important}
@@ -3877,13 +3877,13 @@ html[lang] #gameWrap .board > .tile.corner .corner-label span{
   border-color:color-mix(in srgb,var(--group-color) 48%,#536078)!important;
 }
 #gameWrap:not(.view-3d) .board>.tile .stripe{
-  height:12px!important;min-height:12px!important;max-height:12px!important;flex-basis:12px!important;
+  height:12px!important;min-height:12px!important;max-height:12px;flex-basis:12px!important;
   margin:0 0 3px!important;border-radius:5px!important;
   box-shadow:inset 0 1px rgba(255,255,255,.28),0 2px 5px rgba(0,0,0,.2)!important;
 }
 #gameWrap:not(.view-3d) .board>.tile .name{
   color:#f6f8fc!important;font-weight:750!important;letter-spacing:-.025em!important;
-  text-shadow:0 1px 2px rgba(0,0,0,.3)!important;
+  text-shadow:0 1px 2px rgba(0,0,0,.3);
 }
 #gameWrap:not(.view-3d) .board>.tile .price{
   color:#fff1c8!important;font-size:clamp(9px,.7vw,12px)!important;font-weight:800!important;
@@ -3923,14 +3923,14 @@ html[lang] #gameWrap .board > .tile.corner .corner-label span{
   flex:0 0 clamp(17px,1.65vw,22px)!important;width:clamp(17px,1.65vw,22px)!important;height:clamp(17px,1.65vw,22px)!important;
   margin:2px auto 0!important;color:#dce9ff!important;filter:drop-shadow(0 2px 4px rgba(0,0,0,.3))!important;
 }
-#gameWrap:not(.view-3d) .board>.tile .tile-icon svg{width:100%!important;height:100%!important;fill:none!important;stroke:currentColor!important;stroke-width:1.7!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+#gameWrap:not(.view-3d) .board>.tile .tile-icon svg{width:100%!important;height:100%!important;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 #gameWrap:not(.view-3d) .board>.tile .tile-icon-airport{color:#a9eaff!important}
 #gameWrap:not(.view-3d) .board>.tile .tile-icon-power{color:#f5cb69!important}
 #gameWrap:not(.view-3d) .board>.tile .tile-icon-water{color:#73dcf5!important}
 #gameWrap:not(.view-3d) .board>.tile .tile-icon-tax{color:#f0d189!important}
 #gameWrap:not(.view-3d) .board>.tile .tile-icon-chance{color:#e6b0ff!important}
 #gameWrap:not(.view-3d) .board>.tile .tile-icon-chest{color:#ffc77e!important}
-#gameWrap:not(.view-3d) .board>.tile.corner .corner-label strong svg{width:clamp(22px,2.7vw,36px)!important;height:clamp(22px,2.7vw,36px)!important;fill:none!important;stroke:currentColor!important;stroke-width:1.7!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+#gameWrap:not(.view-3d) .board>.tile.corner .corner-label strong svg{width:clamp(22px,2.7vw,36px)!important;height:clamp(22px,2.7vw,36px)!important;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 #gameWrap:not(.view-3d) .board>.tile.corner.tile-type-vacation .corner-label strong{color:#9ce4bf!important}
 #gameWrap:not(.view-3d) .board>.tile.corner.tile-type-jail .corner-label strong,#gameWrap:not(.view-3d) .board>.tile.corner.tile-type-gotojail .corner-label strong{color:#ffc874!important}
 #gameWrap:not(.view-3d) .board>.tile.tile-top .city-flag{left:50%!important;bottom:-9px!important;transform:translateX(-50%)!important}
@@ -3939,9 +3939,9 @@ html[lang] #gameWrap .board > .tile.corner .corner-label span{
 #gameWrap:not(.view-3d) .board>.tile.tile-right .city-flag{right:-9px!important;top:50%!important;transform:translateY(-50%)!important}
 /* City tile hierarchy follows the Richup reference: price toward the outside edge,
    city name toward the board center. Keep Capital's own group-color stripe. */
-#gameWrap:not(.view-3d) .board>.tile.property.tile-top .price{order:-1!important}
-#gameWrap:not(.view-3d) .board>.tile.property.tile-top .name{-webkit-box-pack:end!important}
-#gameWrap:not(.view-3d) .board>.tile.property.tile-bottom .name{-webkit-box-pack:start!important}
+#gameWrap:not(.view-3d) .board>.tile.property.tile-top .price{order:-1}
+#gameWrap:not(.view-3d) .board>.tile.property.tile-top .name{-webkit-box-pack:end}
+#gameWrap:not(.view-3d) .board>.tile.property.tile-bottom .name{-webkit-box-pack:start}
 #gameWrap:not(.view-3d) .board>.tile.cap-hover-main{transform:translateY(-2px) scale(1.025)!important;z-index:35!important;filter:brightness(1.12)!important;box-shadow:0 0 0 2px rgba(247,211,115,.9),0 9px 20px rgba(0,0,0,.4)!important}
 #gameWrap:not(.view-3d) .board>.tile.cap-hover-group{z-index:25!important;filter:brightness(1.06)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.32),0 4px 12px rgba(0,0,0,.2)!important}
 #gameWrap:not(.view-3d) .board>.tile.cap-hover-dim{opacity:.82!important;filter:saturate(.78) brightness(.78)!important}
@@ -3955,7 +3955,7 @@ html[lang] #gameWrap .board > .tile.corner .corner-label span{
 @media(max-width:760px){
   #gameWrap:not(.view-3d) .board{gap:2px!important;padding:3px!important;border-radius:17px!important}
   #gameWrap:not(.view-3d) .board>.tile{border-radius:5px!important;padding:3px 2px!important}
-  #gameWrap:not(.view-3d) .board>.tile .stripe{height:8px!important;min-height:8px!important;max-height:8px!important;flex-basis:8px!important}
+  #gameWrap:not(.view-3d) .board>.tile .stripe{height:8px!important;min-height:8px!important;max-height:8px;flex-basis:8px!important}
   #gameWrap:not(.view-3d) .board>.tile .tile-icon{flex-basis:14px!important;width:14px!important;height:14px!important}
   #gameWrap:not(.view-3d) .board>.center{border-radius:10px!important}
   .city-flag{width:16px!important;height:16px!important;font-size:10px!important;border-width:1px!important}

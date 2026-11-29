@@ -1,7 +1,7 @@
 # Capital Monopoly
 
 A Monopoly-style board game that runs in a browser with no build step, no
-bundler and no install. One HTML file, one folder of sounds. Open it and play.
+bundler and no install. Open `index.html` and play.
 
 It has a 2D board, a real 3D board, bots you can actually play against, and
 multiplayer over the network.
@@ -103,15 +103,30 @@ root.
 
 ## How it is built
 
-One `index.html` holds the whole game — markup, styles, engine and renderer.
-Three.js and the Supabase client are vendored in `vendor/`, with CDNs as fallback. Multiplayer uses Supabase
-Realtime with signed messages, plus the `rooms`, `room_members` and `room_keys`
-tables (see `supabase/README.md`); fonts load from Google Fonts. The 2D bot game
-does not require the multiplayer service.
+There is still no build step: `index.html` is markup only and loads plain
+scripts and stylesheets in order.
 
-That is a deliberate choice. There is no build to run, no lockfile to rot, and
-nothing to keep in sync when you clone it. The cost is that `index.html` is one
-large file.
+| Folder | What is in it |
+|---|---|
+| `css/` | `capital.css` (the main styles), `board-2d.css` (the 2D board look) |
+| `js/core/` | constants, game state, room rules, board tiles and cards |
+| `js/engine/` | rules: rent, turns and movement, debt, auctions, cards, trading, saves |
+| `js/bots/` | bot personalities and bot trading |
+| `js/net/` | multiplayer: sessions, Supabase transport, signed messages, remote dialogs |
+| `js/render/` | the 3D board, 3D dice and effects |
+| `js/ui/` | 2D board, dialogs, settings window, tutorial, profile, game speed |
+| `js/audio/` | music and sound effects |
+| `js/app/` | `boot.js` (menu buttons) and `main.js` (start-up, keyboard, `window.Capital`) |
+| `vendor/` | three.js and the Supabase client, pinned |
+
+The game scripts are classic scripts, not modules: they share one global scope,
+in the order `index.html` lists them. Code that runs while a file loads may only
+use what earlier files declare; code inside functions can use anything. Keep
+that order when adding a file.
+
+Multiplayer uses Supabase Realtime with signed messages, plus the `rooms`,
+`room_members` and `room_keys` tables (see `supabase/README.md`); fonts load
+from Google Fonts. The 2D bot game does not need the multiplayer service.
 
 ## Regression checks
 
