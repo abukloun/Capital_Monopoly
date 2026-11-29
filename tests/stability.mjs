@@ -8,7 +8,7 @@ import { pathToFileURL } from 'node:url';
 const modulePath=process.env.PLAYWRIGHT_MODULE;
 const {chromium}=await import(modulePath?pathToFileURL(modulePath).href:'playwright');
 const browser=await chromium.launch({headless:true,
-  executablePath:process.env.CHROME_PATH||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+  ...(process.env.CHROME_PATH||process.platform==='darwin'?{executablePath:process.env.CHROME_PATH||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'}:{}),
   args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const errors=[],contexts=[];
 const url=process.env.GAME_URL||'http://127.0.0.1:8000/index.html';

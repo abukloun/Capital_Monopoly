@@ -4546,10 +4546,10 @@ html[lang] #gameWrap .board > .tile.corner .corner-label span{
   const BOT_NAMES = BOT_NAMES_EN;
 
   const tileEN = [
-    "GO","Rio","COMMUNITY CHEST","São Paulo","Income Tax","San Francisco Airport","Xiva","CHANCE","Bukhara","Tashkent",
+    "GO","Rio","COMMUNITY CHEST","São Paulo","Income Tax","Heathrow Airport","Khiva","CHANCE","Bukhara","Tashkent",
     "JAIL / JUST VISITING","Istanbul","Electric Company","Ankara","Izmir","Osaka Airport","Dubai","COMMUNITY CHEST","Abu Dhabi","Sharjah",
-    "VACATION","Tokyo","CHANCE","Yokohama","Nagoya","Istanbul Airport","Madrid","Barcelona","Water Works","Valencia",
-    "GO TO JAIL","Amsterdam","Rotterdam","COMMUNITY CHEST","The Hague","Dubai Airport","CHANCE","San Francisco","Luxury Tax","New York"
+    "VACATION","Tokyo","CHANCE","Yokohama","Nagoya","Changi Airport","Madrid","Barcelona","Water Works","Valencia",
+    "GO TO JAIL","Amsterdam","Rotterdam","COMMUNITY CHEST","The Hague","Frankfurt Airport","CHANCE","San Francisco","Luxury Tax","New York"
   ];
   const translations = {
     en:{
@@ -8952,13 +8952,13 @@ html[lang] #gameWrap .board > .tile.corner .corner-label span{
 
   const TILES = [
     {id:0,type:"go",name:"GO"}, P(1,"Rio","brown",60), {id:2,type:"chest",name:"COMMUNITY CHEST"}, P(3,"São Paulo","brown",60),
-    {id:4,type:"tax",name:"Income Tax",amount:200}, S(5,"San Francisco Airport"), P(6,"Xiva","lblue",100), {id:7,type:"chance",name:"CHANCE"}, P(8,"Bukhara","lblue",100), P(9,"Tashkent","lblue",120),
+    {id:4,type:"tax",name:"Income Tax",amount:200}, S(5,"Heathrow Airport"), P(6,"Khiva","lblue",100), {id:7,type:"chance",name:"CHANCE"}, P(8,"Bukhara","lblue",100), P(9,"Tashkent","lblue",120),
     {id:10,type:"jail",name:"JAIL / JUST VISITING"}, P(11,"Istanbul","pink",140), U(12,"Electric Company"), P(13,"Ankara","pink",140), P(14,"Izmir","pink",160),
     S(15,"Osaka Airport"), P(16,"Dubai","orange",180), {id:17,type:"chest",name:"COMMUNITY CHEST"}, P(18,"Abu Dhabi","orange",180), P(19,"Sharjah","orange",200),
     {id:20,type:"vacation",name:"VACATION"}, P(21,"Tokyo","red",220), {id:22,type:"chance",name:"CHANCE"}, P(23,"Yokohama","red",220), P(24,"Nagoya","red",240),
-    S(25,"Istanbul Airport"), P(26,"Madrid","yellow",260), P(27,"Barcelona","yellow",260), U(28,"Water Works"), P(29,"Valencia","yellow",280),
+    S(25,"Changi Airport"), P(26,"Madrid","yellow",260), P(27,"Barcelona","yellow",260), U(28,"Water Works"), P(29,"Valencia","yellow",280),
     {id:30,type:"gotojail",name:"GO TO JAIL"}, P(31,"Amsterdam","green",300), P(32,"Rotterdam","green",300), {id:33,type:"chest",name:"COMMUNITY CHEST"}, P(34,"The Hague","green",320),
-    S(35,"Dubai Airport"), {id:36,type:"chance",name:"CHANCE"}, P(37,"San Francisco","blue",350), {id:38,type:"tax",name:"Luxury Tax",amount:100}, P(39,"New York","blue",400)
+    S(35,"Frankfurt Airport"), {id:36,type:"chance",name:"CHANCE"}, P(37,"San Francisco","blue",350), {id:38,type:"tax",name:"Luxury Tax",amount:100}, P(39,"New York","blue",400)
   ];
 
   const CHANCE_CARDS=[
@@ -8998,7 +8998,7 @@ html[lang] #gameWrap .board > .tile.corner .corner-label span{
 
   function T(k){return (translations[lang]&&translations[lang][k])||translations.en[k]||k;}
   const BOARD_SHORT_EN={
-  1:"Rio",3:"São Paulo",4:"Income Tax",5:"San Francisco Airport",6:"Xiva",8:"Bukhara",9:"Tashkent",10:"Jail",11:"Istanbul",12:"Electric",13:"Ankara",14:"Izmir",15:"Osaka Airport",16:"Dubai",17:"Chest",18:"Abu Dhabi",19:"Sharjah",20:"Vacation",21:"Tokyo",23:"Yokohama",24:"Nagoya",25:"Istanbul Airport",26:"Madrid",27:"Barcelona",28:"Water Works",29:"Valencia",30:"Go To Jail",31:"Amsterdam",32:"Rotterdam",33:"Chest",34:"The Hague",35:"Dubai Airport",37:"San Francisco",38:"Luxury Tax",39:"New York"
+  1:"Rio",3:"São Paulo",4:"Income Tax",5:"Heathrow Airport",6:"Khiva",8:"Bukhara",9:"Tashkent",10:"Jail",11:"Istanbul",12:"Electric",13:"Ankara",14:"Izmir",15:"Osaka Airport",16:"Dubai",17:"Chest",18:"Abu Dhabi",19:"Sharjah",20:"Vacation",21:"Tokyo",23:"Yokohama",24:"Nagoya",25:"Changi Airport",26:"Madrid",27:"Barcelona",28:"Water Works",29:"Valencia",30:"Go To Jail",31:"Amsterdam",32:"Rotterdam",33:"Chest",34:"The Hague",35:"Frankfurt Airport",37:"San Francisco",38:"Luxury Tax",39:"New York"
 };
   const CITY_FLAGS={1:"🇧🇷",3:"🇧🇷",6:"🇺🇿",8:"🇺🇿",9:"🇺🇿",11:"🇹🇷",13:"🇹🇷",14:"🇹🇷",16:"🇦🇪",18:"🇦🇪",19:"🇦🇪",21:"🇯🇵",23:"🇯🇵",24:"🇯🇵",26:"🇪🇸",27:"🇪🇸",29:"🇪🇸",31:"🇳🇱",32:"🇳🇱",34:"🇳🇱",37:"🇺🇸",39:"🇺🇸"};
   function cityFlag(id){return CITY_FLAGS[Number(id)]||"";}

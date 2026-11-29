@@ -111,6 +111,20 @@ large file.
 
 ## Regression checks
 
+`tests/rules.mjs` checks the rules offline — rent, GO, doubles and Jail, taxes
+and the Vacation pot, building and mortgage limits, bankruptcy, every card — and
+then lets the bots play alone for 45 seconds to catch stalls. It needs no server,
+no Supabase and no network:
+
+```bash
+npm install --no-save playwright
+npx playwright install chromium
+node tests/rules.mjs
+```
+
+The multiplayer suite below is separate and talks to the real Supabase project.
+
+
 `tests/stability.mjs` runs Chromium with Playwright against a local HTTP server.
 It exercises real Supabase rooms with separate browser contexts, including rent
 feedback in 2D/3D, auctions, reconnects, restored purchase/debt dialogs, host
