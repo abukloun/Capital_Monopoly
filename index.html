@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="css/capital.css">
 
 <link rel="stylesheet" href="css/board-2d.css">
+<link rel="stylesheet" href="css/menu.css">
 </head>
 <body>
 <audio id="capitalMusic" preload="auto" loop aria-hidden="true">
@@ -24,21 +25,25 @@
 <audio id="capitalStepSfx" preload="auto" src="audio/step-soft.wav" aria-hidden="true"></audio>
 <audio id="capitalWinSfx" preload="auto" src="audio/victory.wav" aria-hidden="true"></audio>
 <audio id="capitalLoseSfx" preload="auto" src="audio/defeat.wav" aria-hidden="true"></audio>
-<div class="menu-bg" id="menuScreen">
-<div class="menu-card">
-<h1 class="menu-title">CAPITAL</h1>
-<p class="menu-sub">BUY · BUILD · TRADE · WIN</p>
-<div class="menu-btns" id="menuButtons">
-<button class="btn yes wide" id="btnPlay" onclick="window.Capital.play()" type="button">Play with bots</button>
-<button class="btn no wide capital-mp-menu-btn" id="btnMultiplayer" type="button"><span>Create game</span></button>
-<button class="btn no wide capital-mp-menu-btn" id="btnJoin" type="button"><span>Join by code</span></button>
-<button class="btn no wide capital-mp-menu-btn" id="btnResumeRoom" type="button" style="display:none"></button>
-<button class="btn no wide" id="btnHow">How to play</button>
-<button class="btn no wide" id="btnTutorial">🎓 Tutorial</button>
-</div>
-<div class="menu-audio-controls" id="menuAudioControls">
-  <button class="btn no menu-audio-btn" id="menuMusicBtn" type="button" aria-label="Music settings" title="Music settings">🎵</button>
-</div>
+<div class="capital-menu" id="menuScreen">
+<div class="cm-frame">
+<header class="cm-head">
+<h1 class="cm-wordmark" id="cmWordmark" aria-label="Capital">CAPITAL</h1>
+<p class="cm-tagline menu-sub">Buy cities, build hotels, and leave your friends broke.</p>
+<button class="cm-icon" id="menuMusicBtn" type="button" aria-label="Music settings" title="Music settings">🎵</button>
+</header>
+<section class="cm-board" aria-labelledby="cmBoardTitle">
+<h2 class="cm-board-title" id="cmBoardTitle">Cities for sale</h2>
+<div class="cm-row cm-row-head" aria-hidden="true"><span>City</span><span>Country</span><span>Price</span><span>Rent</span></div>
+<ol class="cm-rows" id="cmRows"></ol>
+</section>
+<nav class="cm-actions" id="menuButtons" aria-label="Main menu">
+<button class="cm-btn cm-primary" id="btnPlay" onclick="window.Capital.play()" type="button">Play with bots</button>
+<button class="cm-btn capital-mp-menu-btn" id="btnMultiplayer" type="button">Create a room</button>
+<button class="cm-btn capital-mp-menu-btn" id="btnJoin" type="button">Join with a code</button>
+<button class="cm-btn capital-mp-menu-btn cm-resume" id="btnResumeRoom" type="button" style="display:none"></button>
+<div class="cm-links"><button class="cm-link" id="btnHow" type="button">How to play</button><button class="cm-link" id="btnTutorial" type="button">Tutorial</button></div>
+</nav>
 </div>
 </div>
 <div class="menu-bg" id="setupScreen" style="display:none">
@@ -157,6 +162,7 @@
 <script src="js/engine/trade.js"></script>
 <script src="js/engine/save.js"></script>
 <script src="js/app/main.js"></script>
+<script src="js/ui/menu-board.js"></script>
 <div id="capitalDevRoot" aria-label="Developer tools">
   <div id="capitalDevPanel">
     <div class="cap-dev-head"><div><div class="cap-dev-title" id="devTitle">ПАНЕЛЬ РАЗРАБОТЧИКА</div><div class="cap-dev-sub" id="devSub">только для тестирования</div></div><button class="cap-dev-btn" id="devClose" style="padding:4px 7px">✕</button></div>

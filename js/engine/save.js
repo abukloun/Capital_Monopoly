@@ -68,7 +68,7 @@ function updateContinueButton(){
   const d=readSave();
   if(!d){btn?.remove();document.getElementById("setupSaveNote")?.remove();return;}
   if(!btn){
-    btn=document.createElement("button");btn.id="btnContinue";btn.type="button";btn.className="btn yes wide capital-continue-btn";
+    btn=document.createElement("button");btn.id="btnContinue";btn.type="button";btn.className="cm-btn cm-continue capital-continue-btn";
     btn.addEventListener("click",e=>{e.preventDefault();continueSavedGame();});
     menu.insertBefore(btn,menu.firstChild);
   }
