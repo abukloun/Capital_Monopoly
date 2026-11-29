@@ -3,29 +3,29 @@
 /* CAPITAL — 2D board in the style of the reference photo. Visual only: no game logic, names or data are touched. */
 
 html body #gameWrap:not(.view-3d) #board.board.board{
-  container-type:inline-size!important;
+  container-type:inline-size;
   display:grid!important;
   grid-template-columns:minmax(0,1.53fr) repeat(9,minmax(0,1fr)) minmax(0,1.53fr)!important;
-  grid-template-rows:minmax(0,1.53fr) repeat(9,minmax(0,1fr)) minmax(0,1.53fr)!important;
+  grid-template-rows:minmax(0,1.53fr) repeat(9,minmax(0,1fr)) minmax(0,1.53fr);
   gap:0!important;padding:0!important;
   background:#0b1022!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:visible!important;
 }
 html body #gameWrap:not(.view-3d) #board.board.board > .tile{
   --tint:transparent;
-  position:relative!important;display:flex!important;flex-direction:column!important;align-items:center!important;
+  position:relative!important;display:flex!important;flex-direction:column;align-items:center;
   padding:0!important;margin:0!important;overflow:visible!important;
   border:1px solid #0b1022!important;border-radius:.75cqw!important;
   background:radial-gradient(120% 90% at 50% 62%,var(--tint) 0%,transparent 70%),linear-gradient(180deg,#262d58 0%,#1f2649 100%)!important;
-  color:#fff!important;font-family:'Oswald','Arial Narrow','Roboto Condensed',sans-serif!important;
+  color:#fff!important;font-family:'Oswald','Arial Narrow','Roboto Condensed',sans-serif;
   text-align:center!important;filter:none!important;
 }
 html body #gameWrap:not(.view-3d) #board.board.board > .tile:hover{filter:brightness(1.12)!important}
 html body #gameWrap:not(.view-3d) #board.board.board > .tile .stripe{display:none!important}
 html body #gameWrap:not(.view-3d) #board.board.board > .tile .name{
-  flex:0 0 auto!important;display:block!important;-webkit-line-clamp:unset!important;overflow:visible!important;
+  flex:0 0 auto!important;display:block!important;-webkit-line-clamp:unset;overflow:visible!important;
   width:100%!important;padding:0 .6cqw!important;margin:0!important;
   font-size:1.8cqw!important;line-height:1.06!important;font-weight:500!important;letter-spacing:-.01em!important;
-  color:#fff!important;text-shadow:0 1px 2px rgba(0,0,0,.35)!important;word-break:normal!important;
+  color:#fff!important;text-shadow:0 1px 2px rgba(0,0,0,.35);word-break:normal;
 }
 html body #gameWrap:not(.view-3d) #board.board.board > .tile .price{
   flex:0 0 auto!important;margin:0!important;display:inline-block!important;
@@ -37,7 +37,7 @@ html body #gameWrap:not(.view-3d) #board.board.board > .tile .price{
 html body #gameWrap:not(.view-3d) #board.board.board > .tile .price{margin-top:auto!important;margin-bottom:.9cqw!important}
 html body #gameWrap:not(.view-3d) #board.board.board > .tile.property .name{margin-top:2.3cqw!important}
 html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-type-station .name,html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-type-util .name{margin-top:.5cqw!important}
-html body #gameWrap:not(.view-3d) #board.board.board > .tile .tile-icon{order:-1!important;margin:1.5cqw auto 0!important;width:3.5cqw!important;height:3.5cqw!important;flex:0 0 3.5cqw!important;filter:none!important}
+html body #gameWrap:not(.view-3d) #board.board.board > .tile .tile-icon{order:-1;margin:1.5cqw auto 0!important;width:3.5cqw!important;height:3.5cqw!important;flex:0 0 3.5cqw!important;filter:none!important}
 html body #gameWrap:not(.view-3d) #board.board.board > .tile .tile-icon svg{display:none!important}
 html body #gameWrap:not(.view-3d) #board.board.board > .tile .tile-icon{background-repeat:no-repeat!important;background-position:center!important;background-size:contain!important}
 html body #gameWrap:not(.view-3d) #board.board.board > .tile .tile-icon-chest{background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect x=%226%22 y=%2220%22 width=%2252%22 height=%2234%22 rx=%226%22 fill=%22%23e58a1f%22/%3E%3Cpath d=%22M6 28a6 6 0 0 1 6-6h40a6 6 0 0 1 6 6v6H6z%22 fill=%22%23f6a62f%22/%3E%3Crect x=%226%22 y=%2234%22 width=%2252%22 height=%226%22 fill=%22%23b8620f%22/%3E%3Crect x=%2225%22 y=%2230%22 width=%2214%22 height=%2214%22 rx=%223%22 fill=%22%23ffd36b%22 stroke=%22%23a85a10%22 stroke-width=%222%22/%3E%3Ccircle cx=%2232%22 cy=%2236%22 r=%222.4%22 fill=%22%236b3a08%22/%3E%3Crect x=%2214%22 y=%2220%22 width=%225%22 height=%2234%22 fill=%22%23c96f14%22 opacity=%22.7%22/%3E%3Crect x=%2245%22 y=%2220%22 width=%225%22 height=%2234%22 fill=%22%23c96f14%22 opacity=%22.7%22/%3E%3C/svg%3E")!important}
@@ -48,39 +48,39 @@ html body #gameWrap:not(.view-3d) #board.board.board > .tile .tile-icon-water{ba
 html body #gameWrap:not(.view-3d) #board.board.board > .tile .tile-icon-tax{background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect x=%226%22 y=%2214%22 width=%2234%22 height=%2236%22 rx=%226%22 fill=%22%23aeb7cf%22/%3E%3Crect x=%2212%22 y=%2224%22 width=%2222%22 height=%223.2%22 rx=%221.6%22 fill=%22%232b2a55%22/%3E%3Crect x=%2212%22 y=%2232%22 width=%2214%22 height=%223.2%22 rx=%221.6%22 fill=%22%232b2a55%22/%3E%3Ctext x=%2213%22 y=%2222%22 font-size=%2214%22 font-weight=%22900%22 fill=%22%232b2a55%22 font-family=%22Arial%22%3E%24%3C/text%3E%3Cpath d=%22M40 26 56 10l6 6-16 16-9 3z%22 fill=%22%23e6eaf6%22/%3E%3Cpath d=%22M40 26 56 10l6 6-5 5z%22 fill=%22%23bcc5dd%22/%3E%3C/svg%3E")!important}
 html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-type-chest .name{color:#f2a33a!important;margin-top:.9cqw!important}
 html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-type-chance .name{color:#8fa0ff!important;margin-top:.9cqw!important}
-html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-type-chest .tile-icon,html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-type-chance .tile-icon{order:2!important;width:5cqw!important;height:5cqw!important;flex-basis:5cqw!important;margin:.6cqw auto 0!important}
-html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-type-chest .name,html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-type-chance .name{order:1!important}
+html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-type-chest .tile-icon,html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-type-chance .tile-icon{order:2;width:5cqw!important;height:5cqw!important;flex-basis:5cqw!important;margin:.6cqw auto 0!important}
+html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-type-chest .name,html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-type-chance .name{order:1}
 html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-type-util{background:linear-gradient(180deg,#2d6f90 0%,#244a77 100%)!important}
 html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-type-station .tile-icon,html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-type-util .tile-icon{width:3.6cqw!important;height:2.8cqw!important;flex-basis:2.8cqw!important;margin-top:1.1cqw!important}
 html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-type-tax .price{background:none!important;color:#cfd4ea!important;padding:0!important;margin-top:.3cqw!important;font-size:1.5cqw!important}
-html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-type-tax .name{order:1!important;margin-top:.9cqw!important}
-html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-type-tax .tile-icon{order:2!important;margin:.6cqw auto 0!important}
-html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-type-tax .price{order:3!important}
+html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-type-tax .name{order:1;margin-top:.9cqw!important}
+html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-type-tax .tile-icon{order:2;margin:.6cqw auto 0!important}
+html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-type-tax .price{order:3}
 /* top row mirrored: price on top, name, then icon; flag on the bottom edge */
-html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-top .price{order:1!important;margin-top:1.05cqw!important;margin-bottom:0!important}
-html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-top .name{order:2!important}
+html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-top .price{order:1;margin-top:1.05cqw!important;margin-bottom:0!important}
+html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-top .name{order:2}
 html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-top.property .name{margin-top:auto!important;margin-bottom:3.6cqw!important}
 html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-top.tile-type-station .name,html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-top.tile-type-util .name{margin-top:1.3cqw!important;margin-bottom:0!important}
-html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-top .tile-icon{order:3!important;margin:.8cqw auto 0!important}
-html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-top.tile-type-chest .name,html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-top.tile-type-chance .name,html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-top.tile-type-tax .name{order:1!important;margin-top:.9cqw!important;margin-bottom:0!important}
-html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-top.tile-type-tax .price{order:3!important;margin-top:.3cqw!important}
-html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-top.tile-type-tax .tile-icon{order:2!important}
-html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-top.tile-type-chest .tile-icon,html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-top.tile-type-chance .tile-icon{order:2!important}
+html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-top .tile-icon{order:3;margin:.8cqw auto 0!important}
+html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-top.tile-type-chest .name,html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-top.tile-type-chance .name,html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-top.tile-type-tax .name{order:1;margin-top:.9cqw!important;margin-bottom:0!important}
+html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-top.tile-type-tax .price{order:3;margin-top:.3cqw!important}
+html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-top.tile-type-tax .tile-icon{order:2}
+html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-top.tile-type-chest .tile-icon,html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-top.tile-type-chance .tile-icon{order:2}
 /* bottom row: flag at top, name under it, price at the bottom */
-html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-bottom .name,html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-left .name,html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-right .name{order:2!important}
-html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-bottom .tile-icon,html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-left .tile-icon,html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-right .tile-icon{order:1!important}
-html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-bottom .price,html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-left .price,html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-right .price{order:3!important}
-html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-bottom.tile-type-chance .name,html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-bottom.tile-type-chest .name,html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-left.tile-type-chance .name,html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-left.tile-type-chest .name,html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-right.tile-type-chance .name,html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-right.tile-type-chest .name{margin-top:auto!important;margin-bottom:1.6cqw!important;order:3!important}
-html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-bottom.tile-type-chance .tile-icon,html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-bottom.tile-type-chest .tile-icon,html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-left.tile-type-chance .tile-icon,html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-left.tile-type-chest .tile-icon,html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-right.tile-type-chance .tile-icon,html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-right.tile-type-chest .tile-icon{order:1!important;margin:2.2cqw auto 0!important}
-html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-bottom.tile-type-tax .tile-icon,html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-left.tile-type-tax .tile-icon,html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-right.tile-type-tax .tile-icon{order:1!important}
-html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-bottom.tile-type-tax .price,html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-left.tile-type-tax .price,html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-right.tile-type-tax .price{order:2!important;margin-top:.3cqw!important;margin-bottom:0!important}
-html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-bottom.tile-type-tax .name,html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-left.tile-type-tax .name,html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-right.tile-type-tax .name{order:3!important;margin-top:auto!important;margin-bottom:1.6cqw!important}
+html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-bottom .name,html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-left .name,html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-right .name{order:2}
+html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-bottom .tile-icon,html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-left .tile-icon,html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-right .tile-icon{order:1}
+html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-bottom .price,html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-left .price,html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-right .price{order:3}
+html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-bottom.tile-type-chance .name,html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-bottom.tile-type-chest .name,html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-left.tile-type-chance .name,html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-left.tile-type-chest .name,html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-right.tile-type-chance .name,html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-right.tile-type-chest .name{margin-top:auto!important;margin-bottom:1.6cqw!important;order:3}
+html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-bottom.tile-type-chance .tile-icon,html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-bottom.tile-type-chest .tile-icon,html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-left.tile-type-chance .tile-icon,html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-left.tile-type-chest .tile-icon,html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-right.tile-type-chance .tile-icon,html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-right.tile-type-chest .tile-icon{order:1;margin:2.2cqw auto 0!important}
+html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-bottom.tile-type-tax .tile-icon,html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-left.tile-type-tax .tile-icon,html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-right.tile-type-tax .tile-icon{order:1}
+html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-bottom.tile-type-tax .price,html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-left.tile-type-tax .price,html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-right.tile-type-tax .price{order:2;margin-top:.3cqw!important;margin-bottom:0!important}
+html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-bottom.tile-type-tax .name,html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-left.tile-type-tax .name,html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-right.tile-type-tax .name{order:3;margin-top:auto!important;margin-bottom:1.6cqw!important}
 /* side columns: content is rotated; frame has the same size as a bottom-row tile */
 html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-left,html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-right{display:block!important}
 html body #gameWrap:not(.view-3d) #board.board.board > .tile > .tile-side-content{
   position:absolute!important;inset:auto!important;left:50%!important;top:50%!important;
   width:calc(100cqw / 12.07 - 2px)!important;height:calc(100cqw / 7.88 - 2px)!important;
-  display:flex!important;flex-direction:column!important;align-items:center!important;
+  display:flex!important;flex-direction:column;align-items:center!important;
   transform-origin:center!important;
 }
 html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-left > .tile-side-content{transform:translate(-50%,-50%) rotate(90deg)!important}
@@ -98,24 +98,24 @@ html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-right .city-fl
 
 html body #gameWrap:not(.view-3d) #board.board.board > .tile .city-flag[aria-label="🇧🇷"]{background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Ccircle cx=%2232%22 cy=%2232%22 r=%2232%22 fill=%22%236da544%22/%3E%3Cpath d=%22M32 9 57 32 32 55 7 32z%22 fill=%22%23ffda44%22/%3E%3Ccircle cx=%2232%22 cy=%2232%22 r=%2212%22 fill=%22%23f0f0f0%22/%3E%3Ccircle cx=%2232%22 cy=%2232%22 r=%229.5%22 fill=%22%232e4fa8%22/%3E%3C/svg%3E")!important}
 html body #gameWrap:not(.view-3d) #board.board.board > .tile .city-flag[aria-label="🇺🇿"]{background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Cdefs%3E%3CclipPath id=%22c%22%3E%3Ccircle cx=%2232%22 cy=%2232%22 r=%2232%22/%3E%3C/clipPath%3E%3C/defs%3E%3Cg clip-path=%22url(%23c)%22%3E%3Crect width=%2264%22 height=%2221%22 fill=%22%231eb5e5%22/%3E%3Crect y=%2221%22 width=%2264%22 height=%223%22 fill=%22%23ce1126%22/%3E%3Crect y=%2224%22 width=%2264%22 height=%2218%22 fill=%22%23fff%22/%3E%3Crect y=%2242%22 width=%2264%22 height=%223%22 fill=%22%23ce1126%22/%3E%3Crect y=%2245%22 width=%2264%22 height=%2219%22 fill=%22%231e9b50%22/%3E%3Ccircle cx=%2220%22 cy=%2213%22 r=%228%22 fill=%22%23fff%22/%3E%3Ccircle cx=%2223%22 cy=%2210.5%22 r=%226.8%22 fill=%22%231eb5e5%22/%3E%3Cpath d=%22m34 5 1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.3-2.3 1.3.4-2.6-1.9-1.8 2.7-.4zM43 10l.9 1.8 2 .3-1.5 1.4.4 2-.18-.1-1.62-.9-1.8 1 .4-2-1.5-1.4 2-.3zM35 15l.9 1.8 2 .3-1.5 1.4.4 2-1.8-.9-1.8.9.4-2-1.5-1.4 2-.3z%22 fill=%22%23fff%22/%3E%3C/g%3E%3C/svg%3E")!important}
-html body #gameWrap:not(.view-3d) #board.board.board > .tile:has(> .city-flag[aria-label="🇧🇷"]), html body #gameWrap:not(.view-3d) #board.board.board > .tile:has(> .tile-side-content ~ .city-flag[aria-label="🇧🇷"]){--tint:rgba(72,170,90,.08)!important}
+html body #gameWrap:not(.view-3d) #board.board.board > .tile:has(> .city-flag[aria-label="🇧🇷"]), html body #gameWrap:not(.view-3d) #board.board.board > .tile:has(> .tile-side-content ~ .city-flag[aria-label="🇧🇷"]){--tint:rgba(72,170,90,.08)}
 html body #gameWrap:not(.view-3d) #board.board.board > .tile .city-flag[aria-label="🇯🇵"]{background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Ccircle cx=%2232%22 cy=%2232%22 r=%2232%22 fill=%22%23f4f4f4%22/%3E%3Ccircle cx=%2232%22 cy=%2232%22 r=%2213%22 fill=%22%23d80027%22/%3E%3C/svg%3E")!important}
-html body #gameWrap:not(.view-3d) #board.board.board > .tile:has(> .city-flag[aria-label="🇯🇵"]), html body #gameWrap:not(.view-3d) #board.board.board > .tile:has(> .tile-side-content ~ .city-flag[aria-label="🇯🇵"]){--tint:rgba(230,60,80,.08)!important}
+html body #gameWrap:not(.view-3d) #board.board.board > .tile:has(> .city-flag[aria-label="🇯🇵"]), html body #gameWrap:not(.view-3d) #board.board.board > .tile:has(> .tile-side-content ~ .city-flag[aria-label="🇯🇵"]){--tint:rgba(230,60,80,.08)}
 html body #gameWrap:not(.view-3d) #board.board.board > .tile .city-flag[aria-label="🇹🇷"]{background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Ccircle cx=%2232%22 cy=%2232%22 r=%2232%22 fill=%22%23d80027%22/%3E%3Ccircle cx=%2226%22 cy=%2232%22 r=%2211%22 fill=%22%23f4f4f4%22/%3E%3Ccircle cx=%2229.5%22 cy=%2232%22 r=%228.8%22 fill=%22%23d80027%22/%3E%3Cpath d=%22m40 25 1.7 4.6 4.9.2-3.9 3 1.4 4.7-4.1-2.8-4.1 2.8 1.4-4.7-3.9-3 4.9-.2z%22 fill=%22%23f4f4f4%22/%3E%3C/svg%3E")!important}
-html body #gameWrap:not(.view-3d) #board.board.board > .tile:has(> .city-flag[aria-label="🇹🇷"]), html body #gameWrap:not(.view-3d) #board.board.board > .tile:has(> .tile-side-content ~ .city-flag[aria-label="🇹🇷"]){--tint:rgba(225,50,60,.08)!important}
+html body #gameWrap:not(.view-3d) #board.board.board > .tile:has(> .city-flag[aria-label="🇹🇷"]), html body #gameWrap:not(.view-3d) #board.board.board > .tile:has(> .tile-side-content ~ .city-flag[aria-label="🇹🇷"]){--tint:rgba(225,50,60,.08)}
 html body #gameWrap:not(.view-3d) #board.board.board > .tile .city-flag[aria-label="🇦🇪"]{background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3CclipPath id=%22c%22%3E%3Ccircle cx=%2232%22 cy=%2232%22 r=%2232%22/%3E%3C/clipPath%3E%3Cg clip-path=%22url(%23c)%22%3E%3Crect width=%2264%22 height=%2222%22 fill=%22%236da544%22/%3E%3Crect y=%2221%22 width=%2264%22 height=%2222%22 fill=%22%23f4f4f4%22/%3E%3Crect y=%2242%22 width=%2264%22 height=%2222%22 fill=%22%23222%22/%3E%3Crect width=%2220%22 height=%2264%22 fill=%22%23d80027%22/%3E%3C/g%3E%3C/svg%3E")!important}
-html body #gameWrap:not(.view-3d) #board.board.board > .tile:has(> .city-flag[aria-label="🇦🇪"]), html body #gameWrap:not(.view-3d) #board.board.board > .tile:has(> .tile-side-content ~ .city-flag[aria-label="🇦🇪"]){--tint:rgba(60,170,110,.08)!important}
+html body #gameWrap:not(.view-3d) #board.board.board > .tile:has(> .city-flag[aria-label="🇦🇪"]), html body #gameWrap:not(.view-3d) #board.board.board > .tile:has(> .tile-side-content ~ .city-flag[aria-label="🇦🇪"]){--tint:rgba(60,170,110,.08)}
 html body #gameWrap:not(.view-3d) #board.board.board > .tile .city-flag[aria-label="🇪🇸"]{background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3CclipPath id=%22c%22%3E%3Ccircle cx=%2232%22 cy=%2232%22 r=%2232%22/%3E%3C/clipPath%3E%3Cg clip-path=%22url(%23c)%22%3E%3Crect width=%2264%22 height=%2264%22 fill=%22%23ffda44%22/%3E%3Crect width=%2264%22 height=%2216%22 fill=%22%23d80027%22/%3E%3Crect y=%2248%22 width=%2264%22 height=%2216%22 fill=%22%23d80027%22/%3E%3C/g%3E%3C/svg%3E")!important}
-html body #gameWrap:not(.view-3d) #board.board.board > .tile:has(> .city-flag[aria-label="🇪🇸"]), html body #gameWrap:not(.view-3d) #board.board.board > .tile:has(> .tile-side-content ~ .city-flag[aria-label="🇪🇸"]){--tint:rgba(235,180,40,.08)!important}
+html body #gameWrap:not(.view-3d) #board.board.board > .tile:has(> .city-flag[aria-label="🇪🇸"]), html body #gameWrap:not(.view-3d) #board.board.board > .tile:has(> .tile-side-content ~ .city-flag[aria-label="🇪🇸"]){--tint:rgba(235,180,40,.08)}
 html body #gameWrap:not(.view-3d) #board.board.board > .tile .city-flag[aria-label="🇳🇱"]{background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3CclipPath id=%22c%22%3E%3Ccircle cx=%2232%22 cy=%2232%22 r=%2232%22/%3E%3C/clipPath%3E%3Cg clip-path=%22url(%23c)%22%3E%3Crect width=%2264%22 height=%2222%22 fill=%22%23a2001d%22/%3E%3Crect y=%2221%22 width=%2264%22 height=%2222%22 fill=%22%23f4f4f4%22/%3E%3Crect y=%2242%22 width=%2264%22 height=%2222%22 fill=%22%230052b4%22/%3E%3C/g%3E%3C/svg%3E")!important}
-html body #gameWrap:not(.view-3d) #board.board.board > .tile:has(> .city-flag[aria-label="🇳🇱"]), html body #gameWrap:not(.view-3d) #board.board.board > .tile:has(> .tile-side-content ~ .city-flag[aria-label="🇳🇱"]){--tint:rgba(60,100,210,.08)!important}
+html body #gameWrap:not(.view-3d) #board.board.board > .tile:has(> .city-flag[aria-label="🇳🇱"]), html body #gameWrap:not(.view-3d) #board.board.board > .tile:has(> .tile-side-content ~ .city-flag[aria-label="🇳🇱"]){--tint:rgba(60,100,210,.08)}
 html body #gameWrap:not(.view-3d) #board.board.board > .tile .city-flag[aria-label="🇺🇸"]{background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3CclipPath id=%22c%22%3E%3Ccircle cx=%2232%22 cy=%2232%22 r=%2232%22/%3E%3C/clipPath%3E%3Cg clip-path=%22url(%23c)%22%3E%3Crect width=%2264%22 height=%2264%22 fill=%22%23f4f4f4%22/%3E%3Crect y=%220.0%22 width=%2264%22 height=%224.6%22 fill=%22%23d80027%22/%3E%3Crect y=%229.2%22 width=%2264%22 height=%224.6%22 fill=%22%23d80027%22/%3E%3Crect y=%2218.4%22 width=%2264%22 height=%224.6%22 fill=%22%23d80027%22/%3E%3Crect y=%2227.6%22 width=%2264%22 height=%224.6%22 fill=%22%23d80027%22/%3E%3Crect y=%2236.8%22 width=%2264%22 height=%224.6%22 fill=%22%23d80027%22/%3E%3Crect y=%2246.0%22 width=%2264%22 height=%224.6%22 fill=%22%23d80027%22/%3E%3Crect y=%2255.2%22 width=%2264%22 height=%224.6%22 fill=%22%23d80027%22/%3E%3Crect width=%2232%22 height=%2232%22 fill=%22%232b4aa8%22/%3E%3Cg fill=%22%23f4f4f4%22%3E%3Ccircle cx=%228%22 cy=%228%22 r=%221.6%22/%3E%3Ccircle cx=%2216%22 cy=%228%22 r=%221.6%22/%3E%3Ccircle cx=%2224%22 cy=%228%22 r=%221.6%22/%3E%3Ccircle cx=%2212%22 cy=%2215%22 r=%221.6%22/%3E%3Ccircle cx=%2220%22 cy=%2215%22 r=%221.6%22/%3E%3Ccircle cx=%228%22 cy=%2222%22 r=%221.6%22/%3E%3Ccircle cx=%2216%22 cy=%2222%22 r=%221.6%22/%3E%3Ccircle cx=%2224%22 cy=%2222%22 r=%221.6%22/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")!important}
-html body #gameWrap:not(.view-3d) #board.board.board > .tile:has(> .city-flag[aria-label="🇺🇸"]), html body #gameWrap:not(.view-3d) #board.board.board > .tile:has(> .tile-side-content ~ .city-flag[aria-label="🇺🇸"]){--tint:rgba(200,70,90,.08)!important}
+html body #gameWrap:not(.view-3d) #board.board.board > .tile:has(> .city-flag[aria-label="🇺🇸"]), html body #gameWrap:not(.view-3d) #board.board.board > .tile:has(> .tile-side-content ~ .city-flag[aria-label="🇺🇸"]){--tint:rgba(200,70,90,.08)}
 
 /* corners */
-html body #gameWrap:not(.view-3d) #board.board.board > .tile.corner{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;padding:0!important;border-radius:.9cqw!important}
+html body #gameWrap:not(.view-3d) #board.board.board > .tile.corner{display:flex!important;flex-direction:column;align-items:center;justify-content:center!important;padding:0!important;border-radius:.9cqw!important}
 html body #gameWrap:not(.view-3d) #board.board.board > .tile.corner .corner-label{position:absolute!important;inset:0!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:.5cqw!important;padding:0!important}
-html body #gameWrap:not(.view-3d) #board.board.board > .tile.corner .corner-label span{font-family:'Oswald','Arial Narrow',sans-serif!important;font-size:1.75cqw!important;font-weight:500!important;color:#fff!important;letter-spacing:0!important;text-transform:none!important;line-height:1.1!important;opacity:1!important}
+html body #gameWrap:not(.view-3d) #board.board.board > .tile.corner .corner-label span{font-family:'Oswald','Arial Narrow',sans-serif;font-size:1.75cqw!important;font-weight:500!important;color:#fff!important;letter-spacing:0!important;text-transform:none;line-height:1.1!important;opacity:1!important}
 html body #gameWrap:not(.view-3d) #board.board.board > .tile.corner .corner-label strong svg{display:none!important}
 html body #gameWrap:not(.view-3d) #board.board.board > .tile.corner .corner-label strong{display:block!important;width:6.2cqw!important;height:6.2cqw!important;background-repeat:no-repeat!important;background-position:center!important;background-size:contain!important}
 html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-type-gotojail .corner-label strong{background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Cpath d=%22M32 6C19 6 10 15 10 27c0 7 3 12 8 15v8h28v-8c5-3 8-8 8-15C54 15 45 6 32 6z%22 fill=%22%23f4f4f6%22/%3E%3Ccircle cx=%2223%22 cy=%2229%22 r=%226.5%22 fill=%22%231a1633%22/%3E%3Ccircle cx=%2241%22 cy=%2229%22 r=%226.5%22 fill=%22%231a1633%22/%3E%3Cpath d=%22M32 36l-3.5 7h7z%22 fill=%22%231a1633%22/%3E%3Cpath d=%22M24 50v7M32 50v7M40 50v7%22 stroke=%22%231a1633%22 stroke-width=%222.4%22/%3E%3Cpath d=%22M6 58 58 40M6 40 58 58%22 stroke=%22%23f4f4f6%22 stroke-width=%225%22 stroke-linecap=%22round%22/%3E%3C/svg%3E")!important}
@@ -131,10 +131,10 @@ html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-type-go::after
 html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-type-go .corner-label{align-items:flex-start!important;justify-content:flex-start!important}
 html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-type-go .corner-label strong{
   display:block!important;width:auto!important;height:auto!important;background:none!important;
-  margin:2.4cqw 0 0 1.4cqw!important;font-family:'Oswald','Arial Narrow',sans-serif!important;font-weight:700!important;
+  margin:2.4cqw 0 0 1.4cqw!important;font-family:'Oswald','Arial Narrow',sans-serif;font-weight:700!important;
   font-size:4.4cqw!important;line-height:1!important;letter-spacing:.02em!important;color:#8bdc4a!important;
-  background:linear-gradient(180deg,#e6e84a 0%,#4fc23b 100%)!important;-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important;
-  text-shadow:none!important;filter:drop-shadow(0 .2cqw 0 rgba(0,60,20,.5))!important;
+  background:linear-gradient(180deg,#e6e84a 0%,#4fc23b 100%)!important;-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent;
+  text-shadow:none;filter:drop-shadow(0 .2cqw 0 rgba(0,60,20,.5))!important;
 }
 /* JAIL (visiting) */
 html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-type-jail::before{content:"Passing by";position:absolute;top:1.1cqw;left:0;right:0;text-align:center;font-size:1.55cqw;font-weight:500;color:#c8cbe0;z-index:2}
@@ -146,7 +146,7 @@ html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-type-jail .cor
 html body #gameWrap:not(.view-3d) #rollBtn{
   background:linear-gradient(180deg,#6d59c4 0%,#4d3f98 100%)!important;color:#fff!important;border:1px solid rgba(190,196,230,.28)!important;
   border-radius:10px!important;font-family:'Oswald','Arial Narrow',sans-serif!important;font-weight:500!important;letter-spacing:.02em!important;
-  box-shadow:0 8px 22px rgba(80,60,170,.40),inset 0 1px 0 rgba(255,255,255,.18)!important;text-shadow:0 1px 2px rgba(0,0,0,.3)!important;
+  box-shadow:0 8px 22px rgba(80,60,170,.40),inset 0 1px 0 rgba(255,255,255,.18)!important;text-shadow:0 1px 2px rgba(0,0,0,.3);
 }
 html body #gameWrap:not(.view-3d) #rollBtn:hover:not(:disabled){filter:brightness(1.12)!important}
 html body #gameWrap:not(.view-3d) #rollBtn:disabled{opacity:.5!important;box-shadow:none!important}
@@ -154,7 +154,7 @@ html body #gameWrap:not(.view-3d) #rollBtn:disabled{opacity:.5!important;box-sha
 html body #gameWrap:not(.view-3d) #endTurnBtn{
   background:linear-gradient(180deg,#6d59c4 0%,#4d3f98 100%)!important;color:#fff!important;border:1px solid rgba(190,196,230,.28)!important;
   border-radius:10px!important;font-family:'Oswald','Arial Narrow',sans-serif!important;font-weight:500!important;letter-spacing:.02em!important;
-  box-shadow:0 8px 22px rgba(80,60,170,.40),inset 0 1px 0 rgba(255,255,255,.18)!important;text-shadow:0 1px 2px rgba(0,0,0,.3)!important;
+  box-shadow:0 8px 22px rgba(80,60,170,.40),inset 0 1px 0 rgba(255,255,255,.18)!important;text-shadow:0 1px 2px rgba(0,0,0,.3);
 }
 html body #gameWrap:not(.view-3d) #endTurnBtn:hover:not(:disabled){background:linear-gradient(180deg,#6d59c4 0%,#4d3f98 100%)!important;filter:brightness(1.12)!important;box-shadow:0 8px 22px rgba(80,60,170,.40),inset 0 1px 0 rgba(255,255,255,.18)!important;transform:translateY(-1px)!important}
 html body #gameWrap:not(.view-3d) #endTurnBtn:disabled{opacity:.5!important;box-shadow:none!important}
@@ -186,80 +186,46 @@ html body #modalRoot .capital-property-modal.capital-property-modal-2d *{
   font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;
 }
 html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d){
-  position:relative!important;font-family:'Oswald','Arial Narrow',sans-serif!important;color:#fff!important;
-  background:linear-gradient(180deg,#262d58 0%,#221e49 55%,#1a1740 100%)!important;
-  border:1px solid rgba(190,196,230,.20)!important;border-radius:20px!important;
-  box-shadow:0 30px 90px rgba(5,3,20,.75),0 0 0 6px #0b1022,0 0 0 7px rgba(190,196,230,.10)!important;
+  position:relative!important;
 }
-html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) *{font-family:'Oswald','Arial Narrow',sans-serif!important}
 html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-property-hero{
   padding:26px 28px 22px!important;
-  background:radial-gradient(120% 140% at 100% 0%,var(--property-glow),transparent 55%),linear-gradient(180deg,rgba(255,255,255,.04),transparent)!important;
-  border-bottom:1px solid rgba(190,196,230,.12)!important;
 }
-html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-property-hero::after{border-color:rgba(190,196,230,.07)!important}
+html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-property-hero::after{border-color:rgba(190,196,230,.07)}
 html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-property-kicker{
-  display:inline-flex!important;width:fit-content!important;align-items:center!important;gap:9px!important;
-  padding:6px 14px 6px 10px!important;border-radius:9px!important;background:rgba(190,196,230,.20)!important;
-  color:#e9ebf7!important;font-size:14px!important;font-weight:500!important;letter-spacing:.12em!important;
+  display:inline-flex!important;width:fit-content!important;align-items:center;gap:9px!important;border-radius:9px!important;
 }
-html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-property-swatch{width:11px!important;height:11px!important;border-radius:50%!important;box-shadow:0 0 12px var(--property-glow)!important}
-html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-property-title{margin-top:16px!important;font-size:44px!important;line-height:1.05!important;font-weight:500!important;letter-spacing:-.01em!important;color:#fff!important;text-shadow:0 2px 6px rgba(0,0,0,.35)}
-html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-property-price{
-  display:block!important;width:fit-content!important;margin-top:12px!important;padding:4px 16px!important;border-radius:10px!important;
-  background:rgba(190,196,230,.24)!important;color:#fff!important;font-size:34px!important;font-weight:500!important;letter-spacing:0!important;line-height:1.25!important;
-}
-html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-property-owner{
-  margin-top:16px!important;padding:7px 14px!important;border-radius:10px!important;font-size:15px!important;font-weight:400!important;
-  background:rgba(15,12,35,.45)!important;border:1px solid rgba(190,196,230,.18)!important;color:#e9ebf7!important;
+html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-property-swatch{border-radius:50%!important}
+html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-property-title{font-size:44px!important;color:#fff!important}
+html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-property-price{width:fit-content!important;letter-spacing:0!important;
 }
 html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .bm-flag{
   position:absolute;right:30px;top:26px;width:72px;height:72px;border-radius:50%;z-index:5;
   background-color:#fff;background-size:cover;background-position:center;box-shadow:0 8px 20px rgba(0,0,0,.5);
 }
 html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-property-body{padding:20px 28px 24px!important}
-html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-property-stats{gap:10px!important;margin-bottom:12px!important}
-html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-property-stat{
-  padding:12px 14px!important;border-radius:12px!important;background:rgba(190,196,230,.11)!important;border:1px solid rgba(190,196,230,.16)!important;
-}
-html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-property-stat span{color:#aab0d4!important;font-size:12px!important;font-weight:400!important;letter-spacing:.12em!important}
-html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-property-stat strong{margin-top:4px!important;color:#fff!important;font-size:26px!important;font-weight:500!important}
-html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-monopoly-card{
-  padding:14px 16px!important;border-radius:12px!important;margin-bottom:12px!important;
-  background:rgba(190,196,230,.11)!important;border:1px solid rgba(190,196,230,.16)!important;
-}
-html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-monopoly-head{color:#fff!important;font-size:16px!important;font-weight:500!important;letter-spacing:.04em!important}
-html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-monopoly-head strong{color:#f2a33a!important;font-weight:500!important}
-html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-monopoly-track{height:9px!important;margin-top:10px!important;background:#0b1022!important;border:0!important}
+html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-monopoly-track{border:0!important}
 html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-monopoly-fill{background:linear-gradient(90deg,var(--property-color),#f2a33a)!important}
 html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-rent-step{
   padding:9px 1px!important;border-radius:10px!important;background:rgba(190,196,230,.10)!important;
   border:1px solid rgba(190,196,230,.14)!important;color:#aab0d4!important;
 }
-html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-rent-step span{font-size:10px!important;font-weight:400!important;letter-spacing:.02em!important;text-overflow:clip!important;overflow:visible!important}
+html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-rent-step span{font-size:10px!important;font-weight:400!important;letter-spacing:.02em!important;text-overflow:clip;overflow:visible!important}
 html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d)::before,html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d)::after{display:none!important}
 html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-rent-step strong{margin-top:3px!important;font-size:16px!important;font-weight:500!important;color:#fff!important}
 html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-rent-step.active{border-color:#f2a33a!important;background:rgba(242,163,58,.14)!important;box-shadow:none!important}
-html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-property-actions{gap:10px!important}
 html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-property-actions .btn{
   min-height:52px!important;border-radius:12px!important;font-size:20px!important;font-weight:500!important;letter-spacing:.02em!important;
 }
 html body #modalRoot #buyYes,html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-property-actions .btn.yes{
   background:linear-gradient(180deg,#6d59c4 0%,#4d3f98 100%)!important;color:#fff!important;border:1px solid rgba(190,196,230,.28)!important;
-  box-shadow:0 8px 22px rgba(80,60,170,.40),inset 0 1px 0 rgba(255,255,255,.18)!important;text-shadow:0 1px 2px rgba(0,0,0,.3)!important;
+  box-shadow:0 8px 22px rgba(80,60,170,.40),inset 0 1px 0 rgba(255,255,255,.18)!important;text-shadow:0 1px 2px rgba(0,0,0,.3);
 }
 html body #modalRoot #buyYes:hover:not(:disabled){filter:brightness(1.12)!important;transform:translateY(-1px)}
 html body #modalRoot #buyYes:disabled{opacity:.45!important;box-shadow:none!important}
-html body #modalRoot #buyNo,html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-property-auction{
-  background:rgba(190,196,230,.12)!important;color:#f2a33a!important;border:1px solid rgba(190,196,230,.24)!important;box-shadow:none!important;
-}
 html body #modalRoot #buyNo:hover{background:rgba(190,196,230,.20)!important}
-html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-property-note{color:#aab0d4!important;font-size:14px!important;font-weight:400!important;line-height:1.35!important}
 @media (max-width:560px){
-  html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-property-title{font-size:34px!important}
   html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .bm-flag{width:54px;height:54px;right:18px;top:20px}
-  html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-property-hero,html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-property-body{padding-left:18px!important;padding-right:18px!important}
-  html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-property-stat strong{font-size:21px!important}
 }
 
 html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .bm-flag[data-flag="🇧🇷"]{background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Ccircle cx=%2232%22 cy=%2232%22 r=%2232%22 fill=%22%236da544%22/%3E%3Cpath d=%22M32 9 57 32 32 55 7 32z%22 fill=%22%23ffda44%22/%3E%3Ccircle cx=%2232%22 cy=%2232%22 r=%2212%22 fill=%22%23f0f0f0%22/%3E%3Ccircle cx=%2232%22 cy=%2232%22 r=%229.5%22 fill=%22%232e4fa8%22/%3E%3C/svg%3E")}
@@ -278,7 +244,7 @@ html body #modalRoot .modal-bg.capital-property-modal-bg:not(.capital-property-m
 }
 html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d){
   width:min(500px,calc(100vw - 32px))!important;max-width:500px!important;
-  max-height:min(88dvh,760px)!important;overflow:auto!important;
+  max-height:min(88dvh,760px);overflow:auto!important;
   color:#eef3fa!important;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;
   background:linear-gradient(155deg,#172231 0%,#111a27 58%,#0d1520 100%)!important;
   border:1px solid rgba(157,178,205,.22)!important;border-radius:18px!important;
@@ -294,7 +260,7 @@ html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .ca
   padding:0!important;background:none!important;color:#a8b6c8!important;font-size:10px!important;font-weight:750!important;letter-spacing:.13em!important;
 }
 html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-property-swatch{width:8px!important;height:8px!important;box-shadow:0 0 10px var(--property-glow)!important}
-html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-property-title{margin-top:10px!important;font-size:32px!important;line-height:1.12!important;font-weight:800!important;letter-spacing:-.04em!important;text-shadow:none!important}
+html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-property-title{margin-top:10px!important;font-size:32px!important;line-height:1.12!important;font-weight:800!important;letter-spacing:-.04em!important;text-shadow:none}
 html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-property-price{
   display:inline-flex!important;margin-top:9px!important;padding:4px 10px!important;border-radius:8px!important;
   background:rgba(255,255,255,.07)!important;color:#f4c95d!important;font-size:19px!important;font-weight:800!important;line-height:1.25!important;
@@ -305,11 +271,11 @@ html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .ca
 }
 html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .bm-flag{width:50px;height:50px;right:20px;top:18px;box-shadow:0 5px 16px rgba(0,0,0,.32)}
 html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-property-body{padding:16px 22px 19px!important}
-html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-property-stats{gap:8px!important;margin-bottom:10px!important}
+html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-property-stats{gap:8px!important;margin-bottom:10px}
 html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-property-stat{padding:10px 11px!important;border-radius:11px!important;background:rgba(255,255,255,.035)!important;border:1px solid rgba(157,178,205,.12)!important}
 html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-property-stat span{color:#91a1b5!important;font-size:9px!important;font-weight:700!important;letter-spacing:.09em!important}
 html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-property-stat strong{margin-top:4px!important;color:#f1f5fa!important;font-size:19px!important;font-weight:750!important}
-html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-monopoly-card{padding:11px 12px!important;border-radius:11px!important;margin-bottom:10px!important;background:rgba(255,255,255,.03)!important;border:1px solid rgba(157,178,205,.12)!important}
+html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-monopoly-card{padding:11px 12px!important;border-radius:11px!important;margin-bottom:10px;background:rgba(255,255,255,.03)!important;border:1px solid rgba(157,178,205,.12)!important}
 html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-monopoly-head{color:#dce5ef!important;font-size:11px!important;font-weight:700!important;letter-spacing:.01em!important}
 html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-monopoly-head strong{color:#f4c95d!important;font-weight:750!important}
 html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-monopoly-track{height:6px!important;margin-top:8px!important;background:#0a111a!important}
@@ -321,7 +287,7 @@ html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .ca
 html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-property-actions .btn{min-height:46px!important;border-radius:10px!important;font-size:15px!important;font-weight:750!important;letter-spacing:0!important}
 html body #modalRoot #buyYes,html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-property-actions .btn.yes{
   background:linear-gradient(180deg,#f6cf69 0%,#e8b844 100%)!important;color:#17202b!important;border:1px solid rgba(255,255,255,.2)!important;
-  box-shadow:0 7px 18px rgba(206,157,47,.2),inset 0 1px rgba(255,255,255,.32)!important;text-shadow:none!important;
+  box-shadow:0 7px 18px rgba(206,157,47,.2),inset 0 1px rgba(255,255,255,.32)!important;text-shadow:none;
 }
 html body #modalRoot #buyYes:hover:not(:disabled){filter:brightness(1.04)!important;transform:translateY(-1px)}
 html body #modalRoot #buyNo,html body #modalRoot .capital-property-modal:not(.capital-property-modal-2d) .capital-property-auction{background:rgba(255,255,255,.04)!important;color:#cbd6e4!important;border:1px solid rgba(157,178,205,.16)!important;box-shadow:none!important}
@@ -371,7 +337,7 @@ html body #gameWrap:not(.view-3d) #board.board.board .player-piece{
   --d:var(--tok);--pc:var(--piece-color,#e7b34c);
   --hi:color-mix(in srgb,var(--pc) 55%,#fff);--lo:color-mix(in srgb,var(--pc) 74%,#17132a);
   --sh:inset calc(var(--d)*-.085) calc(var(--d)*-.11) calc(var(--d)*.17) rgba(9,7,19,.21),inset calc(var(--d)*.037) calc(var(--d)*.05) calc(var(--d)*.11) rgba(255,255,255,.25),0 calc(var(--d)*.1) calc(var(--d)*.2) rgba(5,4,11,.42);
-  box-sizing:border-box!important;isolation:isolate;
+  box-sizing:border-box;isolation:isolate;
   width:var(--d)!important;height:var(--d)!important;min-width:0!important;flex:0 0 var(--d)!important;margin:0!important;
   border:0!important;border-radius:50%!important;
   background:radial-gradient(circle at 31% 24%,var(--hi) 0%,var(--pc) 51%,var(--lo) 100%)!important;
@@ -388,7 +354,7 @@ html body #gameWrap:not(.view-3d) #board.board.board .player-piece::before,html 
 }
 html body #gameWrap:not(.view-3d) #board.board.board .player-piece::before{top:calc(var(--d)*.146)}
 html body #gameWrap:not(.view-3d) #board.board.board .player-piece::after{top:calc(var(--d)*.524)}
-html body #gameWrap:not(.view-3d) #board.board.board > .moving-piece{contain:none!important;z-index:100!important}
+html body #gameWrap:not(.view-3d) #board.board.board > .moving-piece{contain:none;z-index:100!important}
 /* resting pieces: centred on the tile, several players sit side by side */
 html body #gameWrap:not(.view-3d) #board.board.board > .tile .tokens{
   position:absolute!important;inset:0!important;left:0!important;right:0!important;top:0!important;bottom:0!important;
@@ -398,7 +364,7 @@ html body #gameWrap:not(.view-3d) #board.board.board > .tile .tokens{
 }
 html body #gameWrap:not(.view-3d) #board.board.board > .tile .tokens .player-piece{transform:none!important;transform-origin:50% 50%!important;margin:0 -.3cqw!important}
 html body #gameWrap:not(.view-3d) #board.board.board > .tile .tokens:has(.player-piece:nth-child(3)){--tok:2.4cqw}
-html body #gameWrap:not(.view-3d) #board.board.board > .tile .tokens:has(.player-piece:nth-child(5)){--tok:2cqw;flex-wrap:wrap!important;align-content:center!important;row-gap:0!important}
+html body #gameWrap:not(.view-3d) #board.board.board > .tile .tokens:has(.player-piece:nth-child(5)){--tok:2cqw;flex-wrap:wrap!important;align-content:center;row-gap:0!important}
 /* nudge resting pieces toward the outer edge, away from the street name */
 html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-top .tokens{transform:translateY(-1.2cqw)!important}
 html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-bottom .tokens{transform:translateY(1.2cqw)!important}
@@ -416,9 +382,9 @@ html body #gameWrap:not(.view-3d) #board.board.board .player-piece.is-turn{filte
 
 /* Board pieces now use the round two-eyed character from player-token-preview.
    Keep the token itself as the animated element so its existing movement stays intact. */
-html body #gameWrap:not(.view-3d) #board.board.board{--tok:3.77cqw!important}
+html body #gameWrap:not(.view-3d) #board.board.board{--tok:3.77cqw}
 html body #gameWrap:not(.view-3d) #board.board.board > .tile .tokens{
-  display:flex!important;flex-flow:row wrap!important;align-content:center!important;align-items:center!important;justify-content:center!important;
+  display:flex!important;flex-flow:row wrap!important;align-content:center;align-items:center!important;justify-content:center!important;
   gap:0!important;overflow:visible!important
 }
 /* Three or more players share a regular tile in three columns, avoiding overlap. */
@@ -433,7 +399,7 @@ html body #gameWrap:not(.view-3d) #board.board.board .player-piece::after{
 }
 /* GO has room for a readable 3 × 3 group; its old mascot artwork is removed. */
 html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-type-go::before,
-html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-type-go::after{content:none!important;display:none!important;background:none!important}
+html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-type-go::after{content:none;display:none!important;background:none!important}
 html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-type-go .corner-label{
   inset:.45cqw 0 auto!important;height:2.5cqw!important;justify-content:center!important;align-items:center!important;z-index:25!important
 }
@@ -442,7 +408,7 @@ html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-type-go .corne
 }
 html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-type-go .tokens{
   --tok:3.77cqw!important;top:3.5cqw!important;bottom:.3cqw!important;left:0!important;right:0!important;width:100%!important;height:auto!important;
-  transform:none!important;z-index:20!important;align-content:center!important
+  transform:none!important;z-index:20!important;align-content:center
 }
 html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-type-go .tokens:has(.player-piece:nth-child(6)){--tok:3.4cqw!important}
 
@@ -455,18 +421,18 @@ html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-type-go{
   box-shadow:inset 0 0 0 .32cqw rgba(7,18,20,.45),inset 0 0 0 .48cqw rgba(216,245,163,.12),0 .45cqw 1.2cqw rgba(0,0,0,.28)!important
 }
 html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-type-go::before{
-  content:""!important;display:block!important;position:absolute!important;inset:.65cqw!important;border:1px solid rgba(224,246,186,.18)!important;
+  content:"";display:block!important;position:absolute!important;inset:.65cqw!important;border:1px solid rgba(224,246,186,.18)!important;
   border-radius:.75cqw!important;pointer-events:none!important;z-index:1!important;background:none!important
 }
 html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-type-go::after{
-  content:""!important;display:block!important;position:absolute!important;top:50%!important;left:50%!important;right:auto!important;bottom:auto!important;width:6.2cqw!important;height:6.2cqw!important;
+  content:"";display:block!important;position:absolute!important;top:50%!important;left:50%!important;right:auto;bottom:auto;width:6.2cqw!important;height:6.2cqw!important;
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none'%3E%3Ccircle cx='32' cy='32' r='25' stroke='%23d2f094' stroke-width='4'/%3E%3Cpath d='M17 32h29M35 20l12 12-12 12' stroke='%23d2f094' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat!important;
   opacity:.24!important;z-index:1!important;pointer-events:none!important;transform:translate(-50%,-50%)!important
 }
 html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-type-go .corner-label{inset:.35cqw 0 auto!important;height:3.2cqw!important;align-items:center!important;justify-content:center!important}
 html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-type-go .corner-label strong{
   margin:0 2.6cqw 0 0!important;font-size:3.8cqw!important;letter-spacing:.04em!important;
-  -webkit-text-fill-color:transparent!important;background:linear-gradient(180deg,#e8f5a0 0%,#9ddd55 52%,#62bd52 100%)!important;
+  -webkit-text-fill-color:transparent;background:linear-gradient(180deg,#e8f5a0 0%,#9ddd55 52%,#62bd52 100%)!important;
   -webkit-background-clip:text!important;background-clip:text!important;filter:drop-shadow(0 .16cqw .1cqw rgba(3,17,14,.48))!important
 }
 
@@ -517,7 +483,7 @@ html body #gameWrap:not(.view-3d) #board.board.board > .tile{
   background-image:var(--flagbg,none),radial-gradient(120% 90% at 50% 62%,var(--tint) 0%,transparent 70%),linear-gradient(180deg,#262d58 0%,#1f2649 100%)!important;
   background-repeat:no-repeat!important;background-size:100% 100%,auto,auto!important;background-position:center,0 0,0 0!important;
 }
-html body #gameWrap:not(.view-3d) #board.board.board > .tile.property .name{text-shadow:0 1px 3px rgba(0,0,0,.65),0 0 .8cqw rgba(8,12,30,.45)!important}
+html body #gameWrap:not(.view-3d) #board.board.board > .tile.property .name{text-shadow:0 1px 3px rgba(0,0,0,.65),0 0 .8cqw rgba(8,12,30,.45)}
 
 /* ===== GO / START corner ===== */
 html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-type-go.corner{
@@ -529,18 +495,22 @@ html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-type-go.corner
   border:1px solid rgba(190,240,130,.62)!important;
   box-shadow:inset 0 0 0 .3cqw rgba(6,20,22,.5),inset 0 0 0 .45cqw rgba(214,246,160,.14),inset 0 .7cqw 1.3cqw rgba(255,255,255,.07),0 .45cqw 1.2cqw rgba(0,0,0,.32)!important;
 }
-html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-type-go.corner::before{content:""!important;display:block!important;position:absolute!important;inset:.7cqw!important;width:auto!important;height:auto!important;border:1px solid rgba(224,246,186,.24)!important;border-radius:.8cqw!important;pointer-events:none!important;z-index:1!important;background:none!important}
-html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-type-go.corner::after{content:""!important;display:block!important;position:absolute!important;left:1.1cqw!important;right:1.1cqw!important;bottom:.95cqw!important;top:auto!important;width:auto!important;height:1cqw!important;
+html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-type-go.corner::before{content:"";display:block!important;position:absolute!important;inset:.7cqw!important;width:auto!important;height:auto!important;border:1px solid rgba(224,246,186,.24)!important;border-radius:.8cqw!important;pointer-events:none!important;z-index:1!important;background:none!important}
+html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-type-go.corner::after{content:"";display:block!important;position:absolute!important;left:1.1cqw!important;right:1.1cqw;bottom:.95cqw;top:auto!important;width:auto!important;height:1cqw!important;
   border-radius:.25cqw!important;transform:none!important;pointer-events:none!important;z-index:1!important;opacity:.8!important;
   background:repeating-conic-gradient(rgba(255,255,255,.66) 0 25%,rgba(7,22,24,.6) 0 50%) 0 0/1cqw 1cqw!important}
 html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-type-go.corner .corner-label{position:absolute!important;inset:1cqw 1.4cqw auto 1.6cqw!important;height:4cqw!important;width:auto!important;
   display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;gap:0!important;padding:0!important;z-index:25!important}
 html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-type-go.corner .corner-label strong{display:block!important;width:auto!important;height:auto!important;margin:0!important;
-  font-family:'Oswald','Arial Narrow',sans-serif!important;font-size:4.5cqw!important;font-weight:700!important;line-height:1!important;letter-spacing:.03em!important;
+  font-family:'Oswald','Arial Narrow',sans-serif;font-size:4.5cqw!important;font-weight:700!important;line-height:1!important;letter-spacing:.03em!important;
   background:linear-gradient(180deg,#f6ffbe 0%,#b8ee5e 46%,#4fc455 100%)!important;background-size:100% 100%!important;
-  -webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important;color:transparent!important;
+  -webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent;color:transparent!important;
   filter:drop-shadow(0 .14cqw 0 #1d6a35) drop-shadow(0 .3cqw 0 #124d2a) drop-shadow(0 .6cqw .6cqw rgba(0,0,0,.45))!important}
 html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-type-go.corner .corner-label::after{content:"";display:block;flex:0 0 3.3cqw;width:3.3cqw;height:3.3cqw;border-radius:50%;
   background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22 fill=%22none%22%3E%3Cpath d=%22M15 32h30M34 19l13 13-13 13%22 stroke=%22%23fff%22 stroke-width=%226.5%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E") center/62% no-repeat,radial-gradient(circle at 32% 26%,#dcff98,#5ccb57 55%,#2a8a47 100%);
   box-shadow:0 .2cqw .5cqw rgba(0,0,0,.45),inset 0 0 0 .16cqw rgba(255,255,255,.55)}
 html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-type-go.corner .tokens{top:4.9cqw!important;bottom:2.4cqw!important}
+
+/* ===== Readability: hovering a tile fades the tokens on it so its name and price show through ===== */
+html body #gameWrap:not(.view-3d) #board.board.board > .tile .tokens .player-piece{transition:opacity .15s ease}
+html body #gameWrap:not(.view-3d) #board.board.board > .tile:hover .tokens .player-piece{opacity:.18!important}

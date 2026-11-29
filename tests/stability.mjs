@@ -8,11 +8,18 @@ import { pathToFileURL } from 'node:url';
 const modulePath=process.env.PLAYWRIGHT_MODULE;
 const {chromium}=await import(modulePath?pathToFileURL(modulePath).href:'playwright');
 const browser=await chromium.launch({headless:true,
-  executablePath:process.env.CHROME_PATH||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+  ...(process.env.CHROME_PATH||process.platform==='darwin'?{executablePath:process.env.CHROME_PATH||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'}:{}),
   args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const errors=[],contexts=[];
-const url=process.env.GAME_URL||'http://127.0.0.1:8000/index.html';
-const source=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
+// Without GAME_URL the game files are served straight from disk through
+// request interception, so no local HTTP server is needed.
+const url=process.env.GAME_URL||'https://capital.test/index.html';
+const diskOrigin=process.env.GAME_URL?null:'https://capital.test';
+const ROOT=new URL('..',import.meta.url).pathname;
+const TYPES={'.html':'text/html','.js':'text/javascript','.css':'text/css','.wav':'audio/wav','.mp3':'audio/mpeg'};
+// The test hook is spliced into the served copy of js/app/main.js, never into the game.
+const source=fs.readFileSync(new URL('../js/app/main.js',import.meta.url),'utf8');
+if(!source.includes('\nwindow.Capital={'))throw new Error('test hook marker missing from js/app/main.js');
 const hook=`window.__moneySeen=[];
 new MutationObserver(records=>{for(const record of records)for(const node of record.addedNodes){
   if(node.nodeType!==1)continue;
@@ -24,6 +31,7 @@ window.__test={mp,mpConnect,mpStartGame,mpSnapshot,mpPublishSnapshot,mpHandle,mp
   async roomExists(code){
     const client=await mpLoadSupabase();
     if(!client)throw new Error('Supabase client unavailable for test-room collision check');
+    await mpEnsureSupabaseAuth();
     const {data,error}=await client.from('rooms').select('code').eq('code',code).limit(1);
     if(error)throw error;
     return Array.isArray(data)&&data.length>0;
@@ -39,13 +47,20 @@ window.__test={mp,mpConnect,mpStartGame,mpSnapshot,mpPublishSnapshot,mpHandle,mp
   startAuction(i,tid){clearModal();turn=i;state=STATES.TILE_ACTION;startHumanAuction(players[i],TILES[tid]);},
   forceDice(a,b){devDiceOverride=[a,b];},
   stopBots(){cancelBotTimers();players.forEach(p=>p.human=true);},
-  get dirty(){return boardVisualDirty;},get snapshots(){return mp.latestSnapshot;}
+  get dirty(){return boardVisualDirty;},get secMode(){return mpSec.mode;},get snapshots(){return mp.latestSnapshot;}
 };`;
 async function page(){
   const context=await browser.newContext({viewport:{width:1280,height:900}});contexts.push(context);
+  if(diskOrigin)await context.route(diskOrigin+'/**',r=>{
+    const rel=decodeURIComponent(new URL(r.request().url()).pathname).replace(/^\/+/,'');
+    const file=ROOT+rel;
+    if(rel.includes('..')||!fs.existsSync(file))return r.fulfill({status:404,body:''});
+    const ext=rel.slice(rel.lastIndexOf('.'));
+    return r.fulfill({body:fs.readFileSync(file),contentType:TYPES[ext]||'application/octet-stream'});
+  });
   const p=await context.newPage();
   p.on('pageerror',e=>errors.push(e.message));
-  await p.route('**/index.html',r=>r.fulfill({contentType:'text/html',body:source.replace('  window.Capital={',hook+'\n  window.Capital={')}));
+  await p.route('**/js/app/main.js',r=>r.fulfill({contentType:'text/javascript',body:source.replace('\nwindow.Capital={','\n'+hook+'\nwindow.Capital={')}));
   await p.goto(url);await p.waitForFunction(()=>!!window.__test);return p;
 }
 async function wait(p,fn,arg){
@@ -53,6 +68,8 @@ async function wait(p,fn,arg){
   catch(e){console.error('State at failure',await p.evaluate(()=>({info:Capital.mpInfo(),snapshot:__test.snapshots,modal:document.querySelector('#modalRoot')?.textContent?.slice(0,200)})));throw e;}
 }
 function pass(name){console.log('PASS',name);}
+// A refresh no longer rejoins on its own: the menu's "Return to room" button does.
+async function reloadAndResume(p){await p.reload();await p.waitForFunction(()=>!!window.__test);await p.waitForFunction(()=>!!document.getElementById('btnResumeRoom')&&getComputedStyle(document.getElementById('btnResumeRoom')).display!=='none',null,{timeout:5000}).catch(()=>{});await p.evaluate(()=>document.getElementById('btnResumeRoom')?.click());}
 const ROOM_ALPHABET='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
 function randomRoomCode(){return Array.from({length:6},()=>ROOM_ALPHABET[randomInt(ROOM_ALPHABET.length)]).join('');}
 let roomCleanupPage=null,roomCode=null;
@@ -89,29 +106,29 @@ try{
   pass('GO bonus 400 pays through the same walk');
   // Monopoly rent doubling off: full brown set rents for 4, not 8.
   await single.evaluate(()=>{__test.applySettings({...__test.settingsDefaults,doubleRentOnMonopoly:false});__test.players[1].money=1500;__test.prepareTurn(0,0);__test.beginTurnRoll(__test.players[0],false,1,2);});
-  await wait(single,()=>__test.state==='WAITING_FOR_ROLL');
+  await wait(single,()=>['WAITING_FOR_ROLL','TURN_END'].includes(__test.state));
   assert.equal(await single.evaluate(()=>__test.players[1].money),1504);
   pass('double-rent-off: complete group no longer doubles base rent');
   // Auctions off: declining keeps the property with the bank and still ends the turn.
   await single.evaluate(()=>{__test.applySettings({...__test.settingsDefaults,auctionOnDecline:false});__test.TILES[5].owner=null;__test.TILES[1].owner=null;__test.TILES[3].owner=null;__test.prepareTurn(0,5);__test.land(0,5);});
   await wait(single,()=>!!document.querySelector('#buyNo'));
   await single.locator('#buyNo').click();
-  await wait(single,()=>__test.state==='WAITING_FOR_ROLL');
+  await wait(single,()=>['WAITING_FOR_ROLL','TURN_END'].includes(__test.state));
   assert.equal(await single.evaluate(()=>__test.TILES[5].owner),null);
   assert.equal(await single.evaluate(()=>__test.auction),null);
   pass('auctions off: decline ends the turn with the bank');
   // Free Parking pot: the tax lands in the pot, landing on the corner pays it.
   await single.evaluate(()=>{__test.applySettings({...__test.settingsDefaults,freeParkingPot:true});__test.players[0].money=1000;__test.prepareTurn(0,4);__test.land(0,4);});
-  await wait(single,()=>__test.state==='WAITING_FOR_ROLL'||!!document.querySelector('#debtPay'));
+  await wait(single,()=>['WAITING_FOR_ROLL','TURN_END'].includes(__test.state)||!!document.querySelector('#debtPay'));
   await single.evaluate(()=>{if(document.querySelector('#debtPay'))document.querySelector('#debtPay').click();});
-  await wait(single,()=>__test.state==='WAITING_FOR_ROLL');
+  await wait(single,()=>['WAITING_FOR_ROLL','TURN_END'].includes(__test.state));
   await single.evaluate(()=>{__test.prepareTurn(0,20);__test.land(0,20);});
   await wait(single,()=>__test.players[0].money===1000);
   assert.equal(await single.evaluate(()=>__test.players[0].money),1000);
   pass('Free Parking pot collects the tax and pays the corner');
   // Sanitizer clamps hostile values.
   await single.evaluate(()=>Capital.applySettings({startingCash:99999,goBonus:-5,jailFine:99999,incomeTaxMode:'percent',incomeTaxPercent:400,turnTimer:99999,botDifficulty:'god'}));
-  assert.deepEqual(await single.evaluate(()=>__test.settings),{startingCash:3000,goBonus:0,jailFine:1000,incomeTaxMode:'percent',incomeTaxPercent:50,turnTimer:300,auctionOnDecline:true,doubleRentOnMonopoly:true,evenBuild:true,freeParkingPot:false,botDifficulty:'normal',randomizePlayerOrder:false,rentWhileInJail:true,mortgageEnabled:true});
+  assert.deepEqual(await single.evaluate(()=>__test.settings),{startingCash:3000,goBonus:0,jailFine:1000,incomeTaxMode:'percent',incomeTaxPercent:50,turnTimer:300,auctionOnDecline:true,doubleRentOnMonopoly:true,evenBuild:true,freeParkingPot:false,botDifficulty:'normal',randomizePlayerOrder:false,rentWhileInJail:true,mortgageEnabled:true,lateGameRentBoost:false});
   pass('settings sanitizer clamps every field');
   await single.evaluate(()=>__test.applySettings({...__test.settingsDefaults}));
 
@@ -159,7 +176,7 @@ try{
   await guest.evaluate(()=>window.__auctionNode=document.querySelector('.auction-live-bg'));
   for(let i=1;i<=4;i++){
     const p=i%2?guest:host;
-    await p.evaluate(amount=>__test.mp.host?document.querySelector('.auction-bid-controls button')?.click():__test.mp.channel.send({type:'broadcast',event:'capital',payload:{kind:'action',_capitalSender:__test.mp.clientId,playerId:__test.mp.clientId,action:{type:'auctionBid',amount,tileId:6}}}),i*10);
+    await p.evaluate(amount=>__test.mp.host?document.querySelector('.auction-bid-controls button')?.click():__test.mpSend({kind:'action',playerId:__test.mp.clientId,action:{type:'auctionBid',amount,tileId:6}}),i*10);
     await host.waitForTimeout(400);
   }
   assert.ok(await guest.evaluate(()=>window.__auctionNode===document.querySelector('.auction-live-bg')));
@@ -167,10 +184,10 @@ try{
   assert.ok(await guest.evaluate(()=>__test.TILES[6].owner!=null));
   assert.equal(await host.evaluate(()=>__test.walkCount),0);
   pass('auction stays mounted while bidding and settles with no timer backlog');
-  await guest.reload();await wait(guest,()=>__test.players.length===3&&__test.mp.connected);
+  await reloadAndResume(guest);await wait(guest,()=>__test.players.length===3&&__test.mp.connected);
   assert.deepEqual(await guest.evaluate(()=>__test.players.map(p=>p.money)),await host.evaluate(()=>__test.players.map(p=>p.money)));
   pass('guest refresh restores balances and turn');
-  await host.reload();await wait(host,()=>__test.players.length===3&&__test.mp.connected);
+  await reloadAndResume(host);await wait(host,()=>__test.players.length===3&&__test.mp.connected);
   await wait(guest,()=>__test.mp.authorityTerm>=1);
   assert.deepEqual(await guest.evaluate(()=>__test.players.map(p=>p.money)),await host.evaluate(()=>__test.players.map(p=>p.money)));
   pass('host refresh resumes without resetting the match');
@@ -183,7 +200,7 @@ try{
     await guest.waitForTimeout(600);
   }
   await wait(guest,()=>!!document.querySelector('#buyYes'));
-  await host.reload();await wait(host,()=>__test.players.length===3&&__test.mp.connected);
+  await reloadAndResume(host);await wait(host,()=>__test.players.length===3&&__test.mp.connected);
   // The buy dialog is rebuilt from every authoritative state. If a heartbeat
   // landed between the reload and the click, re-open it before clicking.
   for(let i=0;i<3&&!await guest.evaluate(()=>!!document.querySelector('#buyYes'));i++){
@@ -206,7 +223,7 @@ try{
     try{await guest.locator('#buyYes').click({timeout:1500});}catch(_){}
   }
   await wait(host,()=>__test.TILES[8].owner===1);
-  await wait(host,()=>__test.state==='WAITING_FOR_ROLL');
+  await wait(host,()=>['WAITING_FOR_ROLL','TURN_END'].includes(__test.state));
   pass('pending purchase survives host refresh and still accepts guest input');
 
   // A remote debtor remains able to confirm/cancel bankruptcy after rebuilding
@@ -216,7 +233,7 @@ try{
   await guest.locator('#debtAskBankrupt').click();
   assert.ok(await guest.locator('#debtCancel').count());
   await guest.locator('#debtCancel').click();
-  await host.reload();await wait(host,()=>__test.players.length===3&&__test.mp.connected);
+  await reloadAndResume(host);await wait(host,()=>__test.players.length===3&&__test.mp.connected);
   await wait(guest,()=>!!document.querySelector('[data-kind="mortgage"]'));
   await guest.locator('[data-kind="mortgage"]').first().click();
   await wait(host,()=>__test.players[1].money>0&&__test.mpSnapshot().pendingDebt===null);
@@ -231,6 +248,32 @@ try{
   });
   assert.deepEqual(await guest.evaluate(()=>({money:__test.players[0].money,turn:__test.mpSnapshot().turn})),snapshotBefore);
   pass('non-host start and stale packets are ignored');
+
+  // Forged traffic over the real channel. Every client in this room signs its
+  // messages, so a member posing as another player, or as the host, is dropped.
+  for(const p of [host,guest,observer])assert.equal(await p.evaluate(()=>__test.secMode),'secure');
+  const ids=await host.evaluate(()=>({host:__test.mp.clientId,players:__test.players.map(p=>p.mpClientId)}));
+  const observerId=await observer.evaluate(()=>__test.mp.clientId);
+  const observerIndex=ids.players.indexOf(observerId);
+  await host.evaluate(i=>{__test.prepareTurn(i,0);__test.mpPublishSnapshot(true);},observerIndex);
+  await wait(guest,i=>__test.mpSnapshot().turn===i,observerIndex);
+  const moneyBefore=await observer.evaluate(()=>__test.players.map(p=>p.money));
+  await guest.evaluate(({observerId,hostId})=>{
+    const ch=__test.mp.channel,room=__test.mp.room;
+    // 1) unsigned action claiming to be the observer
+    ch.send({type:'broadcast',event:'capital',payload:{kind:'action',_capitalSender:observerId,_capitalRoom:room,_capitalSeq:1e6,playerId:observerId,action:{type:'roll'}}});
+    // 2) unsigned snapshot claiming to be the host
+    const s=__test.mpSnapshot();s.players.forEach(p=>p.money=999999);s.seq=1e6;
+    ch.send({type:'broadcast',event:'capital',payload:{kind:'snapshot',_capitalSender:hostId,_capitalRoom:room,_capitalSeq:1e6,_capitalTerm:99,snapshot:s}});
+    // 3) correctly signed by the guest, but naming the observer as sender
+    const real=__test.mp.clientId;__test.mp.clientId=observerId;
+    try{__test.mpSend({kind:'action',playerId:observerId,action:{type:'roll'}});}finally{__test.mp.clientId=real;}
+  },{observerId,hostId:ids.host});
+  await host.waitForTimeout(2500);
+  assert.equal(await host.evaluate(()=>__test.state),'WAITING_FOR_ROLL','a forged roll moved the game');
+  assert.equal(await host.evaluate(i=>__test.players[i].pos,observerIndex),0);
+  assert.deepEqual(await observer.evaluate(()=>__test.players.map(p=>p.money)),moneyBefore,'a forged host snapshot was applied');
+  pass('forged actions and forged host snapshots are dropped');
 
   // A real temporary offline period, then a new full authoritative state.
   await guest.context().setOffline(true);await guest.waitForTimeout(2200);
