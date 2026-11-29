@@ -41,15 +41,6 @@
 #setupScreen #countRow .count-btn:hover{border-color:var(--su-line-strong);background:var(--su-surface-2)}
 #setupScreen #countRow .count-btn.sel{background:var(--su-accent);border-color:var(--su-accent);color:#fff;box-shadow:0 6px 16px rgba(113,131,255,.28)}
 
-/* Who is at the table */
-#setupScreen .setup-seats{list-style:none;margin:2px 0 0;padding:10px;display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px;border:1px solid var(--su-line);border-radius:12px;background:rgba(255,255,255,.015)}
-#setupScreen .setup-seat{display:flex;align-items:center;gap:8px;min-width:0;padding:4px 2px}
-#setupScreen .setup-seat i{flex:0 0 14px;height:14px;border-radius:50%;background:var(--seat);box-shadow:inset -2px -2px 3px rgba(0,0,0,.25)}
-#setupScreen .setup-seat span{min-width:0;display:flex;flex-direction:column;line-height:1.25}
-#setupScreen .setup-seat b{overflow:hidden;color:var(--su-text);font-size:12px;font-weight:700;white-space:nowrap;text-overflow:ellipsis}
-#setupScreen .setup-seat small{overflow:hidden;color:var(--su-muted);font-size:10.5px;white-space:nowrap;text-overflow:ellipsis}
-#setupScreen .setup-seat.is-you b{color:var(--su-gold)}
-
 /* Starting capital and speed: segmented choices */
 #setupScreen .setup-cash{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 #setupScreen .setup-hidden-select{display:none}

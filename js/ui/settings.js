@@ -29,7 +29,7 @@ function openGameSettingsIn(container,editable){
   const layered=!!container;
   const canEdit=!!editable&&(!mp.active||mp.host);
   const draft={...gameSettings};
-  const tabs=[["general","General","🏠"],["economy","Economy","💰"],["rules","Gameplay Rules","📜"],["bots","Bots","🤖"]];
+  const tabs=[["general","General"],["economy","Money"],["rules","Gameplay"],["bots","Bots"]];
   let tab="general";
   const close=()=>{
     if(layered)closeGameSettingsLayer();
@@ -40,7 +40,7 @@ function openGameSettingsIn(container,editable){
     toast("Game rules saved.","good");
     if(mp.active&&mp.host)mpSend({kind:"lobbySettings",settings:gameSettings});
   };
-  const row=(label,ctl,hint,icon="⚙️")=>`<div class="gs-row"><div class="gs-row-icon" aria-hidden="true">${icon}</div><div class="gs-row-text"><b>${label}</b>${hint?`<small>${hint}</small>`:""}</div><div class="gs-row-ctl">${ctl}</div></div>`;
+  const row=(label,ctl,hint)=>`<div class="gs-row"><div class="gs-row-text"><b>${label}</b>${hint?`<small>${hint}</small>`:""}</div><div class="gs-row-ctl">${ctl}</div></div>`;
   const sel=(id,opts,val)=>`<select class="gs-input" id="${id}" ${canEdit?"":"disabled"}>${opts.map(o=>`<option value="${o[0]}"${String(val)===String(o[0])?" selected":""}>${o[1]}</option>`).join("")}</select>`;
   const tog=(id,on)=>`<button type="button" class="gs-toggle${on?" on":""}" id="${id}" role="switch" aria-checked="${!!on}" ${canEdit?"":"disabled"}><i></i></button>`;
   const num=(id,val,min,max,step)=>`<input type="number" class="gs-input" id="${id}" value="${val}" min="${min}" max="${max}" step="${step}" ${canEdit?"":"disabled"}>`;
@@ -51,40 +51,40 @@ function openGameSettingsIn(container,editable){
     const body=root.querySelector("#gsBody");if(!body)return;
     if(tab==="general"){
       body.innerHTML=
-        row("Starting cash",sel("gsCash",[["500","$500"],["1000","$1,000"],["1500","$1,500"],["2000","$2,000"],["3000","$3,000"]],draft.startingCash),"Each player begins with this amount.","💵")+
-        row("Randomize player order",tog("gsRandom",draft.randomizePlayerOrder),"Shuffle the seating order at the start of every match.","🔀")+
-        row("Pass Start bonus",num("gsGo",draft.goBonus,0,2000,50),`Paid when passing GO. Landing exactly on GO pays 1.5× ($${Math.round((Number(draft.goBonus)||0)*1.5)}).`,"➜")+
-        row("Turn timer",sel("gsTimer",[[0,"Off"],["60","60 seconds"],["90","90 seconds"],["120","120 seconds"],["180","180 seconds"]],draft.turnTimer),"The host auto-rolls and ends idle turns. Never bids in auctions.","⏱");
+        row("Starting cash",sel("gsCash",[["500","$500"],["1000","$1,000"],["1500","$1,500"],["2000","$2,000"],["3000","$3,000"]],draft.startingCash),"Each player begins with this amount.")+
+        row("Randomize player order",tog("gsRandom",draft.randomizePlayerOrder),"Shuffle the seating order at the start of every match.")+
+        row("Pass Start bonus",num("gsGo",draft.goBonus,0,2000,50),`Paid when passing GO. Landing exactly on GO pays 1.5× ($${Math.round((Number(draft.goBonus)||0)*1.5)}).`)+
+        row("Turn timer",sel("gsTimer",[[0,"Off"],["60","60 seconds"],["90","90 seconds"],["120","120 seconds"],["180","180 seconds"]],draft.turnTimer),"The host auto-rolls and ends idle turns. Never bids in auctions.");
       bindSel("gsCash","startingCash",true);bindTog("gsRandom","randomizePlayerOrder");bindNum("gsGo","goBonus",0,2000);bindSel("gsTimer","turnTimer",true);
     }else if(tab==="economy"){
       body.innerHTML=
-        row("Jail fine",num("gsJail",draft.jailFine,0,1000,10),"Cost to pay your way out of Jail.","🔒")+
-        row("Income tax",sel("gsTaxMode",[["flat","Fixed amount"],["percent","Percent of cash"]],draft.incomeTaxMode),"Applies to the Income Tax tile only.","🧾")+
-        (draft.incomeTaxMode==="percent"?row("Tax percent",num("gsTaxPct",draft.incomeTaxPercent,1,50,1),"Charged on the payer's current cash.","🧾"):"");
+        row("Jail fine",num("gsJail",draft.jailFine,0,1000,10),"Cost to pay your way out of Jail.")+
+        row("Income tax",sel("gsTaxMode",[["flat","Fixed amount"],["percent","Percent of cash"]],draft.incomeTaxMode),"Applies to the Income Tax tile only.")+
+        (draft.incomeTaxMode==="percent"?row("Tax percent",num("gsTaxPct",draft.incomeTaxPercent,1,50,1),"Charged on the payer's current cash."):"");
       bindNum("gsJail","jailFine",0,1000);bindSel("gsTaxMode","incomeTaxMode",false);bindNum("gsTaxPct","incomeTaxPercent",1,50);
     }else if(tab==="rules"){
       body.innerHTML=
-        row("x2 rent on full-set properties",tog("gsMono",draft.doubleRentOnMonopoly),"Owning every property in a colour group doubles its base rent.","🏘️")+
-        row("Vacation Cash",tog("gsPot",draft.freeParkingPot),"Taxes and fixed bank fees paid on their board squares go into a shared fund. The first player to land on Vacation collects it.","🏖️")+
-        row("Auction",tog("gsAuction",draft.auctionOnDecline),"A property the landing player declines to buy is auctioned to the table.","🔨")+
-        row("Collect rent while in Jail",tog("gsJailRent",draft.rentWhileInJail),"Turn off so that properties collect nothing while their owner sits in Jail.","⛓️")+
-        row("Mortgage",tog("gsMortgage",draft.mortgageEnabled),"Mortgage a property for half its price; mortgaged property collects no rent.","🏦")+
-        row("Even build",tog("gsEven",draft.evenBuild),"Houses and hotels must be built and sold evenly across a colour group.","🏗️")+
-        row("Late-game rent boost",tog("gsBoost",draft.lateGameRentBoost),"After 20 rounds, or when the table runs low on cash, all rents rise by 25%.","⚡");
+        row("x2 rent on full-set properties",tog("gsMono",draft.doubleRentOnMonopoly),"Owning every property in a colour group doubles its base rent.")+
+        row("Vacation Cash",tog("gsPot",draft.freeParkingPot),"Taxes and fixed bank fees paid on their board squares go into a shared fund. The first player to land on Vacation collects it.")+
+        row("Auction",tog("gsAuction",draft.auctionOnDecline),"A property the landing player declines to buy is auctioned to the table.")+
+        row("Collect rent while in Jail",tog("gsJailRent",draft.rentWhileInJail),"Turn off so that properties collect nothing while their owner sits in Jail.")+
+        row("Mortgage",tog("gsMortgage",draft.mortgageEnabled),"Mortgage a property for half its price; mortgaged property collects no rent.")+
+        row("Even build",tog("gsEven",draft.evenBuild),"Houses and hotels must be built and sold evenly across a colour group.")+
+        row("Late-game rent boost",tog("gsBoost",draft.lateGameRentBoost),"After 20 rounds, or when the table runs low on cash, all rents rise by 25%.");
       bindTog("gsMono","doubleRentOnMonopoly");bindTog("gsPot","freeParkingPot");bindTog("gsAuction","auctionOnDecline");bindTog("gsJailRent","rentWhileInJail");bindTog("gsMortgage","mortgageEnabled");bindTog("gsEven","evenBuild");bindTog("gsBoost","lateGameRentBoost");
     }else{
       body.innerHTML=
-        row("Bot difficulty",sel("gsBot",[["easy","Easy"],["normal","Normal"],["hard","Hard"]],draft.botDifficulty),"Easy bots bid and build more cautiously; hard bots push harder.","🤖")+
-        `<div class="gs-row"><div class="gs-row-icon">ℹ️</div><div class="gs-row-text"><small>Bots use the built-in personalities. This only tunes how aggressively they buy, bid and build.</small></div></div>`;
+        row("Bot difficulty",sel("gsBot",[["easy","Easy"],["normal","Normal"],["hard","Hard"]],draft.botDifficulty),"Easy bots bid and build more cautiously; hard bots push harder.")+
+        `<p class="gs-note">Bots keep their built-in personalities. Difficulty only changes how hard they buy, bid and build.</p>`;
       bindSel("gsBot","botDifficulty",false);
     }
   };
   const renderTabs=()=>{
     const el=root.querySelector("#gsTabs");if(!el)return;
-    el.innerHTML=tabs.map(t=>`<button type="button" class="gs-tab${tab===t[0]?" sel":""}" data-tab="${t[0]}"><span class="gs-tab-ico" aria-hidden="true">${t[2]}</span>${t[1]}</button>`).join("");
+    el.innerHTML=tabs.map(t=>`<button type="button" class="gs-tab${tab===t[0]?" sel":""}" data-tab="${t[0]}" role="tab" aria-selected="${tab===t[0]}">${t[1]}</button>`).join("");
     el.querySelectorAll(".gs-tab").forEach(b=>b.addEventListener("click",()=>{tab=b.dataset.tab;renderTabs();renderBody();}));
   };
-  root.innerHTML=`<div class="modal-bg capital-settings-bg"><div class="modal capital-settings-modal"><div class="capital-settings-head"><div><div class="capital-settings-kicker">${"GAME SETTINGS"}</div><h3>${"Room rules"}</h3></div><button class="btn no capital-settings-x" id="gsClose">✕</button></div><div class="capital-settings-tabs" id="gsTabs"></div><div class="capital-settings-body" id="gsBody"></div><div class="capital-settings-foot"><span class="capital-settings-note">${canEdit?(mp.active?"Host only — every player receives the same rules.":"Applies to the next game you start."):"Only the host can change the rules."}</span><div class="modal-btns">${canEdit?`<button class="btn no" id="gsCancel">${"Cancel"}</button><button class="btn yes" id="gsSave">${"Save rules"}</button>`:`<button class="btn no" id="gsCancel">${"Close"}</button>`}</div></div></div></div>`;
+  root.innerHTML=`<div class="modal-bg capital-settings-bg"><div class="modal capital-settings-modal"><div class="capital-settings-head"><div><h3>Room rules</h3><p class="capital-settings-note">${canEdit?(mp.active?"Every player in the room gets the same rules.":"These rules apply to the next game you start."):"Only the host can change the rules."}</p></div><button type="button" class="capital-settings-x" id="gsClose" aria-label="Close">✕</button></div><div class="capital-settings-tabs" id="gsTabs" role="tablist"></div><div class="capital-settings-body" id="gsBody"></div><div class="capital-settings-foot"><div class="modal-btns">${canEdit?`<button class="btn no" id="gsCancel">${"Cancel"}</button><button class="btn yes" id="gsSave">${"Save rules"}</button>`:`<button class="btn no" id="gsCancel">${"Close"}</button>`}</div></div></div></div>`;
   if(!layered){modalOpen=true;modalKind="gsheet";updateBadge();}
   root.querySelector("#gsClose").onclick=close;
   root.querySelector("#gsCancel").onclick=close;
