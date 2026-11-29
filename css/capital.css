@@ -1,6 +1,6 @@
 /* CAPITAL — all game styles in one sheet, in cascade order.
    Sections are named after the original style blocks they came from. */
-/* ── base-1 ── */
+/* ---------- Base ---------- */
 :root{--red:#ff6574;--tile:#f7f8fa;--tileText:#18202b}
 *{box-sizing:border-box}
 html,body{margin:0}
@@ -152,15 +152,12 @@ h1,h2,h3,p{margin:0}
   .roll-btn{padding:10px 16px}
 }
 
-/* ── base-2 ── */
-
-
-
+/* ---------- Board centre ---------- */
 
 #gameWrap .roll-btn{padding:13px 25px}
 #gameWrap .log{max-width:430px}
 
-/* ── capital-v2-redesign ── */
+/* ---------- Buttons ---------- */
 /* CAPITAL V2 — gameplay redesign */
 :root{
   --bg:#0b0e14;
@@ -178,7 +175,7 @@ h1,h2,h3,p{margin:0}
 button{font-family:inherit!important}
 /* Modern category colors */
 
-/* ── capital-final-design ── */
+/* ---------- Colour tokens, menu and setup ---------- */
 :root{
   --c-bg:#080b11;
   --c-surface:#10151f;
@@ -236,7 +233,7 @@ html,body{background:var(--c-bg)!important;color:var(--c-text)!important}
 /* Make important labels readable */
 /* MOBILE */
 
-/* ── capital-exact-board-design ── */
+/* ---------- Game layout and tiles ---------- */
 :root{
   --gold:#f4c75b;
   --gold2:#ffd979;
@@ -308,40 +305,16 @@ html,body{background:var(--c-bg)!important;color:var(--c-text)!important}
   #gameWrap .dice-stage{min-height:200px!important}
 }
 
-/* ── capital-perfect-board ── */
+/* ---------- Tile borders ---------- */
 #gameWrap .tile{border-color:#2d3a4c!important}
 
-/* ── capital-setup-fix ── */
-#setupScreen .count-row{min-height:42px!important}
-#setupScreen .count-btn{
-  display:flex!important;
-  align-items:center;
-  justify-content:center!important;
-  padding:0!important;
-  flex:0 0 40px!important;
-  border-radius:10px!important;
-  border:1px solid #344052!important;
-  background:#10161e!important;
-  color:#cbd3df!important;
-  font-size:14px!important;
-  font-weight:800!important;
-  cursor:pointer!important;
-}
-#setupScreen .count-btn:hover{border-color:#7183ff!important;background:#1a2332!important}
-#setupScreen .count-btn.sel{
-  background:#7183ff!important;
-  color:#fff!important;
-  border-color:#7183ff!important;
-  box-shadow:0 7px 18px rgba(113,131,255,.25)!important;
-}
-
-/* ── capital-stable-controls ── */
+/* ---------- Setup screen stacking ---------- */
 #setupScreen{z-index:100!important;pointer-events:auto!important}
 #setupScreen .menu-card{position:relative!important;z-index:101!important}
 #setupScreen .btn,#setupScreen .count-btn,#setupScreen input{pointer-events:auto!important}
 #setupScreen .modal-btns{position:relative!important;z-index:102!important}
 
-/* ── capital-monopoly-ui ── */
+/* ---------- Game screen ---------- */
 /* CAPITAL — final board-game visual layer */
 :root{
   --cap-bg:#080b10;
@@ -495,7 +468,7 @@ body{
   #gameWrap .roll-btn{min-width:150px!important}
 }
 
-/* ── capital-landing-animation ── */
+/* ---------- Landing pulse ---------- */
 #gameWrap .tile.landed{animation:capitalLand .68s cubic-bezier(.2,.8,.2,1)!important;z-index:7!important}
 @keyframes capitalLand{
   0%{box-shadow:inset 0 0 0 0 rgba(244,201,93,0)}
@@ -503,7 +476,7 @@ body{
   100%{box-shadow:inset 0 0 0 0 rgba(244,201,93,0)}
 }
 
-/* ── capital-actions-style ── */
+/* ---------- Actions panel ---------- */
 #gameWrap .action-panel .btn{min-height:42px!important;border-radius:11px!important;font-weight:800!important}
 #gameWrap .action-panel{animation:panelIn .35s ease both!important}
 @keyframes panelIn{
@@ -511,7 +484,7 @@ body{
   to{opacity:1;transform:none}
 }
 
-/* ── capital-real-board ── */
+/* ---------- Board grid ---------- */
 /* Real 40-cell Monopoly board. Positions come from gridPos() in the game engine. */
 #gameWrap .board{
   display:grid!important;
@@ -575,7 +548,7 @@ body{
   #gameWrap .board{min-width:620px!important}
 }
 
-/* ── capital-roll-final ── */
+/* ---------- Roll button ---------- */
 #gameWrap #rollBtn{position:relative!important;z-index:20!important;pointer-events:auto!important;user-select:none}
 #gameWrap #rollBtn:disabled{cursor:not-allowed!important}
 #gameWrap #rollBtn:not(:disabled){animation:capitalRollReady 1.8s ease-in-out infinite!important}
@@ -585,10 +558,10 @@ body{
 }
 #gameWrap #rollBtn:active:not(:disabled){transform:translateY(2px) scale(.985)!important}
 
-/* ── capital-stickers ── */
+/* ---------- Tile labels ---------- */
 #gameWrap .tile .name,#gameWrap .tile .price{position:relative!important;z-index:4!important}
 
-/* ── capital-ui-ux-enhanced ── */
+/* ---------- Property chips ---------- */
 /* ---------- Property hover / group highlighting ---------- */
 /* ---------- Property tooltip ---------- */
 /* ---------- Player inventory ---------- */
@@ -678,7 +651,7 @@ body{
   to{opacity:1}
 }
 
-/* ── capital-stability-overrides ── */
+/* ---------- Tooltips ---------- */
 /* Stable runtime layer */
 .capital-tooltip{
   position:fixed;
@@ -752,39 +725,12 @@ body{
 }
 /* ---------- Game settings window ---------- */
 .capital-settings-bg{z-index:12060}
-.capital-settings-modal{width:min(560px,94vw);max-height:86vh;display:flex;flex-direction:column;background:linear-gradient(180deg,#101826,#0b111c);border:1px solid #ffffff14;border-radius:18px;padding:18px 18px 14px;box-shadow:0 30px 80px #000c}
-.capital-settings-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px}
-.capital-settings-kicker{font-size:10px;letter-spacing:.18em;font-weight:900;color:#8d9ab0}
-.capital-settings-head h3{margin:2px 0 0;font-size:20px;color:#f4c95d}
-.capital-settings-x{padding:2px 10px}
-.capital-settings-tabs{display:flex;gap:6px;margin:4px 0 10px;flex-wrap:wrap}
-.gs-tab{padding:6px 12px;border-radius:999px;border:1px solid #ffffff18;background:#0d141e;color:#9aa8ba;font-weight:800;font-size:12px;cursor:pointer}
-.gs-tab.sel{background:#f4c95d1f;border-color:#f4c95d66;color:#f4c95d}
-.capital-settings-body{overflow:auto;min-height:200px;max-height:50vh;padding-right:4px}
-.gs-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 2px;border-bottom:1px solid #ffffff0d}
-.gs-row-text b{display:block;font-size:13px;color:#e8edf4}
-.gs-row-text small{color:#7f8da0;font-size:11px}
-.gs-row-ctl{display:flex;align-items:center;gap:8px}
-.gs-input{background:#0d141e;border:1px solid #ffffff1f;color:#e8edf4;border-radius:9px;padding:6px 10px;font-weight:700;font-size:13px}
-.gs-input:focus{outline:1px solid #f4c95d66}
-.gs-toggle{width:46px;height:24px;border-radius:999px;border:1px solid #ffffff22;background:#0d141e;position:relative;cursor:pointer;padding:0}
-.gs-toggle i{position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#7f8da0;transition:.15s}
-.gs-toggle.on{background:#2f6d4f;border-color:#5ee3a066}
-.gs-toggle.on i{left:24px;background:#5ee3a0}
-.gs-toggle:disabled,.gs-input:disabled{opacity:.55;cursor:default}
-.capital-settings-foot{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:10px}
-.capital-settings-note{font-size:11px;color:#7f8da0}
 .capital-mp-settings-summary{font-size:11px;color:#9aa8ba;margin:8px 0 2px;text-align:center}
 .capital-mp-settings-summary b{color:#f4c95d}
 #capitalSettingsLayer .capital-settings-bg{position:fixed;inset:0;z-index:40102;display:flex;align-items:center;justify-content:center;background:#04070ccc;padding:16px}
 #turnClockBadge{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:9000;background:#0d141eee;border:1px solid #ffffff22;color:#e8edf4;font-weight:900;padding:4px 12px;border-radius:999px;font-size:13px;display:none;pointer-events:none}
 #turnClockBadge.low{color:#ff8a96;border-color:#ff8a9666}
-/* The "+" itself, sitting next to the landlord's name in the panel.
-
-   The row already flashes green when rent lands, but a colour change is not a
-   number: nothing in it says money arrived, and by the time the balance ticks
-   over, the transient +$ pop has already gone. This is the actual plus, held
-   long enough to read. */
+/* The rent "+" next to the landlord's name, held long enough to read. */
 .capital-rent-gain{
   display:inline-block;
   margin-left:6px;
@@ -816,7 +762,7 @@ body{
   100%{box-shadow:inset 0 0 0 0 rgba(244,201,93,0)}
 }
 
-/* ── capital-music-settings-ui ── */
+/* ---------- Music settings ---------- */
 #capitalMusicSettings{
   position:fixed;
   top:62px;
@@ -851,7 +797,7 @@ body{
   #capitalMusicSettings{top:auto;bottom:74px;right:10px;width:min(330px,calc(100vw - 20px))}
 }
 
-/* ── capital-menu-audio-final ── */
+/* ---------- Menu music button ---------- */
 .menu-audio-controls{position:absolute;top:14px;right:14px;display:block;margin:0;padding:0;z-index:4}
 .menu-audio-btn{
   min-width:0;
@@ -865,11 +811,7 @@ body{
 #capitalSfxRange{width:100%;accent-color:#7bd8b0;cursor:pointer}
 #capitalMusicRange,#capitalSfxRange{height:18px}
 
-/* ── capital-ai-setup-ui ── */
-#setupScreen .count-row{
-  grid-template-columns:repeat(4,40px)!important;
-  width:max-content!important;
-}
+/* ---------- Bot personality badge ---------- */
 .capital-personality{
   display:inline-block;
   padding:2px 6px;
@@ -883,22 +825,7 @@ body{
   white-space:nowrap;
 }
 
-/* ── capital-setup-ai-polish ── */
-#setupScreen #countRow{
-  display:grid!important;
-  grid-template-columns:repeat(7,40px)!important;
-  grid-auto-rows:40px;
-  gap:8px!important;
-  width:max-content!important;
-  max-width:100%!important;
-  margin:2px auto 0!important;
-  justify-content:center!important;
-  align-items:center;
-}
-#setupScreen #countRow .count-btn{width:40px!important;height:40px!important;min-width:40px!important;margin:0!important}
-@media (max-width:430px){
-  #setupScreen #countRow{grid-template-columns:repeat(4,40px)!important;width:176px!important}
-}
+/* ---------- Toasts ---------- */
 .capital-toast-stack{
   position:fixed;
   right:18px;
@@ -941,7 +868,7 @@ body{
   .capital-toast-stack{right:10px;bottom:10px;width:min(330px,calc(100vw - 20px))}
 }
 
-/* ── capital-players-scroll-fix ── */
+/* ---------- Players panel scrolling ---------- */
 #gameWrap #players{
   overflow-y:auto!important;
   max-height:260px;
@@ -959,7 +886,7 @@ body{
 #gameWrap #players::-webkit-scrollbar-thumb:hover{background:#4f5d75}
 #gameWrap #players .player-row{height:auto!important;min-height:0!important;flex:0 0 auto!important;margin-bottom:0!important}
 
-/* ── capital-ux-onboarding ── */
+/* ---------- Turn guidance ---------- */
 /* CAPITAL — beginner-friendly UX layer */
 #gameWrap .roll-btn.capital-action-ready{
   animation:capitalActionPulse 1.35s ease-in-out infinite!important;
@@ -1085,7 +1012,7 @@ body{
   #gameWrap .roll-btn.capital-action-ready,#gameWrap .capital-primary-action,.capital-tutorial-focus{animation:none!important}
 }
 
-/* ── capital-log-autoscroll ── */
+/* ---------- Game log ---------- */
 /* CAPITAL — automatic event log scrolling. Newest events are rendered at the top, so scrollTop: 0 is always the position the player needs to see. */
 #gameWrap #eventlog{
   display:flex!important;
@@ -1100,16 +1027,12 @@ body{
 /* Keep the newest event visually distinct without changing the existing theme. */
 #gameWrap #eventlog > li:first-child{scroll-margin-top:4px}
 
-/* ── capital-richup-auction ── */
+/* ---------- Auction ---------- */
 .capital-log-auction{color:#f4c95d!important}
 .auction-live-bg{padding:18px!important}
-/* ---- Live auction layout: the property on top, the auction underneath.
-   The dialog used to lead with a "LIVE AUCTION / hammer / name" heading with the
-   timer beside it, so the property being fought over was the least prominent
-   thing on screen. Now the property is the header - colour band, group, name,
-   price and rent - and everything about bidding sits below it. --auction-color
-   comes from the fixed group palette on the element, never from a value a
-   player can influence. */
+/* ---- Live auction layout: the property on top (colour band, group, name,
+   price, rent), the bidding below. --auction-color comes from the fixed group
+   palette, never from player input. */
 #modalRoot .modal.auction-live-modal{padding:0!important;overflow:hidden!important;border-radius:20px!important}
 .auction-prop-head{
   display:flex;align-items:stretch;gap:16px;padding:20px 22px 18px;
@@ -1143,29 +1066,16 @@ body{
 .auction-prop-meta b{color:#e6ebf2;font-weight:850;font-variant-numeric:tabular-nums;margin-left:4px}
 .auction-body{padding:18px 22px 20px;display:grid;gap:13px}
 .auction-body>.auction-kicker{margin:0}
-/* Debt settlement dialog.
-
-   Every rule here is scoped to #modalRoot, and that is not a style choice. These
-   used to be written `#gameWrap .capital-debt-*`, and #modalRoot is a SIBLING of
-   #gameWrap - it is a sibling in the markup, so none of those selectors ever
-   matched anything and the dialog rendered with no styles of its own at all. It
-   inherited bare .btn styling, which is most of why it read as cluttered: the
-   asset list was a stack of full-width buttons with the amount hanging off the
-   end of the label, and the three figures were plain text on the panel.
-
-   The layout now separates the three things a player has to decide between:
-   what is owed, what is in hand, and what is missing. The missing figure is the
-   one they have to act on, so it carries the emphasis, the colour and the
-   largest type, and it is what the Pay button is disabled against. */
+/* Debt settlement dialog. Rules are scoped to #modalRoot, which is a sibling
+   of #gameWrap. The three figures are owed, in hand and missing; the missing
+   amount gets the emphasis because Pay is disabled until it is covered. */
 #modalRoot .capital-debt-modal{
   width:min(560px,calc(100vw - 24px))!important;
   padding:0!important;
   overflow:hidden!important;
   border-color:rgba(228,90,107,.26)!important;
-  /* .modal centres its text. Every panel in CAPITAL that reads like a document
-     rather than a notice has to say so explicitly - the auction dialog does the
-     same - and without it the bullet list in the bankruptcy confirmation comes
-     out centred with its markers stranded out on the left. */
+  /* .modal centres its text; this panel reads as a document, so it is
+     left-aligned (otherwise the bullet list in the confirmation is centred). */
   text-align:left!important;
 }
 /* Header */
@@ -1187,20 +1097,13 @@ body{
   margin:8px 0 0!important;font-size:22px!important;line-height:1.14!important;
   font-weight:800;letter-spacing:-.025em;color:#f4f7fb;
 }
-/* #modalRoot .modal h3::before puts a gold ✦ badge in front of every modal
-   heading. It is right for the property and auction dialogs, which announce a
-   single object, and wrong here: this screen opens with a red PAYMENT REQUIRED
-   kicker already, so the badge is a second piece of chrome saying nothing, and
-   it sits on its own line at this width. Dropped rather than restyled. */
+/* No gold badge before this heading: the PAYMENT REQUIRED kicker already
+   introduces the dialog. */
 #modalRoot .capital-debt-title::before{content:none!important;display:none!important}
 #modalRoot .capital-debt-sub{margin:5px 0 0;font-size:12.5px;line-height:1.4;color:#8d9aad}
 #modalRoot .capital-debt-sub b{color:#cbd3df;font-weight:700}
-/* The three figures, with the shortfall given the extra column and the extra
-   weight. grid-template-columns 1fr 1fr 1.3fr is doing the visual work here.
-   The labels WRAP rather than ellipsise: at 9.5px with .12em tracking,
-   "AMOUNT OWED" does not fit a third of a 560px modal on one line, and an
-   ellipsised label ("AMOUNT OW…") defeats the entire point of the panel, which
-   is that the three numbers are self-explanatory without the dialog around them. */
+/* The three figures; the shortfall gets the wider column and heavier type.
+   Labels wrap instead of being cut off, so each number keeps its label. */
 #modalRoot .capital-debt-summary{
   display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:1px;
   background:rgba(255,255,255,.06);border-bottom:1px solid rgba(255,255,255,.07);
@@ -1308,15 +1211,10 @@ body{
   #modalRoot .capital-debt-actions{grid-template-columns:1fr}
 }
 
-/* Bidding: a ladder of ready-made bids above an exact-amount fallback. Each rung
-   is labelled with the total it places, and the rungs are multiples of the
-   current price so they stay meaningful however high the auction has climbed.
-   The last rung is MAX - one tap for the whole purse. */
-/* Bidding is three buttons and nothing else - no field, no Bid button. The row
-   is rebuilt whenever the price or the purse changes, and it only ever offers
-   bids the player can actually pay for, so it shortens rather than greying out.
-   The column count is written inline from the number of live buttons, which is
-   what keeps them filling the width instead of sitting in empty slots. */
+/* Bidding: ready-made bids, each labelled with the total it places, and
+   multiples of the current price so they stay useful as the price climbs. */
+/* The column count is set inline from the number of buttons, so they always
+   fill the row. */
 .auction-bid-controls{display:grid!important;gap:8px}
 .auction-bid-ladder{display:grid;gap:7px}
 .auction-bid-ladder .auction-bid-step{
@@ -1360,10 +1258,8 @@ body{
 @keyframes auctionTimerPulse{
   to{transform:scale(1.08)}
 }
-/* The auction clock. The bar IS the timer and the digits above are only its
-   readout, which is what lets it drain every frame instead of stepping once a
-   second - and gives the refill somewhere to play. Scaled rather than resized so
-   the drain costs no layout. */
+/* The auction clock: the bar is the timer and the digits its readout. It is
+   scaled, not resized, so draining it costs no layout. */
 .auction-clock{
   position:relative;height:8px;margin:0 0 13px;border-radius:99px;overflow:hidden;
   background:#131c28;
@@ -1407,7 +1303,7 @@ body{
   .auction-live-modal{padding:16px!important}
 }
 
-/* ── capital-property-experience ── */
+/* ---------- Property window ---------- */
 /* ---------- CAPITAL PROPERTY EXPERIENCE ---------- */
 #modalRoot .capital-property-modal-bg{
   background:radial-gradient(circle at 50% 28%,rgba(109,124,255,.12),transparent 36%),rgba(3,5,9,.82);
@@ -1520,10 +1416,9 @@ body{
   transform:translateY(-2px)!important;
   box-shadow:0 16px 36px rgba(245,196,81,.28),inset 0 1px 0 rgba(255,255,255,.45)!important;
 }
-/* The purchase dialog has exactly two decisions, so it runs as two stacked rows:
-   Buy fills the first and Skip fills the second. It needs its own class because
-   .capital-property-actions is also the management dialog's grid, where several
-   actions sit side by side and must keep doing that. */
+/* The purchase dialog has two decisions, Buy and Skip, on two stacked rows.
+   It has its own class because .capital-property-actions is also the
+   management dialog's grid. */
 .capital-property-actions-buy .capital-property-auction{grid-column:1/-1}
 .capital-property-note{margin:11px 0 0!important;text-align:center}
 .capital-acquired-fx{
@@ -1555,7 +1450,7 @@ body{
   .capital-property-stats{grid-template-columns:1fr 1fr}
 }
 
-/* ── capital-real-3d-dice ── */
+/* ---------- Dice ---------- */
 .dice-row{transform-style:preserve-3d}
 .die-pips{width:100%;height:100%;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:2px}
 .die-pip{
@@ -1569,7 +1464,7 @@ body{
 }
 .die-pip.on{background:#1d2530;box-shadow:inset 0 -1px 2px rgba(0,0,0,.28),0 1px 2px rgba(0,0,0,.18)}
 
-/* ── capital-richup-motion-final ── */
+/* ---------- Tile stripes and dialog motion ---------- */
 /* Richup-inspired motion / feedback layer */
 /* Saturated group strips with soft glow */
 #gameWrap .tile .stripe{
@@ -1626,7 +1521,7 @@ body{
   #gameWrap *,#modalRoot *,#howModalRoot *{animation:none!important;transition:none!important}
 }
 
-/* ── capital-monopoly-dice-save-fix ── */
+/* ---------- Dice pips ---------- */
 /* Single, valid dice style block. The game uses .die3d elements. */
 #gameWrap .die-pips{
   width:100%;
@@ -1641,7 +1536,7 @@ body{
 #gameWrap .die-pip.on{background:#202938;box-shadow:inset 0 1px 2px rgba(255,255,255,.35),0 2px 3px rgba(0,0,0,.28)}
 #gameWrap #d1.rolling,#gameWrap #d2.rolling{pointer-events:none}
 
-/* ── capital-dice-2d-final ── */
+/* ---------- Dice stage ---------- */
 /* Final stable dice UI: lightweight 2D / pseudo-3D. */
 #gameWrap .dice-stage{
   position:relative;
@@ -1664,10 +1559,8 @@ body{
 #gameWrap .dice-stage.cap-live-3d.rolling .cap-live-dice-canvas{animation:none!important}
 #gameWrap .dice-stage.cap-live-3d .die2d.rolling{animation:none!important}
 @keyframes capitalDiceCanvasToss{0%{translate:0 0;scale:.96}22%{translate:0 -7px;scale:1.035}46%{translate:0 3px;scale:1.04}72%{translate:0 -2px;scale:1.015}100%{translate:0 0;scale:1}}
-/* Reference pose: the pair leans towards each other a few degrees, so the two
-   dice read as one thrown pair rather than two separate tiles. Applied to the
-   portrait image, not the element - the roll keyframes own the element's
-   transform and would wipe a tilt set there. */
+/* Resting pose: the two dice lean towards each other a little. The tilt is on
+   the image, because the roll keyframes own the element's transform. */
 #gameWrap .die2d:nth-child(1) .die3d-img{transform:translateX(24%) rotate(-3deg)}
 #gameWrap .die2d:nth-child(2) .die3d-img{transform:translateX(-24%) rotate(3deg)}
 /* The one-line result line under Roll Dice is retired; the game log panel
@@ -1721,10 +1614,8 @@ body{
   78%{transform:translateY(2px) rotate(-.8deg) scale(1.015)}
   100%{transform:translateY(0) rotate(0) scale(1)}
 }
-/* Fluid multi-axis tumble: eased in and out, gentle bob and sway while the
-   faces swap underneath, then a clean stop on the exact base pose. The
-   element lives inside .dice-row's 3D perspective, so rotate3d reads as a
-   real tumbling die rather than a flat spin. */
+/* Roll tumble: eased multi-axis rotation inside .dice-row's 3D perspective,
+   ending on the exact resting pose. */
 @keyframes capitalDieRollFinal{
   0%{transform:translate3d(0,0,0) rotate(0deg) scale(1)}
   16%{transform:translate3d(0,-9px,0) rotate(105deg) scale(1.02)}
@@ -1736,7 +1627,7 @@ body{
 }
 #gameWrap #d1.rolling,#gameWrap #d2.rolling{animation:capitalDieRollFinal 1s cubic-bezier(.42,0,.28,1) both!important}
 
-/* ── capital-dice-final-fix ── */
+/* ---------- 2D dice pips ---------- */
 #gameWrap .die2d .die-pips{
   display:grid!important;
   grid-template-columns:repeat(3,1fr)!important;
@@ -1748,22 +1639,15 @@ body{
 }
 #gameWrap .die2d .die-pip{display:block!important;width:12px!important;height:12px!important;border-radius:50%!important}
 
-/* ── capital-board-ux-v2 ── */
+/* ---------- Tile text and tokens ---------- */
 /* Clean board typography: never break words into ugly fragments. */
 #gameWrap .board > .tile .name{display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2}
 #gameWrap .board > .tile .price{margin-top:2px!important}
 /* Board player pieces: miniature 3D character/pawn instead of flat dots. */
-/* ---- The figure, copied from the 3D pawn ----
-   cap3dInit builds: a dark truncated-cone base (#111722), a body cone that is
-   narrow at the top and wide at the bottom in the player's colour, a WHITE
-   sphere head with a WHITE cap dome on top, a gold ring at the feet for the
-   active player, and the owner's initial on a round sprite floating ABOVE the
-   whole figure. Proportions below are those radii mapped onto pixels.
-
-   An earlier attempt drew a flesh-toned head, a tie, eyes and hair, and put the
-   letter on the base. None of that is in the 3D model - it was invented, and it
-   made the 2D figure a different character from the 3D one rather than the same
-   one. Kept here as a warning: match the source, do not decorate it. */
+/* ---- 2D token, matching the 3D pawn ----
+   Dark truncated-cone base, body cone in the player's colour, white sphere
+   head with a white cap, a gold ring for the active player, and the initial
+   on a round badge above. Proportions follow the 3D radii. */
 .player-piece{
   --piece-color:#e7b34c;
   position:relative!important;
@@ -1871,50 +1755,7 @@ body{
 }
 .player-row .dot{display:none!important}
 
-/* ── capital-russian-ui-polish ── */
-
-
-
-
-
-/* ── capital-russian-ux-final ── */
-/* RU ONLY — final board/game UX polish. English UI is intentionally untouched. */
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-/* A balance is a number and does not get longer in Russian, so there is no
-   reason for it to render three pixels smaller than it does in English. This
-   was the largest language-dependent size difference in the whole interface. */
-
-
-
-
-
-
-
-
-
-
-/* The labels below all sat a pixel under their English counterparts purely
-   because the Russian selector block shrank them. Cyrillic sets wider than Latin
-   at the same size, which is a real reason to be careful - but not a reason to
-   start from 9px and go down to 8px on top of it. These are now level with the
-   English sizes, which is also one fewer thing to keep in step. */
-
-/* ── capital-action-events-and-gameover-scroll ── */
+/* ---------- Event banners ---------- */
 /* In-game action feedback: one consistent, non-blocking cinematic card for purchases, taxes, rent and other events. */
 .capital-action-event{position:fixed;left:50%;z-index:100000;pointer-events:none}
 .capital-action-card{
@@ -2101,10 +1942,10 @@ body{
   .capital-action-event,.capital-action-avatar{animation:none!important}
 }
 
-/* ── capital-external-music-ui ── */
+/* ---------- Music element ---------- */
 #capitalMusic{display:none!important}
 
-/* ── capital-v14-multiplayer-click-fix ── */
+/* ---------- Menu click targets ---------- */
 #menuScreen{pointer-events:auto!important;z-index:30000!important}
 #menuScreen .menu-card{position:relative!important;z-index:30001!important;pointer-events:auto!important}
 #menuScreen #menuButtons{position:relative!important;z-index:30002!important;pointer-events:auto!important}
@@ -2118,7 +1959,7 @@ body{
 }
 #menuScreen #menuButtons .capital-mp-menu-btn span{pointer-events:none!important}
 
-/* ── capital-v14-modal-layer-fix ── */
+/* ---------- Dialog stacking ---------- */
 /* Multiplayer dialogs must be above the main menu. */
 #modalRoot{position:relative!important;z-index:40000!important}
 #modalRoot .modal-bg{z-index:40001!important}
@@ -2127,7 +1968,7 @@ body{
 #capitalMpFlow{z-index:40002!important}
 #modalRoot .capital-mp-bg{z-index:40002!important}
 
-/* ── capital-v15-runtime-fix ── */
+/* ---------- Multiplayer status line ---------- */
 #menuScreen .capital-mp-menu-btn{
   -webkit-tap-highlight-color:transparent;
 }
@@ -2149,7 +1990,7 @@ body{
   pointer-events:none;
 }
 
-/* ── capital-v18-smooth-movement ── */
+/* ---------- Moving token ---------- */
 #gameWrap .board > .moving-piece,#gameWrap .player-piece{
   will-change:transform;
   transform:translate3d(0,0,0);
@@ -2157,14 +1998,14 @@ body{
   -webkit-backface-visibility:hidden;
 }
 
-/* ── capital-v19-performance-fix ── */
+/* ---------- Moving token layer ---------- */
 /* V19: token movement is compositor-only. Do not animate left/top. */
 #gameWrap .board > .moving-piece{backface-visibility:hidden;-webkit-backface-visibility:hidden}
 
-/* ── capital-v20-scroll-performance ── */
+/* ---------- Scrolling panels ---------- */
 #players,#eventlog{contain:content;scrollbar-gutter:stable}
 
-/* ── capital-final-visual-polish ── */
+/* ---------- Panels and log ---------- */
 html,body{height:100vh!important;overflow:hidden!important}
 #gameWrap .board > .tile .name{font-weight:700!important;transform:none!important}
 #gameWrap .side > .panel:nth-child(2){display:flex!important;flex-direction:column}
@@ -2200,7 +2041,7 @@ html,body{height:100vh!important;overflow:hidden!important}
 }
 #gameWrap .roll-btn:active:not(:disabled){transform:translateY(1px) scale(.985)!important}
 
-/* ── capital-inventory-height-fix ── */
+/* ---------- Panel heights ---------- */
 /* CAPITAL — final viewport / clickability fix. Keep this style block closed before the game script. */
 @media (min-width:1051px){
   #gameWrap{
@@ -2252,12 +2093,12 @@ html,body{height:100vh!important;overflow:hidden!important}
   #gameWrap .eventlog li{padding:5px 0!important}
 }
 
-/* ── capital-clickability-guard ── */
+/* ---------- Click targets ---------- */
 #gameWrap #rollBtn,#gameWrap button,#gameWrap .btn,#gameWrap .capital-prop-chip{pointer-events:auto!important}
 #gameWrap #rollBtn{cursor:pointer!important;touch-action:manipulation}
 #gameWrap .capital-prop-chip{cursor:pointer!important}
 
-/* ── capital-pause ── */
+/* ---------- Pause ---------- */
 /* CAPITAL — pause button and pause screen */
 #capitalTopbarTools{display:flex;align-items:center;gap:8px}
 #capitalPauseBtn{min-width:40px;font-size:15px;line-height:1}
@@ -2308,7 +2149,7 @@ html,body{height:100vh!important;overflow:hidden!important}
   #capitalPauseOverlay{animation:none}
 }
 
-/* ── capital-dev-panel ── */
+/* ---------- Developer panel ---------- */
 /* CAPITAL — minimal developer / admin panel */
 #capitalDevRoot{position:fixed;left:14px;bottom:14px;z-index:10050;font-family:Inter,system-ui,sans-serif;color:#eef2f8}
 #capitalDevToggle{
@@ -2382,7 +2223,7 @@ html,body{height:100vh!important;overflow:hidden!important}
   #capitalDevPanel{width:min(285px,calc(100vw - 16px))}
 }
 
-/* ── capital-mp-style ── */
+/* ---------- Multiplayer dialogs and lobby ---------- */
 .capital-mp-modal{
   width:min(440px,92vw)!important;
   padding:28px!important;
@@ -2553,7 +2394,7 @@ html,body{height:100vh!important;overflow:hidden!important}
   .capital-lobby-die,.capital-room-player{animation:none!important}
 }
 
-/* ── capital-win-effects ── */
+/* ---------- Game over ---------- */
 /* Minimal victory treatment: glow, floating trophy and restrained particles. */
 .capital-win-bg{background:radial-gradient(circle at 50% 38%,rgba(255,205,78,.10),rgba(2,7,15,.82) 48%,rgba(2,7,15,.94));backdrop-filter:blur(10px)}
 .capital-win-modal{
@@ -2624,7 +2465,7 @@ html,body{height:100vh!important;overflow:hidden!important}
   .capital-win-modal,.capital-win-trophy,.capital-win-glow,.capital-win-sparkles i{animation:none!important}
 }
 
-/* ── capital-win-player-models ── */
+/* ---------- Game over avatars ---------- */
 /* Larger character models for the victory scoreboard. */
 .win-bankrupt{font-size:11px;color:#8995a6;font-weight:700}
 .capital-win-avatar{
@@ -2721,10 +2562,7 @@ html,body{height:100vh!important;overflow:hidden!important}
   .capital-win-avatar{animation:none!important}
 }
 
-/* ── capital-win-top3-scroll ── */
-/* Victory screen: keep Top 3 visible, scroll only the remaining players like the Players panel. */
-
-/* ── capital-win-redesign-v2 ── */
+/* ---------- Game over window ---------- */
 .capital-win-bg{
   overflow-y:auto;
   overflow-x:hidden;
@@ -2829,8 +2667,6 @@ html,body{height:100vh!important;overflow:hidden!important}
 .capital-win-modal-v2 .capital-win-actions .btn.yes{min-width:190px}
 .capital-win-modal-v2 .capital-win-actions .btn.no{min-width:150px}
 
-
-
 @media (max-width:560px){
   .capital-win-modal-v2 .capital-win-kicker{font-size:30px}
   .capital-win-hero{gap:10px;padding:11px}
@@ -2839,7 +2675,7 @@ html,body{height:100vh!important;overflow:hidden!important}
   .capital-win-money{font-size:13px}
 }
 
-/* ── capital-final-standings-and-defeat ── */
+/* ---------- Final standings ---------- */
 /* Victory standings: first four stay visible; only rows 5+ scroll inside the same list. */
 .capital-win-modal-v2{max-height:calc(100vh - 36px)}
 /* Separate, restrained defeat screen. */
@@ -2849,7 +2685,7 @@ html,body{height:100vh!important;overflow:hidden!important}
   background:rgba(2,6,12,.78)!important;
 }
 
-/* ── capital-board-ux-final ── */
+/* ---------- Board tiles ---------- */
 /* Final board UX: readable labels, stable hierarchy, no chopped words. */
 #gameWrap .board > .tile{
   padding:5px 4px!important;
@@ -2917,10 +2753,7 @@ html,body{height:100vh!important;overflow:hidden!important}
   #gameWrap .board > .tile .price{font-size:9px!important}
 }
 
-/* ── capital-russian-board-ux ── */
-/* Russian board UX only — English layout is intentionally untouched. */
-
-/* ── capital-win-scroll-final-fix ── */
+/* ---------- Game over scrolling ---------- */
 /* Victory screen: rows 1-4 stay fixed; rows 5+ scroll inside the same standings list. */
 .capital-win-modal-v2{max-height:calc(100dvh - 24px)}
 @media (max-height:760px){
@@ -2941,7 +2774,7 @@ html,body{height:100vh!important;overflow:hidden!important}
   }
 }
 
-/* ── capital-final-ui-override ── */
+/* ---------- Game over and defeat ---------- */
 /* Final UI override — intentionally placed last so later legacy styles cannot undo the new game-over/action UX. */
 .capital-win-modal-v2{
   display:flex!important;
@@ -3005,7 +2838,7 @@ html,body{height:100vh!important;overflow:hidden!important}
   .capital-win-modal-v2 .capital-win-section-head{margin:8px 2px 5px!important}
 }
 
-/* ── capital-smooth-movement-fix ── */
+/* ---------- Board movement layer ---------- */
 #gameWrap .board{position:relative!important}
 #gameWrap .board > .moving-piece{
   position:absolute!important;
@@ -3023,12 +2856,7 @@ html,body{height:100vh!important;overflow:hidden!important}
   contain:layout style paint;
 }
 
-/* ── capital-russian-parking-fix ── */
-/* RU ONLY — use a plain P instead of the 🅿 glyph, which renders inconsistently. */
-
-
-
-/* ── capital-corner-token-fix ── */
+/* ---------- Corner tiles ---------- */
 /* Corner tiles: keep the label centered and the player models on one clean baseline. */
 #gameWrap .board > .tile.corner .corner-label strong{display:block!important;font-size:clamp(9px,.82vw,13px)!important;line-height:1!important}
 #gameWrap .board > .tile.corner .corner-label span{
@@ -3049,7 +2877,7 @@ html,body{height:100vh!important;overflow:hidden!important}
   transform:scale(.72)!important;
 }
 
-/* ── capital-token-layout-only ── */
+/* ---------- Token layout ---------- */
 /* TOKEN LAYOUT ONLY — movement/JS intentionally untouched. */
 #gameWrap .board > .tile .tokens{
   position:absolute!important;
@@ -3117,7 +2945,7 @@ html,body{height:100vh!important;overflow:hidden!important}
   transform-origin:50% 100%!important;
   margin:0 -2px!important;
 }
-/* ── capital-v22-ui ── */
+/* ---------- Board, panels and dialogs ---------- */
 /* CAPITAL v22 — interface pass. Placed last so it wins over the older layers above. */
 /* ---------- Board grid: tiles may shrink below their text width (fixes phone overflow) ---------- */
 #gameWrap .board{grid-template-columns:repeat(11,minmax(0,1fr))!important;grid-template-rows:repeat(11,minmax(0,1fr))}
@@ -3350,7 +3178,6 @@ html[lang] #gameWrap .board > .tile.corner .corner-label span{
   background:rgba(255,255,255,.03);
   border:1px solid rgba(255,255,255,.06);
 }
-.capital-how-icon{flex:0 0 30px;height:30px;display:grid;place-items:center;border-radius:9px;background:#1b2432;font-size:16px}
 .capital-how-row strong{display:block;color:#eef2f8;font-size:13px;margin-bottom:2px}
 #howModalRoot .capital-how-row p{margin:0!important;color:#9aa6b8!important;font-size:12.5px!important;line-height:1.5!important}
 /* ---------- Event pop-ups: a banner at the top, clear of any open dialog ---------- */
@@ -3383,20 +3210,6 @@ html[lang] #gameWrap .board > .tile.corner .corner-label span{
   .capital-action-event{animation:none!important}
 }
 /* ---------- Game speed ---------- */
-#setupScreen .speed-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-#setupScreen .speed-btn{
-  height:40px;
-  border-radius:10px;
-  border:1px solid #344052;
-  background:#10161e;
-  color:#cbd3df;
-  font-weight:800;
-  font-size:13px;
-  cursor:pointer;
-  transition:background .15s,border-color .15s;
-}
-#setupScreen .speed-btn:hover{border-color:#4a5870}
-#setupScreen .speed-btn.sel{background:var(--accent,#6d7cff);border-color:var(--accent,#6d7cff);color:#fff;box-shadow:0 6px 18px rgba(109,124,255,.3)}
 #capitalSpeedBtn{min-width:44px;font-weight:900;font-variant-numeric:tabular-nums}
 #capitalSpeedBtn.is-fast{color:#f5cc62!important;border-color:rgba(245,204,98,.45)!important}
 /* ---------- Trade window ---------- */
@@ -3525,27 +3338,18 @@ html[lang] #gameWrap .board > .tile.corner .corner-label span{
 .capital-trade-modal .ct-verdict.bad{color:#ff8a96}
 #modalRoot .capital-trade-modal .modal-btns{margin:0!important;justify-content:flex-end!important}
 .capital-trade-modal.ct-shake{animation:ctShake .36s ease!important}
-/* ---- Incoming and outgoing offer screens.
-   These were one-line templates built by string concatenation, and they read as
-   a form with the contents dumped into a dashed empty-state box: the property
-   names and cash amounts had no shared shape, the two sides had no visual
-   relationship to each other, and a pending offer had nothing to look at while
-   it waited. They are now a proper two-sided summary with the offered rows in
-   real trade rows, a running value comparison between the two sides, and a
-   waiting state that animates rather than sitting still. */
-/* The generic .modal rule sets a vertical centre and a translateY offset. Every
-   section below assumes it has been neutralised, because any residual offset
-   shifts the hero flush against the top edge while the rest of the dialog hangs
-   below centre. */
+/* ---- Incoming and outgoing offer screens: a two-sided summary with the
+   offered items as trade rows, a value comparison, and an animated waiting
+   state. */
+/* Cancel the generic .modal vertical centring and translateY, which would
+   push this dialog off centre. */
 #modalRoot .modal.capital-trade-offer{
   max-width:600px!important;
   padding:0!important;
   overflow:hidden!important;
   border-radius:18px!important;
-  /* Sections are flush with each other, so the dialog must not be vertically
-     offset: the generic .modal centres with a translateY and any residual offset
-     slides the whole stack down out of view. align-self also stops the stretch
-     from making a two-sided dialog as tall as the backdrop. */
+  /* Sections sit flush, so the dialog must have no vertical offset; align-self
+     stops a two-sided dialog stretching to the backdrop's height. */
   transform:none!important;
   top:auto!important;
   margin:0!important;
@@ -3787,7 +3591,7 @@ html[lang] #gameWrap .board > .tile.corner .corner-label span{
   #gameWrap #turnHint{font-size:10.5px}
 }
 
-/* ── capital-ui-fix + 2d/3d view ── */
+/* ---------- Top bar and 2D/3D view ---------- */
 #gameWrap .topbar-right{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
 #gameWrap .view-toggle{cursor:pointer;font-weight:900;letter-spacing:.08em;transition:.18s ease}
 #gameWrap .view-toggle:before{display:none!important}
@@ -3834,11 +3638,9 @@ html[lang] #gameWrap .board > .tile.corner .corner-label span{
 @media (max-width:1050px){
   #gameWrap .board-outer #cap3dWrap{width:100%!important;max-width:720px!important;height:auto!important;margin:0 auto!important}
 }
-/* Mode switching is class-driven on #gameWrap (single source of truth).
-   .board-outer is the ONE shared board viewport: it holds BOTH renderers,
-   but only one is ever visible. !important is required here because the
-   baseline sets #gameWrap .board{display:grid!important}, which beats any
-   inline style — that is why inline display toggling could never hide 2D. */
+/* 2D/3D switching is a class on #gameWrap. .board-outer holds both
+   renderers and shows one. !important is needed because the base rule sets
+   #gameWrap .board{display:grid!important}. */
 #gameWrap .board-outer #cap3dWrap{display:none}
 #gameWrap.view-3d .board-outer #cap3dWrap{display:block!important}
 #gameWrap.view-3d .board-outer #board{display:none!important}

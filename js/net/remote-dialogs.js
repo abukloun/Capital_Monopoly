@@ -26,7 +26,7 @@ function mpRenderModal(d){
     if(kind==="jail"){
       const p=currentPlayer();
       if(!p)return "";
-      return `<div class="modal-bg"><div class="modal"><h3>🔒 ${"You're in Jail"}</h3><p>${"Choose how to leave."}</p><div class="modal-btns" style="flex-wrap:wrap"><button class="btn yes" id="jRoll">🎲 ${"Roll for double"}</button><button class="btn no" id="jPay" ${p.money<jailFineAmount()?"disabled":""}>💵 $${jailFineAmount()}</button>${p.getOutCards?`<button class="btn no" id="jCard">🎟 ${"Get Out Free"}</button>`:""}</div></div></div>`;
+      return `<div class="modal-bg"><div class="modal"><h3>You're in Jail</h3><p>${"Choose how to leave."}</p><div class="modal-btns" style="flex-wrap:wrap"><button class="btn yes" id="jRoll">Roll for a double</button><button class="btn no" id="jPay" ${p.money<jailFineAmount()?"disabled":""}>Pay $${jailFineAmount()}</button>${p.getOutCards?`<button class="btn no" id="jCard">Use Get Out of Jail Free</button>`:""}</div></div></div>`;
     }
     if(kind==="buy"){
       const t=TILES[Number(d.tileId)];
@@ -217,17 +217,9 @@ function mpExecuteAction(msg){
       return;
     }
     if(a.type==="debtPay"){mpDebtSettle();return;}
-    /* debtSell: the host re-derives the amount from the tile itself. A guest
-       that asked for a bigger number is simply answered with the real one.
-
-       An unknown tile, a tile the guest does not own, or a kind that is no
-       longer sellable is REJECTED, not settled. All three used to fall through
-       to mpDebtSettle(), which pays the debt if the money happens to be there
-       and otherwise DECLARES BANKRUPTCY - so a guest whose list had gone stale
-       (they sold the last house, or the host already sold it) could be bankrupted
-       by a click on a row that should simply have done nothing. That is the one
-       place in this flow where a duplicated or stale click could cost somebody
-       the game, so it now only ever drops the request. */
+    /* debtSell: the host works out the amount from the tile itself. An unknown
+       tile, a tile the guest does not own, or one that is no longer sellable is
+       ignored, so a stale click can never settle the debt or cause a bankruptcy. */
     const t=TILES[Number(a.tileId)];
     if(!t||t.owner!==p.id){mpPublishSnapshot(true);return;}
     const kind=String(a.assetKind||"");

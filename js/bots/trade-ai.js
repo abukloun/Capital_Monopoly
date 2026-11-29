@@ -36,7 +36,7 @@ function applyBotTrade(bot,human,target,give,cash){
   if(give)give.owner=human.id;
   target.tile.owner=bot.id;
   SFX.coin();renderPlayers();renderTokens();saveGame();
-  toast(`🤝 ${playerLabel(bot)} ⇄ ${playerLabel(human)}`,"trade");
+  toast(`${playerLabel(bot)} traded with ${playerLabel(human)}`,"trade");
   log(`${playerLabel(bot)} trades for "${tileLabel(target.tile)}" with ${playerLabel(human)}.`);
   return true;
 }
@@ -86,7 +86,7 @@ function maybeBotTrade(bot){
       const otherAgrees=groupMissingFor(other.id,needed)>1&&otherGets>=otherGives*.9;
       if(otherAgrees&&needed&&needed.owner===other.id&&(!offerProp||offerProp.owner===bot.id)&&bot.money>=offerCash){
         bot.money-=offerCash;other.money+=offerCash;if(offerProp)offerProp.owner=other.id;needed.owner=bot.id;
-        SFX.coin();log(`${playerLabel(bot)} made a trade with ${playerLabel(other)}.`);toast(`🤝 ${playerLabel(bot)} ⇄ ${playerLabel(other)}`,'trade');
+        SFX.coin();log(`${playerLabel(bot)} made a trade with ${playerLabel(other)}.`);toast(`${playerLabel(bot)} traded with ${playerLabel(other)}`,'trade');
       }
     }
   }
@@ -96,9 +96,8 @@ function maybeBotTrade(bot){
   if(bot.money<cash&&(!give))return false;
 
   const title=`${playerLabel(bot)} offers a trade`;
-  const en=lang==="en";
-  // Same two-sided builder as every other offer screen. This one kept the old
-  // markup, which is why the redesign looked like it had not happened at all.
+  
+  // Same two-sided offer layout as every other trade screen.
   const root=openModal(tradeOfferHtml({
     avatar:"🤝",
     title:title,
@@ -108,7 +107,7 @@ function maybeBotTrade(bot){
     leftTiles:[target.tile],leftCash:0,
     rightTiles:give?[give]:[],rightCash:cash,
     balance:tradeOfferValue(give?[give]:[],cash)-tradeOfferValue([target.tile],0),
-    actions:`<button class="btn no" id="aiTradeDecline">✕ ${"Decline"}</button><button class="btn yes" id="aiTradeAccept">✓ ${"Accept"}</button>`
+    actions:`<button class="btn no" id="aiTradeDecline">Decline</button><button class="btn yes" id="aiTradeAccept">Accept</button>`
   }),"ai-trade");
   if(!root)return false;
   const finish=(accepted)=>{

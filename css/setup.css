@@ -1,0 +1,76 @@
+/* Game setup screen. Same family as the main menu card: dark slate card,
+   Inter, the menu's blue accent. Selectors start at #setupScreen so they win
+   over the generic .btn / .menu-card rules in capital.css without !important. */
+#setupScreen{
+  --su-surface:#10161e;
+  --su-surface-2:#161e29;
+  --su-line:#2c3748;
+  --su-line-strong:#3d4b61;
+  --su-text:#f4f7fb;
+  --su-muted:#8995a7;
+  --su-accent:#7183ff;
+  --su-gold:#f5cc62;
+  overflow-y:auto;
+}
+#setupScreen .setup-card{
+  max-width:460px;text-align:left;padding:30px 30px 26px;
+  display:flex;flex-direction:column;gap:18px;margin:auto;
+}
+#setupScreen .setup-head .menu-title{margin:0;font-size:26px;letter-spacing:-.04em;text-align:left}
+#setupScreen .setup-sub{margin:6px 0 0;color:var(--su-muted);font-size:13px;line-height:1.5}
+#setupScreen .setup-field{display:flex;flex-direction:column;gap:8px}
+#setupScreen .setup-label{margin:0;font-size:12px;font-weight:700;color:var(--su-muted)}
+
+/* Name: the player's own token colour sits inside the field */
+#setupScreen .setup-name{position:relative}
+#setupScreen .setup-avatar{
+  position:absolute;left:12px;top:50%;width:18px;height:18px;margin-top:-9px;border-radius:50%;
+  background:radial-gradient(circle at 32% 28%,#ffe3a3,#e7b34c 55%,#a97b25);box-shadow:0 0 0 2px rgba(231,179,76,.22);
+  pointer-events:none;
+}
+#setupScreen .setup-name .setup-input{height:46px;padding:0 14px 0 40px;font-size:15px;font-weight:600}
+#setupScreen .setup-input:focus{border-color:var(--su-accent);box-shadow:0 0 0 3px rgba(113,131,255,.18)}
+
+/* Player count: one even row of seven */
+#setupScreen #countRow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+#setupScreen #countRow .count-btn{
+  height:42px;border-radius:10px;border:1px solid var(--su-line);background:var(--su-surface);
+  color:#cbd3df;font:800 15px/1 Inter,sans-serif;cursor:pointer;font-variant-numeric:tabular-nums;
+  transition:border-color .15s,background-color .15s;
+}
+#setupScreen #countRow .count-btn:hover{border-color:var(--su-line-strong);background:var(--su-surface-2)}
+#setupScreen #countRow .count-btn.sel{background:var(--su-accent);border-color:var(--su-accent);color:#fff;box-shadow:0 6px 16px rgba(113,131,255,.28)}
+
+/* Starting capital and speed: segmented choices */
+#setupScreen .setup-cash{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+#setupScreen .setup-hidden-select{display:none}
+#setupScreen .setup-cash-btn,#setupScreen .speed-btn{
+  height:40px;border-radius:10px;border:1px solid var(--su-line);background:var(--su-surface);
+  color:#cbd3df;font:700 13px/1 Inter,sans-serif;cursor:pointer;font-variant-numeric:tabular-nums;
+  transition:border-color .15s,background-color .15s;
+}
+#setupScreen .setup-cash-btn:hover,#setupScreen .speed-btn:hover{border-color:var(--su-line-strong);background:var(--su-surface-2)}
+#setupScreen .setup-cash-btn.sel,#setupScreen .speed-btn.sel{background:var(--su-accent);border-color:var(--su-accent);color:#fff;box-shadow:0 6px 16px rgba(113,131,255,.28)}
+#setupScreen .speed-row{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+
+/* Room rules summary */
+#setupScreen .setup-rules{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 12px 12px 14px;border:1px solid var(--su-line);border-radius:12px;background:var(--su-surface)}
+#setupScreen .setup-rules-text{min-width:0;display:flex;flex-direction:column;gap:3px}
+#setupScreen .setup-rules-text span{color:var(--su-muted);font-size:11px;font-weight:700}
+#setupScreen .setup-rules-text strong{color:var(--su-text);font-size:13px;font-weight:650;line-height:1.35}
+#setupScreen .setup-rules .btn{flex:0 0 auto;height:36px;padding:0 14px;border-radius:9px;font-size:12.5px}
+
+/* Actions */
+#setupScreen .setup-actions{display:grid;grid-template-columns:auto 1fr;gap:8px;margin:2px 0 0}
+#setupScreen .setup-actions .btn{height:48px;border-radius:12px;font-size:15px;padding:0 20px}
+#setupScreen .setup-actions #btnStart{box-shadow:0 10px 26px rgba(113,131,255,.3)}
+#setupScreen #setupSaveNote{margin:-6px 0 0;text-align:left}
+#setupScreen :focus-visible{outline:2px solid var(--su-accent);outline-offset:2px}
+
+@media (max-width:480px){
+  #setupScreen .setup-card{padding:22px 16px 18px;gap:16px}
+  #setupScreen #countRow{gap:4px}
+}
+@media (prefers-reduced-motion:reduce){
+  #setupScreen #countRow .count-btn,#setupScreen .setup-cash-btn,#setupScreen .speed-btn{transition:none}
+}

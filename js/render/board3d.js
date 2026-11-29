@@ -1,23 +1,10 @@
 "use strict";
-/* ---------- Board 2D / 3D view + FULL 3D renderer (additive) ----------
-   Architecture (never violated):
-     ONE game logic + ONE game state (players, TILES, turn, state, lastDice…)
-     └── 2D renderer (existing DOM board, stable baseline, untouched)
-     └── 3D renderer (this section, Three.js, read-only, never writes state)
-   3D never duplicates logic/state/turns/sync. It visualizes authoritative state.
-   Clicks in 3D call the SAME functions as 2D (openPropertyModal). */
+/* ---------- 2D / 3D view and the 3D renderer ----------
+   One game state, two renderers. The 3D renderer only reads state; clicks in
+   3D call the same functions as 2D (openPropertyModal). */
 const BOARD_VIEW_KEY="capital.view.v1";
-/* The default 3D camera angle.
-
-   Isometric means a 35.264deg elevation - arctan(1/sqrt2), the angle where the
-   three axes foreshorten equally and a cube still reads as a cube. The board was
-   being framed from 39.6deg, which is not isometric and, more to the point,
-   squashes the diamond LESS than isometric does: the board is square, so at a
-   lower elevation its silhouette gets wider relative to its height and more of
-   the viewport width can be used. This is the angle that fills the screen best
-   while still showing plenty of the side walls.
-
-   phi is the POLAR angle from +Y, so it is the complement: 90 - 35.264. */
+/* Default 3D camera angle: isometric elevation, arctan(1/sqrt 2) = 35.264deg.
+   phi is the polar angle from +Y, so it is 90 - 35.264. */
 const CAP3D_ISO_ELEV=Math.atan(1/Math.SQRT2);          // 35.264deg
 const CAP3D_ISO_PHI=Math.PI/2-CAP3D_ISO_ELEV;          // 54.736deg
 let cap3d={ready:false,loading:false,failed:false,running:false,raf:0,renderer:null,scene:null,camera:null,raycaster:null,pointerNDC:null,tmpV:null,tiles:new Map(),tokens:new Map(),dice:[],hitMeshes:[],hovered:-1,lastTileSig:new Map(),lastTokSig:new Map(),prevStateKey:"",prevDiceKey:"",cam:{theta:Math.PI*0.25,phi:CAP3D_ISO_PHI,tTheta:Math.PI*0.25,tPhi:CAP3D_ISO_PHI,dist:60,radius:17,tRadius:17,target:null},drag:null,pinch:0,centerSlot:null,ro:null,spin:0,userZoom:false,halfH:14,tHalfH:14,vw:0,vh:0,boardBox:null};
@@ -61,28 +48,10 @@ function cap3dEnsureThree(){
 }
 function cap3dMakeTextCanvas(w,h){const c=document.createElement("canvas");c.width=w;c.height=h;return [c,c.getContext("2d")];}
 /* ---------- 3D tile typography ----------
-
-   Everything here exists because of one measured fact. At the default framing a
-   0.96-unit tile projects to roughly an 84x48px diamond, and the tile top is a
-   flat texture, so:
-
-       on-screen text height = (fontPx / textureSize) * 43.5
-
-   The old renderer drew the name and the price at 30px into a 256px texture,
-   which is 30/256*43.5 = 5.1 physical pixels. Five-pixel text is not a
-   contrast problem or a 3D-transform problem, it is simply too small to read,
-   and nothing about lighting or material would have fixed it.
-
-   The texture's two axes foreshorten EQUALLY under this camera (both map to a
-   50.3px vector), so the text is rotated ~30 degrees and mildly squashed but not
-   distorted, and no corrective scaling is needed - it only has to be bigger.
-
-   The hard limit that follows: the tile's baseline is ~50px long, so at a
-   readable cap height only ~6-7 characters fit per line. The real names run
-   10-18 characters, so the board can carry a SHORT label and nothing more. The
-   full name is not lost - the tile already has a crisp DOM tooltip on hover
-   and a full property panel on click - it is just not available from the board
-   itself, which is a property of the geometry rather than of this code. */
+   A tile top projects to about 84x48px, so on-screen text height is
+   (fontPx / textureSize) * 43.5. Only 6-7 readable characters fit on a line,
+   so tiles carry a short label; the full name is in the tooltip and the
+   property window. */
 
 const CAP3D_TILE_TEX=512;
 const CAP3D_TILE_FONT='Inter,"SF Pro Display","Segoe UI",system-ui,-apple-system,sans-serif';
@@ -139,13 +108,8 @@ function cap3dFitFont(ctx,lines,maxW,hi,lo,weight){
   ctx.font=weight+" "+lo+"px "+CAP3D_TILE_FONT;
   return lo;
 }
-/* Break one over-long word across two lines with a hyphen.
-
-   Splitting dead in the middle gives "Imperi-/al". Looking a few characters
-   either side of the midpoint for a vowel boundary gives "Impe-/rial",
-   which is a real syllable boundary in both Latin and Cyrillic and reads as a
-   word being broken rather than as corruption. Falls back to the midpoint when
-   the word offers no vowel anywhere near it. */
+/* Break one over-long word across two lines with a hyphen, at a vowel near
+   the middle when there is one ("Impe-/rial"), otherwise at the middle. */
 function cap3dHyphenSplit(word){
   const s=String(word);
   const vowels="aeiouyAEIOUY";
@@ -174,15 +138,15 @@ function cap3dWrapLabel(s){
 }
 function cap3dTileParts(t){
   let raw="";try{raw=boardTileLabel(t)||tileLabel(t)||"";}catch(_){raw=t.name||"";}
-  const en=lang==="en";
+  
   const isProp=t.type==="prop"||t.type==="station"||t.type==="util";
   /* The only tile that carries a number instead of a word, and the one players
      land on most, so it keeps a price plate. */
-  if(t.type==="go")return {lines:(CAP3D_SPECIAL_LABEL.go[en?"en":"ru"]).slice(),price:"+$200"};
+  if(t.type==="go")return {lines:(CAP3D_SPECIAL_LABEL.go["en"]).slice(),price:"+$200"};
   if(isProp)return {lines:cap3dWrapLabel(cap3dShortLabel(raw)),price:"$"+(t.price||0)};
   if(t.type==="tax")return {lines:cap3dWrapLabel(cap3dShortLabel(raw)),price:"$"+(t.amount||0)};
   const sp=CAP3D_SPECIAL_LABEL[t.type];
-  if(sp)return {lines:sp[en?"en":"ru"].slice(),price:""};
+  if(sp)return {lines:sp["en"].slice(),price:""};
   return {lines:cap3dWrapLabel(cap3dShortLabel(raw)),price:""};
 }
 function cap3dTileGroupColour(t){
@@ -257,11 +221,8 @@ function cap3dTileTopTexture(t){
     for(let i=0;i<lines.length;i++)ctx.fillText(lines[i],W/2,y0+i*lh,safeW);
   }
 
-  /* Price. This is the single most useful thing on a tile and it used to get
-     exactly the same treatment as the name, in a muted gold, with no plate. It
-     now gets its own ground, a larger size and a heavier weight, which is worth
-     more than any amount of extra contrast tuning on the name. The plate is
-     sized from the type so the number is the largest element on the tile. */
+  /* Price: the most useful thing on a tile, so it is the largest element and
+     sits on its own plate, sized from the type. */
   if(priceOn){
     const txt=parts.price;
     const ph=Math.round(H*0.31);
@@ -281,15 +242,13 @@ function cap3dTileTopTexture(t){
     ctx.shadowBlur=0;ctx.shadowColor="transparent";
   }
 
-  /* Mortgaged. The old version scrimmed the whole tile and printed MORTGAGED at
-     y=226, straight over the price. It now sits in the band under the price
-     plate and leaves both the name and the number legible underneath - you
-     still need to see what a mortgaged property costs. */
+  /* Mortgaged: a band under the price plate, so the name and the price stay
+     readable. */
   if(t.mortgaged){
     const bh=Math.round(H*0.085);
     ctx.fillStyle="rgba(8,12,20,.66)";ctx.fillRect(0,H-bh,W,bh);
     ctx.fillStyle="#ff9aa6";ctx.font="800 "+Math.round(bh*0.62)+"px "+CAP3D_TILE_FONT;
-    ctx.fillText(t.type==="prop"||t.type==="station"||t.type==="util"?"MORTGAGED":"MORTGAGED",W/2,H-bh/2,W*0.94);
+    ctx.fillText("MORTGAGED",W/2,H-bh/2,W*0.94);
   }
   entry.tex.needsUpdate=true;
 }
@@ -390,15 +349,8 @@ const cap3dDiceFaceTable=[3,4,2,5,1,6];
 const cap3dDiceFaceNormal=[
   [1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]
 ];
-/* Rotation that stands the face showing `v` up, so the result is readable
-   from above once the die settles.
-
-   This used to be a hand-written Euler angle per value, and it was wrong for
-   four of the six: 1 and 3 were swapped, 4 and 6 were swapped, and only 2 and
-   5 stood up correctly. The angles read as plausible in a debugger, which is
-   exactly why the bug survived. Solving it from the face table removes the
-   class of mistake entirely, and a new face or a reordered table can no
-   longer desync the picture from the number. */
+/* Rotation that turns the face showing `v` upwards, solved from the face table
+   so the picture always matches the rolled number. */
 function cap3dDiceQuat(v,out,yaw){
   const THREE=window.THREE;
   const want=Math.max(1,Math.min(6,Math.round(Number(v)||1)));
@@ -428,31 +380,13 @@ function cap3dInit(){
   else renderer.outputEncoding=THREE.sRGBEncoding;
   renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
   const scene=new THREE.Scene();scene.background=new THREE.Color(0x04070d);scene.fog=new THREE.Fog(0x04070d,70,130);
-  /* Orthographic, and that is a deliberate choice rather than a leftover.
-
-     Isometric projection IS orthographic - the two are the same idea - and this
-     is a board game, where the thing you are reading is a grid of named tiles
-     with prices on them. Under perspective the far corner shrinks, the far row
-     of tiles turns away and its labels compress, and the board stops reading as
-     a board you can count squares on. Depth here comes from what an ortho view
-     still gives fully: the tilt shows the near side walls and the board's
-     0.83 of thickness, the lights and shadows are perspective-free, and the
-     tokens occlude correctly.
-
-     The frustum is NOT left at the -8..8 here - cap3dApplyFrustum owns it and
-     derives it from the real projected bounds of the board (see cap3dFitCamera).
-     These numbers only have to be valid enough for one frame before that runs. */
+  /* Orthographic camera on purpose: isometric projection is orthographic, and it
+     keeps every row of tiles the same size and readable. The frustum below only
+     lasts one frame; cap3dApplyFrustum sets the real one from cap3dFitCamera. */
   const camera=new THREE.OrthographicCamera(-8,8,8,-8,0.1,400);
-  /* Orbit distance does not affect an orthographic camera's framing at all -
-     only near/far care - so this is NOT a "move the camera closer" knob. It is
-     60 for one real reason: the scene fog starts at 70. The board spans about
-     9 units of depth either side of the target, so at 60 it occupies roughly
-     51..69 and sits entirely in front of the fog. Pushing the orbit out - 90
-     reads like it should be safe for an ortho camera - silently fogs the whole
-     board 33% toward the background and washes the navy tiles out.
-
-     Kept clear of the plinth at every tilt too: tPhi is clamped 0.35..1.25, and
-     near is 0.1. */
+  /* Orbit distance does not change an orthographic camera's framing. It is 60
+     because the fog starts at 70: the board spans about 51..69 and stays clear
+     of it. A larger distance fades the board into the background. */
   cap3d.renderer=renderer;cap3d.scene=scene;cap3d.camera=camera;
   cap3d.raycaster=new THREE.Raycaster();cap3d.pointerNDC=new THREE.Vector2();cap3d.tmpV=new THREE.Vector3();
   cap3d.cam.target=new THREE.Vector3(0,0.15,0);
@@ -625,14 +559,8 @@ function cap3dInit(){
   sumGroup.position.set(0,2.35,-0.25);
   sumGroup.visible=false;
   scene.add(sumGroup);
-  /* No backing plate and no cast shadow behind the total.
-     Both were added to keep the gold readable, and both were reported as a
-     dark smear beside the number: the halo was a gradient rather than an even
-     backdrop, and the capsules cast a real shadow that the key light threw to
-     one side, so it sat next to the digits rather than behind them. The
-     digits are emissive gold over an already dark board and read fine without
-     either. The digit geometry, size, position, gold colour and metal
-     material are untouched; only the dark shapes around them are gone. */
+  /* No backing plate or cast shadow behind the dice total: the emissive gold
+     digits read well on the dark board on their own. */
   cap3d.digitMat=digitMat;
   cap3d.sumGroup=sumGroup;
   cap3d.digitCache=new Map();
@@ -651,16 +579,9 @@ function cap3dInit(){
   cap3dSync(true);
   return true;
 }
-/* How much of the viewport the board is allowed to fill on whichever axis binds.
-
-   This is not "the board should be 94% of the screen" - it is "the board takes
-   94% of the tighter of the two axes", because a square board seen from an
-   isometric angle is a WIDE diamond (about 1.56:1) and almost no viewport is
-   that shape. On a canvas narrower than 1.56:1 the width runs out first, so the
-   board ends up filling 94% of the width and whatever height that leaves; on a
-   wide one the height runs out first and it fills 94% of the height. Either way
-   it is as large as it can be without cropping a corner, which is the most a
-   fixed board at a fixed angle can ever be. */
+/* Share of the binding viewport axis the board may fill. The isometric board
+   is a wide diamond (about 1.56:1), so on narrower canvases the width binds
+   and on wider ones the height does. */
 const CAP3D_VIEW_FILL=0.94;
 /* The camera basis for an orbit at (theta, phi), using the same convention as
    cap3dLoop: the eye sits at target + dist*(sin(phi)cos(theta), cos(phi),
@@ -678,40 +599,16 @@ function cap3dCamBasis(theta,phi){
   const u=[r[1]*f[2]-r[2]*f[1],r[2]*f[0]-r[0]*f[2],r[0]*f[1]-r[1]*f[0]];
   return {f:f,r:r,u:u};
 }
-/* One clamp for the frustum half-height, shared by the fit and by both zoom
-   gestures. The three call sites each had their own literal, and the zoom ones
-   capped at 24 while the fit allowed 26 - so on a narrow viewport the fit could
-   produce a frame the wheel could not even reach, and zooming out from a fitted
-   frame silently cropped a corner. The floor sits well under anything the fit
-   can ask for, so it never binds on a fitted frame; the ceiling has to clear
-   the fit, so both live in one place. */
+/* One clamp for the frustum half-height, shared by the fit and both zoom
+   gestures, so the wheel can always reach the fitted frame. */
 function cap3dClampHalfH(v){
   const n=Number(v);
   if(!isFinite(n)||n<=0)return 4.2;
   return Math.min(30,Math.max(4.2,n));
 }
-/* Size the frustum so the whole board sits inside it with a margin.
-
-   The old version of this was the whole reason the board looked like it was
-   floating in a void. It measured the board as a circle of radius "diag" and
-   then used that SAME number as the frustum's HALF-HEIGHT:
-
-       const need = Math.max(ey/FILL, ex/FILL);   // ex is a width!
-       hh = need;
-
-   The horizontal extent was being compared against the vertical half-height and
-   then applied to it, and the width was never divided by the aspect ratio at
-   all. On a 16:9 viewport that asked for a half-height of 10.5 world units when
-   the board only needs 6.3 - so the board was drawn at 47% of the width and
-   roughly half the height, with a field of empty background around it.
-
-   The fix is to do what any camera fit has to do: measure the board in the
-   camera's own axes, then choose the single half-height that satisfies BOTH
-   constraints given the real aspect ratio.
-
-   For an orthographic camera the projected size does not depend on distance, so
-   this is exact rather than an approximation - eight corners in, one number
-   out, and the result is correct for any orbit angle and any viewport shape. */
+/* Size the frustum so the whole board fits with a margin: project the eight
+   corners into camera space and pick the one half-height that satisfies both
+   axes at the real aspect ratio. For an orthographic camera this is exact. */
 function cap3dFitCamera(snap){
   if(!cap3d.camera||!cap3d.boardBox)return;
   const bb=cap3d.boardBox;
@@ -749,18 +646,8 @@ function cap3dApplyFrustum(){
   const key=w+"x"+h+"|"+hh.toFixed(4);
   if(key===cap3d._frustumKey)return;
   cap3d._frustumKey=key;
-  /* Symmetric about the target, so the board lands dead centre in the canvas -
-     and the canvas IS the game viewport, so it is centred in the viewport.
-
-     This used to subtract a HUD offset from top and bottom to push the board up
-     out from under the floating control panel. That panel moved out of #cap3dHud
-     and into the right-hand column some time ago (see the CSS comment there),
-     which left the guard in cap3dResize always reading zero - so the offset was
-     dead weight. Worse, an asymmetric frustum is not something cap3dFitCamera
-     accounted for: the fit sized for the full height and then the frustum slid,
-     so on any layout where the offset HAD been live the board would sit off
-     centre and off screen. With nothing over the canvas, centred is correct and
-     the fit is finally allowed to mean what it says. */
+  /* Symmetric about the target, so the board sits in the centre of the canvas;
+     nothing overlaps the canvas, so no offset is needed. */
   cap3d.camera.left=-hh*aspect;cap3d.camera.right=hh*aspect;
   cap3d.camera.top=hh;cap3d.camera.bottom=-hh;
   cap3d.camera.updateProjectionMatrix();
@@ -984,14 +871,9 @@ function cap3dSync(force){
     const pl=players.find(function(q){return q&&q.id===id;});
     if(!pl)slot.group.visible=false;
   });
-  /* The dice targets follow the rolled values. The resting yaw is derived
-     from the roll number rather than stored, so it is stable while the result
-     is on screen and still different between two identical rolls.
-
-     lastDice starts as [1,1] purely as a placeholder, and lastRollTotal is 0
-     until a roll has actually resolved. Without that check the standing
-     total was built from the placeholder on load and the board opened showing
-     a confident "2" that nobody had rolled. */
+  /* Dice targets follow the rolled values; the resting yaw comes from the roll
+     number. lastRollTotal is 0 until a roll resolves, so no total is shown
+     before the first roll. */
   // During the roll, show the pending result on the 3D board so its face-up
   // settle can happen inside the same shared roll window as the 2D dice.
   const diceValues=state===STATES.ROLLING&&pendingRoll?[pendingRoll.d1,pendingRoll.d2]:lastDice;
@@ -1084,9 +966,7 @@ function cap3dDigit(ch,h){
 function cap3dDiceSumDraw(cleared){
   const grp=cap3d.sumGroup;
   if(!grp)return;
-  // The group now holds only digits, the backing plate having been removed.
-  // This used to keep children[0] and was correct while that was the plate;
-  // leaving the first digit behind would duplicate it on every roll.
+  // The group holds only digits; remove them all before drawing the new total.
   while(grp.children.length)grp.remove(grp.children[grp.children.length-1]);
   if(cleared){cap3d.sumHasValue=false;return;}
   const a=Math.max(1,Math.min(6,Number(lastDice[0])||1));
@@ -1138,8 +1018,7 @@ function cap3dAnimateMove3D(p,fromPos,moveSteps,finalPos,localRun){
         done();return;
       }
       const path=[];for(let k=1;k<=moveSteps;k++)path.push((fromPos+k)%40);
-      // Shared with the 2D walker, so a move takes the same wall-clock time in
-      // both views. This used to be a second, hand-copied copy of the formula.
+      // Shared with the 2D walker, so a move takes the same time in both views.
       const total=tokenWalkDuration(moveSteps);
       const cur=slot.vis;
       if(!cur.init){const b=cap3dBoardXZ(fromPos);cur.x=b.x;cur.z=b.z;cur.init=true;}

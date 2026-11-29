@@ -214,7 +214,7 @@ function mpShowLobby(options={}){
       <div class="capital-room-roster" aria-label="Players in this room">${roster}${emptySeats}</div>
       <div class="capital-room-status" role="status">${status}</div>
       <div class="capital-room-rules"><span class="capital-room-rules-label">Game rules</span><strong>${escapeHtml(gameSettingsSummary(gameSettings))}</strong></div>
-      <div class="capital-room-actions"><button class="btn no" id="mpSettings" type="button" ${preview?"disabled":""}>⚙ Rules</button><button class="btn no" id="mpLeave" type="button">${preview?"Back":"Leave"}</button><button class="btn yes" id="mpStart" type="button" ${ready?"":"disabled"}>${preview?"Preview only":mp.host?"Start game":"Waiting for host"}<span aria-hidden="true">　→</span></button></div>
+      <div class="capital-room-actions"><button class="btn no" id="mpSettings" type="button" ${preview?"disabled":""}>Rules</button><button class="btn no" id="mpLeave" type="button">${preview?"Back":"Leave"}</button><button class="btn yes" id="mpStart" type="button" ${ready?"":"disabled"}>${preview?"Preview only":mp.host?"Start game":"Waiting for host"}<span aria-hidden="true">　→</span></button></div>
     </aside>
   </section></div>`;
   modalOpen=true;modalKind=preview?"mpLobbyPreview":"mpLobby";

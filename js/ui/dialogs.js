@@ -56,7 +56,7 @@ function closeHumanAction(p,action){
 
 function showJailModal(p){
   const remoteTurn=mp.active&&mp.host&&!mpIsLocalPlayer(p);
-  const jailHtml=`<div class="modal-bg"><div class="modal"><h3>🔒 ${"You're in Jail"}</h3><p>${"Choose how to leave."}</p><div class="modal-btns" style="flex-wrap:wrap"><button class="btn yes" id="jRoll">🎲 ${"Roll for double"}</button><button class="btn no" id="jPay" ${p.money<jailFineAmount()?"disabled":""}>💵 $${jailFineAmount()}</button>${p.getOutCards?`<button class="btn no" id="jCard">🎟 ${"Get Out Free"}</button>`:""}</div></div></div>`;
+  const jailHtml=`<div class="modal-bg"><div class="modal"><h3>You're in Jail</h3><p>${"Choose how to leave."}</p><div class="modal-btns" style="flex-wrap:wrap"><button class="btn yes" id="jRoll">Roll for a double</button><button class="btn no" id="jPay" ${p.money<jailFineAmount()?"disabled":""}>Pay $${jailFineAmount()}</button>${p.getOutCards?`<button class="btn no" id="jCard">Use Get Out of Jail Free</button>`:""}</div></div></div>`;
   if(remoteTurn){
     // Facts only: the guest rebuilds the dialog with its own language and
     // its own escaping. p.money/getOutCards are read from the player's
@@ -110,8 +110,8 @@ function actionEventAvatar(p){
   if(!p)return `<div class="capital-action-avatar neutral"><span class="win-avatar-shadow"></span><span class="win-avatar-base"></span><span class="win-avatar-body"></span><span class="win-avatar-head"></span></div>`;
   return `<div class="capital-action-avatar" style="--piece-color:${p.color||"#f6c84e"}" aria-hidden="true"><span class="win-avatar-shadow"></span><span class="win-avatar-base"></span><span class="win-avatar-body"><i class="win-avatar-tie"></i><i class="win-avatar-arm left"></i><i class="win-avatar-arm right"></i></span><span class="win-avatar-head"><i class="win-avatar-hair"></i><i class="win-avatar-eye left"></i><i class="win-avatar-eye right"></i></span></div>`;
 }
-function showActionEvent(kind,p,{titleEn,titleRu,detailEn="",detailRu="",amount=null,icon="✦",tone="gold",duration=1450}={}){
-  actionEventQueue.push({kind,p,titleEn,titleRu,detailEn,detailRu,amount,icon,tone,duration,at:Date.now()});
+function showActionEvent(kind,p,{titleEn,detailEn="",amount=null,icon="✦",tone="gold",duration=1450}={}){
+  actionEventQueue.push({kind,p,titleEn,detailEn,amount,icon,tone,duration,at:Date.now()});
   /* One card is on screen at a time and each holds it for its whole duration, so
      a turn that produces several events drains far slower than it makes them -
      a bot building a house alone can queue three. The queue had no ceiling, so it
@@ -123,7 +123,7 @@ function showActionEvent(kind,p,{titleEn,titleRu,detailEn="",detailRu="",amount=
   // broadcast separately from the state snapshot. This makes purchase/rent/
   // tax/etc. notifications appear on every connected screen, not only locally.
   if(mp.active&&mp.host&&mp.connected){
-    mpSend({kind:"actionEvent",playerId:p?.id??null,event:{kind,titleEn,titleRu,detailEn,detailRu,amount,icon,tone,duration}});
+    mpSend({kind:"actionEvent",playerId:p?.id??null,event:{kind,titleEn,detailEn,amount,icon,tone,duration}});
   }
   if(!actionEventBusy)runActionEventQueue();
 }
@@ -134,8 +134,8 @@ function runActionEventQueue(){
   actionEventBusy=true;
   const ev=actionEventQueue.shift();
   const old=document.querySelector(".capital-action-event");if(old)old.remove();
-  const title=lang==="en"?ev.titleEn:ev.titleRu;
-  const detail=lang==="en"?ev.detailEn:ev.detailRu;
+  const title=ev.titleEn;
+  const detail=ev.detailEn;
   const amount=ev.amount==null?"":`<strong class="capital-action-amount ${ev.amount<0?"negative":"positive"}">${ev.amount>0?"+":""}$${Math.abs(ev.amount)}</strong>`;
   const root=document.createElement("div");root.className=`capital-action-event tone-${["gold","red","green","blue"].includes(ev.tone)?ev.tone:"gold"}`;root.setAttribute("role","status");root.innerHTML=`<div class="capital-action-card"><div class="capital-action-icon">${escapeHtml(ev.icon)}</div>${actionEventAvatar(ev.p)}<div class="capital-action-copy"><span class="capital-action-player">${escapeHtml(ev.p?playerLabel(ev.p):"")}</span><b>${escapeHtml(title)}</b>${detail?`<small>${escapeHtml(detail)}</small>`:""}</div>${amount}</div>`;
   document.body.appendChild(root);
@@ -157,7 +157,7 @@ function clearActionEventQueue(){clearTimeout(actionEventTimer);actionEventTimer
 function showPropertyAcquiredFx(p,t){
   const old=document.querySelector(".capital-acquired-fx");if(old)old.remove();
   const cell=document.getElementById("tile-"+t.id);if(cell){cell.classList.remove("capital-purchased");void cell.offsetWidth;cell.classList.add("capital-purchased");setTimeout(()=>cell.classList.remove("capital-purchased"),1050);}
-  showActionEvent("purchase",p,{titleEn:"PROPERTY ACQUIRED",detailEn:`${tileLabel(t)} · $${t.price}`,detailRu:`${tileLabel(t)} · $${t.price}`,amount:-t.price,icon:"🏠",tone:"gold",duration:1450});
+  showActionEvent("purchase",p,{titleEn:"PROPERTY ACQUIRED",detailEn:`${tileLabel(t)} · $${t.price}`,amount:-t.price,icon:"🏠",tone:"gold",duration:1450});
 }
 function showBuyModal(p,t){
   // In multiplayer, only the player whose turn it is may see/click the purchase controls.

@@ -20,7 +20,7 @@ function setGameSpeed(v){
   renderSpeedUI();
 }
 function renderSpeedUI(){
-  document.querySelectorAll("#speedRow .speed-btn").forEach(b=>{const on=b.dataset.speed===gameSpeed;b.classList.toggle("sel",on);b.setAttribute("aria-checked",String(on));b.textContent=b.dataset.speed==="fast"?"⏩ "+T("speedFast"):"▶ "+T("speedNormal");});
+  document.querySelectorAll("#speedRow .speed-btn").forEach(b=>{const on=b.dataset.speed===gameSpeed;b.classList.toggle("sel",on);b.setAttribute("aria-checked",String(on));b.textContent=b.dataset.speed==="fast"?T("speedFast"):T("speedNormal");});
   const lbl=document.getElementById("speedLabel");if(lbl)lbl.textContent=T("speed");
   const btn=document.getElementById("capitalSpeedBtn");
   if(btn){

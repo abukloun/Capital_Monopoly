@@ -74,7 +74,7 @@ function updateContinueButton(){
   }
   const me=d.players.find(p=>p.human)||d.players[0];
   const when=new Date(d.savedAt||Date.now());
-  const date=when.toLocaleDateString(lang==="en"?"en-US":"ru-RU",{day:"numeric",month:"short"})+" "+when.toLocaleTimeString(lang==="en"?"en-US":"ru-RU",{hour:"2-digit",minute:"2-digit"});
+  const date=when.toLocaleDateString("en-US",{day:"numeric",month:"short"})+" "+when.toLocaleTimeString("en-US",{hour:"2-digit",minute:"2-digit"});
   const round=(Number(d.completedRounds)||0)+1;
   btn.innerHTML=`<span class="cc-title">▶ ${"Continue game"}</span><span class="cc-sub">${"Round"} ${round} · $${Math.max(0,Math.floor(me?.money||0)).toLocaleString("en-US")} · ${escapeHtml(date)}</span>`;
   // Warn on the setup screen that a new game replaces the saved one.
@@ -143,8 +143,8 @@ function startGame(startingMoneyOverride=null){
   if(mp.active&&mp.host)mpPublishSnapshot(true);
 }
 
-function setCount(n){selectedCount=Math.max(2,Math.min(8,Number(n)||4));window.chosenCount=selectedCount;document.querySelectorAll("#countRow .count-btn").forEach(b=>b.classList.toggle("sel",Number(b.dataset.count)===selectedCount));}
-function setStartingMoney(n){const v=Number(n);selectedStartingMoney=[500,1000,1500,2000,3000].includes(v)?v:1500;const el=document.getElementById("startingMoneySelect");if(el)el.value=String(selectedStartingMoney);window.chosenStartingMoney=selectedStartingMoney;}
+function setCount(n){selectedCount=Math.max(2,Math.min(8,Number(n)||4));window.chosenCount=selectedCount;document.querySelectorAll("#countRow .count-btn").forEach(b=>b.classList.toggle("sel",Number(b.dataset.count)===selectedCount));if(typeof renderSetupExtras==="function")renderSetupExtras();}
+function setStartingMoney(n){const v=Number(n);selectedStartingMoney=[500,1000,1500,2000,3000].includes(v)?v:1500;const el=document.getElementById("startingMoneySelect");if(el)el.value=String(selectedStartingMoney);window.chosenStartingMoney=selectedStartingMoney;if(typeof renderSetupExtras==="function")renderSetupExtras();}
 function openSetup(){ensureAudio();startMusic();menuScreen.style.display="none";setupScreen.style.display="flex";setCount(selectedCount);setStartingMoney(selectedStartingMoney);}
 function replayToSetup(){
   resetState();

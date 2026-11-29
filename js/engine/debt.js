@@ -1,24 +1,13 @@
 "use strict";
 
-/* ---------- Debt settlement, the way richup does it ----------
+/* ---------- Debt settlement ----------
+   A human who cannot pay sees the amount owed, their cash, and one button per
+   asset that can be sold or mortgaged. Nothing is sold until its button is
+   pressed. A building returns half its cost, and a property can only be
+   mortgaged once its group has no buildings. The dialog re-renders after each
+   sale, so Pay unlocks as soon as the cash covers the debt.
 
-   The old behaviour was the machine deciding: a player who could not pay had
-   every building sold and every property mortgaged out from under them, and
-   was told afterwards. The player never saw a choice, and a group they had
-   spent the whole game assembling was gone in one invisible step.
-
-   Now a human is shown the figure they owe, the cash they hold, and one button
-   per asset that can be turned into cash. Nothing is sold until the button for
-   that asset is pressed, so the cost of covering a debt is always visible and
-   always a decision.
-
-   Selling follows the same rules the rest of the game already uses: a building
-   returns half the house cost, and only a property with no buildings anywhere
-   in its group can be mortgaged. Re-rendering after every sale keeps the
-   remaining cash and the shortfall live, so the "pay" button lights up the
-   moment the numbers work.
-
-   onDone(settled) - true once the debt is paid, false on bankruptcy. */
+   onDone(settled): true once the debt is paid, false on bankruptcy. */
 /* The markup, separated from the wiring so the host's snapshot can hand the
    same dialog to a guest: the guest builds it from its own live state and its
    own language, exactly as it does for the jail and the purchase dialog. */
@@ -29,7 +18,7 @@
    never survive a repaint. Cleared by whoever ends the debt. */
 let debtConfirmOpen=false;
 let localDebtSession=null,debtDialogDismissed=false,lastRemoteDebtData=null;
-const debtMoney=n=>"$"+Math.max(0,Math.floor(n)).toLocaleString(lang==="ru"?"ru-RU":"en-US");
+const debtMoney=n=>"$"+Math.max(0,Math.floor(n)).toLocaleString("en-US");
 function hideDebtResumeButton(){document.getElementById("debtResumeButton")?.remove();}
 function showDebtResumeButton(){
   let button=document.getElementById("debtResumeButton");
@@ -49,7 +38,6 @@ function showDebtResumeButton(){
    and cannot say what happens to the assets - which is the part players
    actually need to know before agreeing to something irreversible. */
 function debtConfirmHtml(p,amount,creditorId){
-  const en=lang==="en";
   const cash=Math.max(0,Math.floor(p.money));
   const owed=Math.max(0,Math.floor(amount));
   const creditor=creditorId!=null?players[creditorId]:null;
@@ -81,7 +69,6 @@ function debtConfirmHtml(p,amount,creditorId){
 
 function debtDialogHtml(p,amount,creditorId,reason){
   if(debtConfirmOpen)return debtConfirmHtml(p,amount,creditorId);
-  const en=lang==="en";
   const cash=Math.max(0,Math.floor(p.money));
   const owed=Math.max(0,Math.floor(amount));
   const short=Math.max(0,owed-cash);
@@ -170,13 +157,8 @@ function applyLiquidation(p,entry){
   else t.mortgaged=true;
   p.money=Math.max(0,p.money+entry.amount);
 }
-/* Set while a click is being turned into a transaction, and cleared in a
-   finally. The old handler had no re-entrancy guard: it rebuilt the dialog by
-   calling clearModal and openModal from inside the click handler, so a fast
-   double-click could land twice on the same row before the DOM was swapped and
-   sell the asset twice - a house count stepping down by two, or a mortgage
-   applied to an already-mortgaged tile. One flag around the whole handler makes
-   the second click a no-op regardless of how fast it arrives. */
+/* Re-entrancy guard for the debt dialog: a fast double click must not sell
+   the same asset twice while the dialog is being rebuilt. */
 let debtBusy=false;
 function openDebtDialog(p,amount,creditorId,reason,onDone){
   let done=false;
@@ -273,12 +255,9 @@ function mpDebtSettle(){
   const p=players.find(x=>x&&x.id===Number(d.playerId));
   const owed=Math.max(0,Math.floor(Number(d.amount)||0));
   const creditor=d.creditorId!=null?players[d.creditorId]:null;
-  /* A guest pressed Pay with a stale view of their own cash. The host is the
-     authority and the money is not there, so this is NOT bankruptcy: the debt
-     stays open, the guest gets the dialog back with the real figures, and they
-     carry on selling assets. It used to call declareBankruptcy() here, which
-     meant a button that was disabled on their screen could still end the game
-     if they had clicked it a moment before a sale went through. */
+  /* A guest pressed Pay with a stale view of their cash. The money is not
+     there, but this is not bankruptcy: the debt stays open and the guest gets
+     the dialog back with the real figures. */
   if(p&&!p.bankrupt&&p.money<owed){
     mpPublishSnapshot(true);
     return;
@@ -326,20 +305,12 @@ function requirePayment(p,amount,creditorId,reason,onDone,continuation=null){
   if(mp.active&&mp.host){authoritativeModalData={kind:"debt",playerId:p.id,amount:owed,creditorId,reason};mpPublishSnapshot(true);}
 }
 
-/* A player who closes their tab is not bankrupt and must not be treated as
-   such. They are removed from play and their assets go back to the bank, which
-   is what makes the rule the caller wants come out right on its own: leave two
-   players, one drops, and the survivor is the only one left in alive(), so
-   maybeEndGame() names them the winner. Leave four, one drops, three carry on.
-
-   The host is the only client that acts on this. Presence leave is slow and can
-   be missed entirely by a tab that was closed, so this is driven by the room
-   roster rather than by the leave event, and it runs on a short delay so a
-   reload does not look like an exit.
-
-   `left` is not the same as bankrupt and is kept apart from it: bankrupt feeds
-   the win/lose logic, while left only records that the roster changed, so a
-   returning player is not confused with somebody who was eliminated. */
+/* A player who closes their tab is removed from play, not made bankrupt, and
+   their property returns to the bank; if only one player is left, they win.
+   Only the host acts on this. It follows the room roster on a short delay
+   rather than the presence leave event, so a reload does not count as leaving.
+   `left` stays separate from `bankrupt` so a returning player is not mistaken
+   for an eliminated one. */
 const MP_EXIT_GRACE_MS=4000;
 let mpExitTimer=null;
 /* The explicit "leave" message: presence has already dropped the client by the
@@ -366,10 +337,8 @@ function mpReconcileRoster(){
   if(!mp.active||!mp.host||!mpGameRunning())return;
   const present=new Set(mpPresentClientIds());
   const gone=players.filter(p=>p&&p.mpClientId&&!p.left&&!present.has(String(p.mpClientId)));
-  // A refresh briefly removes a client from presence while it resubscribes.
-  // Requiring the client to be absent from two consecutive sweeps (about 8s)
-  // keeps that gap from being mistaken for a deliberate exit, which used to
-  // eject reloading players and strand the turn on them.
+  // A reload briefly drops a client from presence, so a client must be
+  // missing from two consecutive sweeps (about 8s) before it counts as gone.
   if(!gone.length){if(mp.absentCounts)mp.absentCounts.clear();return;}
   const counts=mp.absentCounts||(mp.absentCounts=new Map());
   // Only consecutive absences count. A client that reappears resets its

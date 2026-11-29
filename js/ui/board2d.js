@@ -3,7 +3,7 @@
 function setLanguage(){lang="en";window.capitalLang=lang;applyLanguage();}
 function applyLanguage(){
   try{profileRenderResume();}catch(_){}
-  document.documentElement.lang=lang;document.title="Capital — Board Game";
+  document.documentElement.lang=lang;document.title="Capital";
   const set=(sel,val)=>{const e=document.querySelector(sel);if(e)e.textContent=val;};
   set("#menuScreen .menu-sub",T("menuSub"));set("#btnPlay",T("play"));set("#btnHow",T("how"));set("#btnTutorial",T("tutorial"));
   set("#btnMultiplayer",T("multiplayer"));set("#btnJoin",T("join"));
@@ -194,9 +194,9 @@ function propertyTooltipHtml(t){
   const houses=t?.type==="prop"?(t.houses||0):0;
   const hotel=t?.type==="prop"&&!!t.hotel;
   const buildings=hotel
-    ? ("🏨 Hotel")
+    ? ("Hotel")
     : houses>0
-      ? `🏠 ${houses} ${(houses===1?"house":"houses")}`
+      ? `${houses} ${(houses===1?"house":"houses")}`
       : ("None");
   const kind=t?.type==="station"?("Airport")
     :t?.type==="util"?("Utility")
@@ -269,8 +269,8 @@ function ruCount(n,one,few,many){
 }
 function playerPropertySummary(p,props,houses,hotels){
   const parts=[`${props.length} ${props.length===1?"property":"properties"}`];
-  if(houses)parts.push(`🏠${houses}`);
-  if(hotels)parts.push(`🏨${hotels}`);
+  if(houses)parts.push(`${houses} ${houses===1?"house":"houses"}`);
+  if(hotels)parts.push(`${hotels} ${hotels===1?"hotel":"hotels"}`);
   return parts.join(" · ");
 }
 function renderPlayers(){
@@ -375,7 +375,7 @@ function updateBadge(){
   }
   const badge=document.getElementById("turnBadge"),p=currentPlayer();
   if(badge){
-    if(state===STATES.GAME_OVER){badge.textContent="🏆 "+T("gameOver").toUpperCase();badge.style.fontWeight="900";badge.style.letterSpacing=".02em";}
+    if(state===STATES.GAME_OVER){badge.textContent=T("gameOver");badge.style.fontWeight="900";badge.style.letterSpacing=".02em";}
     else{badge.textContent=p?T("turn")+": "+playerLabel(p)+((mp.active?mpIsLocalPlayer(p):p.human)?T("yourTurn"):""):"—";badge.style.fontWeight="";badge.style.letterSpacing="";}
   }
   if(rollBtn&&endTurnBtn){
@@ -399,10 +399,10 @@ function updateTurnHint(){
   let tip="";
   if(mine&&state===STATES.WAITING_FOR_ROLL&&!modalOpen){
     const groups=[...new Set(TILES.filter(t=>t.type==="prop"&&t.owner===p.id&&(canBuildHouse(t)||canBuildHotel(t))&&p.money>=HOUSE_COST[t.group]).map(t=>t.group))];
-    if(p.inJail)tip="🔒 You're in Jail — press Roll to choose: roll a double, pay $50 or use a card.";
+    if(p.inJail)tip=`You're in Jail. Press Roll to roll for a double, pay $${jailFineAmount()} or use a card.`;
     else if(groups.length){
       const names=groups.map(g=>propertyGroupLabel(TILES.find(t=>t.group===g))).join(", ");
-      tip=`🏗 You can build on ${escapeHtml(names)} — click one of those properties.`;
+      tip=`You can build on ${escapeHtml(names)}. Click one of them to build.`;
     }
     // Keyboard tip only where there is a keyboard (not on touch screens).
     else if(!window.matchMedia?.("(hover: none)").matches)tip="Press <kbd>Space</kbd> to roll";
@@ -429,12 +429,12 @@ function updateFastPace(){
   if(!gameSettings.lateGameRentBoost)return;
   if(!fastPace&&isFastPace()){
     fastPace=true;
-    toast("⚡ Fast-paced mode: rents +25%","gold");
+    toast("Late-game rent boost: rents are up 25%","gold");
     log("Fast-paced mode activated: all rents increased by 25%.");
   }
 }
 function appendLogMessage(msg){
-  const ul=document.getElementById("eventlog"),localized=localizeLog(msg);
+  const ul=document.getElementById("eventlog"),localized=msg;
   if(ul){
     const li=document.createElement("li");li.textContent=localized;
     const m=String(msg);
@@ -454,7 +454,7 @@ function renderEventLog(){
   gameLog.slice(-80).reverse().forEach(appendLogMessage);
   ul.scrollTop=0;
   const q=document.getElementById("quickLog");
-  if(q&&gameLog.length)q.textContent=localizeLog(gameLog[gameLog.length-1]);
+  if(q&&gameLog.length)q.textContent=gameLog[gameLog.length-1];
 }
 function log(msg){
   const text=String(msg);
@@ -464,7 +464,7 @@ function log(msg){
   const ul=document.getElementById("eventlog");
   if(ul){
     // Newest event is displayed first, matching the existing game UI.
-    const localized=localizeLog(text);
+    const localized=text;
     const li=document.createElement("li");li.textContent=localized;
     const m=text;
     if(/purchased|receives|collects|built a house|built a hotel|sold buildings|unmortgaged|traded|received/i.test(m))li.classList.add("capital-log-income");
@@ -477,6 +477,5 @@ function log(msg){
     ul.scrollTo({top:0,behavior:"smooth"});
     while(ul.children.length>80)ul.removeChild(ul.lastChild);
   }
-  const q=document.getElementById("quickLog");if(q)q.textContent=localizeLog(text);
+  const q=document.getElementById("quickLog");if(q)q.textContent=text;
 }
-function localizeLog(msg){return msg;}

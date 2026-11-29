@@ -242,7 +242,7 @@ function mpHandle(msg){
     if(ev.type==="PLAYER_MOVE_FINISHED"){const rp=players.find(x=>x&&x.mpClientId===ev.playerId)||players.find(x=>x&&x.id===Number(ev.playerIndex));if(rp){rp.pos=((Number(ev.toPos)||0)%40+40)%40;turn=rp.id;state=STATES.TILE_ACTION;if(mpRemoteMovement)finishRemoteMovement(true);else{renderTokens();renderPlayers();updateBadge();}updateBadge();}return;}
     if(ev.type==="END_TURN"){const np=players.find(x=>x&&x.mpClientId===ev.nextPlayerId)||players.find(x=>x&&x.id===Number(ev.nextPlayerIndex));if(np&&!np.bankrupt){turn=np.id;state=STATES.WAITING_FOR_ROLL;extraTurnPending=false;if(modalKind!=="auction"&&modalKind!=="gameover"){modalRoot.innerHTML="";modalOpen=false;modalKind=null;}updateBadge();}return;}
     if(ev.type==="AUCTION_STARTED"||ev.type==="AUCTION_BID"||ev.type==="AUCTION_FINISHED"||ev.type==="PROPERTY_BOUGHT")return;
-    if(ev.type==="LOG"&&typeof ev.message==="string"){gameLog.push(ev.message);if(gameLog.length>80)gameLog=gameLog.slice(-80);const ul=document.getElementById("eventlog");if(ul){const li=document.createElement("li");li.textContent=localizeLog(ev.message);ul.insertBefore(li,ul.firstChild);while(ul.children.length>80)ul.removeChild(ul.lastChild);}const q=document.getElementById("quickLog");if(q)q.textContent=localizeLog(ev.message);return;}
+    if(ev.type==="LOG"&&typeof ev.message==="string"){gameLog.push(ev.message);if(gameLog.length>80)gameLog=gameLog.slice(-80);const ul=document.getElementById("eventlog");if(ul){const li=document.createElement("li");li.textContent=ev.message;ul.insertBefore(li,ul.firstChild);while(ul.children.length>80)ul.removeChild(ul.lastChild);}const q=document.getElementById("quickLog");if(q)q.textContent=ev.message;return;}
     if(ev.type==="STATE_SYNC"&&ev.snapshot){mpApplySnapshot(ev.snapshot);return;}
     return;
   }
@@ -332,20 +332,10 @@ function mpFlowShell(title,subtitle,body,buttons){
   modalRoot.innerHTML=`<div class="modal-bg capital-mp-bg" id="capitalMpFlow"><div class="modal capital-mp-modal" style="max-width:430px">${title?`<div style="font-size:11px;letter-spacing:.16em;color:#8d9ab0;font-weight:900">${title}</div>`:""}${subtitle?`<h3 style="margin:7px 0 8px">${subtitle}</h3>`:""}<div>${body}</div><div class="modal-btns" style="margin-top:16px">${buttons}</div></div></div>`;
   modalOpen=true;modalKind="mpFlow";
 }
-/* What to say when a click arrives while a room is already open.
-
-   Both buttons used to open with `if(mp.active)return;`, which is the correct
-   decision - one client cannot hold two rooms - but it was made silently. The
-   session is mirrored into localStorage as well as sessionStorage, so it
-   outlives the tab, and the game replays it 250ms after every load. A player who
-   had played a room once came back to a fresh page, was quietly dropped into
-   that room again, and from then on every click on "Create game" or "Join by
-   code" vanished with no message. Which browser reproduced it depended on
-   whether that auto-rejoin had won the race against the click.
-
-   So the guard now explains itself and offers the way out. */
+/* A client holds one room at a time. When Create or Join is pressed while a
+   room is open, explain that and offer to leave it instead of ignoring the click. */
 function mpRoomActiveNotice(){
-  const en=lang==="en";
+  
   const room=mp.room?String(mp.room).toUpperCase():"";
   modalRoot.innerHTML=`<div class="modal-bg"><div class="modal" role="dialog" aria-modal="true">
     <h3>${"You are already in a room"}</h3>
@@ -400,14 +390,8 @@ function mpJoin(prefillRoom="",prefillName=""){
   if(mp.active){mpRoomActiveNotice();return;}
   const preset=(prefillName||document.getElementById("nickInput")?.value||"").trim().slice(0,16);
   const presetRoom=String(prefillRoom||"").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,6);
-  /* Already given a usable code AND a name: connect, do not ask again.
-
-     The boot layer collects a room code and a nickname in its own form and then
-     hands both to this function, so without this branch the player typed their
-     friend's code, pressed Join, and got the identical form back with the code
-     already filled in - twice, every time. That is indistinguishable from a
-     game that will not let you in, and it is the exact thing players describe as
-     "I enter the code and it still does not connect". */
+  /* Given a valid code and a name already (from the boot form), connect straight
+     away instead of asking for them again. */
   if(presetRoom.length===6&&preset){
     mpConnect(presetRoom,false,preset);
     return;
@@ -495,18 +479,9 @@ function cap2dFxFloat(pl,amount){
     scheduleFrame(cleanup);
   }catch(_){}
 }
-/* Money arriving, told from the receiver's side.
-
-   Every other money event is reported against the player who caused it: rent
-   paid, tax paid, a card payout. Rent is the exception - the landlord gains
-   while somebody else is spending, so the card, the floating amount and the
-   sound all landed on the payer, and the person who actually got paid watched
-   their balance change in silence. Give them their own notice: a card, an
-   amount over their piece in whichever board view is showing, and a flash on
-   their row in the panel.
-
-   The wording is built here, on whoever ran the payment, and travels inside the
-   event - a guest that rebuilt it would not know who paid. */
+/* Rent from the landlord's side: a card, a floating amount over their piece in
+   the current board view, and a flash on their row. The text is built here,
+   where the payer is known, and travels inside the event. */
 function paintRentIndicator(pid){
   const row=playerRowEl(pid),entry=rentIndicators.get(pid);
   if(!row)return;
@@ -540,16 +515,9 @@ function remoteMovementPoint(tileId){return tokenPoint(tileId);}
 function finishRemoteMovement(force=false){
   const rm=mpRemoteMovement;
   if(!rm)return;
-  /* The authoritative "move finished" and the local walk are two clocks, and
-     the authoritative one always wins the race: the guest starts walking only
-     after the event arrives, so by the time the host declares the move over the
-     guest has barely left the starting tile.
-
-     Tearing the animation down at that point is why a remote piece TELEPORTED
-     instead of walking - it appeared on its destination with no visible motion
-     at all, which reads as "only the host's models move". So record that the
-     game state has caught up and let the walk run out its last frames. The
-     frame below does the real cleanup when it reaches the end. */
+  /* The host's "move finished" event usually arrives before the guest's walk
+     ends. Record that the state has caught up and let the walk finish its last
+     frames instead of jumping the piece to its tile. */
   if(!rm.done){
     if(!rm.settled){rm.settled=true;renderPlayers();updateBadge();}
     return;
@@ -590,9 +558,7 @@ function startRemoteMovement(m){
   renderTokens();
   const from=remoteMovementPoint(fromPos);
   if(!from){el.remove();movingPlayerId=null;movingPieceEl=null;return;}
-  // Walk the same polyline the host walks, tile by tile. This used to ease a
-  // straight line from `from` to `target`, which cut diagonally across the
-  // board, so on a remote client the piece visibly left the perimeter.
+  // Walk the same per-tile path as the host, along the edge of the board.
   el.dataset.x=String(from.x);el.dataset.y=String(from.y);
   el.style.setProperty("transform",`translate3d(${from.x}px,${from.y}px,0)`,'important');
   // A zero-tile move (host sent one) must not walk at all: clamping to a
@@ -645,17 +611,9 @@ function startRemoteMovement(m){
   rm.raf=scheduleWalkFrame(frame);
 }
 
-/* Redraw the guest's debt dialog on its own, without waiting for the next
-   snapshot. Only needed for the bankruptcy confirmation, which is a local UI
-   state: the two buttons that toggle it must answer immediately rather than
-   sit dead for up to a third of a second until the next state tick rebuilt
-   the dialog and threw the flag away.
-
-   The signature is left alone deliberately. Clearing it would make the next
-   snapshot rebuild the dialog from scratch and lose the confirmation the
-   player just opened; leaving it means the repaint stands until something
-   actually changed. Rebuilt through mpRenderModal, so this client still draws
-   the dialog itself out of its own state and its own language. */
+/* Redraw the guest's debt dialog locally, for the bankruptcy confirmation only,
+   so its buttons answer at once. The signature is kept, so the next snapshot
+   does not rebuild the dialog and drop the confirmation. */
 function mpRepaintDebtDialog(){
   try{
     const data=authoritativeModalData;
@@ -741,20 +699,9 @@ function mpApplySnapshot(s){
             mp.auctionTimer=requestAnimationFrame(gtick);
           }
         }else{
-          /* Same auction, later snapshot: update the open dialog in place.
-
-             This block used to clear modalRoot and call renderAuction again on
-             every snapshot. The guest threw away the dialog the stateTick
-             handler had just updated in place and built a new one - which is
-             what a guest sees as the auction window closing and reopening on
-             every bid, while the host (who skips all of this) sees it steady.
-             Two implementations of one update, and the destructive one ran last.
-
-             renderAuction already reuses a live dialog, so all that is left is to
-             copy the new numbers across and let it paint in place. The clock is
-             re-seeded only when clockSeq says a bid re-armed it; re-basing it
-             from every packet makes the bar twitch once per packet. The same
-             reasoning, in the same words, is in the stateTick handler. */
+          /* Same auction, later snapshot: copy the new numbers into the open dialog
+             instead of rebuilding it. The clock is re-seeded only when clockSeq says a
+             bid re-armed it. */
           activeAuction.turnPlayer=nextTurnPlayer;
           activeAuction.currentBid=Number(s.auction.currentBid)||0;
           activeAuction.highestBidder=s.auction.highestBidder==null?null:Number(s.auction.highestBidder);

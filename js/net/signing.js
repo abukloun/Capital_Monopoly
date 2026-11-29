@@ -1,22 +1,13 @@
 "use strict";
 /* ---------- Signed multiplayer messages ----------
-   Realtime broadcast does not tell a receiver who sent a message: the sender
-   id inside it is whatever the sending browser wrote there. On its own that
-   let any room member act on another player's turn, or pose as the host and
-   publish a made-up game state.
+   Realtime broadcast does not authenticate the sender, so every tab makes an
+   ECDSA P-256 key pair and registers the public key in room_keys under its
+   anonymous Supabase user (RLS: users write only their own rows). Every
+   message is signed, and receivers drop any message whose signature does not
+   match the key registered for its sender. The database registration order
+   (seq) also orders the host election.
 
-   Every tab now makes an ECDSA P-256 key pair whose private half never leaves
-   the browser, and registers the public half in room_keys under its own
-   anonymous Supabase user. Row-level security only lets a user write rows
-   for themselves, so a client id, once registered, is bound to one user and
-   one key. Every message is signed; receivers check the signature against the
-   key registered for the claimed sender and drop anything that does not
-   verify. The registration order (seq, assigned by the database) is also what
-   the host election sorts on, so a late joiner cannot pick an id that sorts
-   first and jump the queue.
-
-   If the database has no room_keys table yet (migration not applied), the
-   room runs exactly as before and the console says so. */
+   Without the room_keys table the room runs unsigned and the console says so. */
 const MP_SEC_KEY_ALGO={name:"ECDSA",namedCurve:"P-256"};
 const MP_SEC_SIGN_ALGO={name:"ECDSA",hash:"SHA-256"};
 const mpSec={mode:"legacy",room:"",uid:null,ownerId:null,keyPair:null,publicJwk:null,keys:new Map(),refreshTask:null,lastRefreshAt:0,sendChain:Promise.resolve(),recvChain:Promise.resolve()};

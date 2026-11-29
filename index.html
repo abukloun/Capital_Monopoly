@@ -1,11 +1,10 @@
 <!DOCTYPE html>
-<!-- CAPITAL v21: Supabase Realtime host-authoritative multiplayer + deterministic client-side visual movement -->
 
 <html lang="en">
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
-<title>Capital — Board Game</title>  <meta name="capital-version" content="v21">
+<title>Capital</title>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,600;0,700;0,900;1,600&amp;family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
@@ -13,6 +12,8 @@
 <link rel="stylesheet" href="css/capital.css">
 
 <link rel="stylesheet" href="css/board-2d.css">
+<link rel="stylesheet" href="css/setup.css">
+<link rel="stylesheet" href="css/rules-window.css">
 </head>
 <body>
 <audio id="capitalMusic" preload="auto" loop aria-hidden="true">
@@ -42,12 +43,18 @@
 </div>
 </div>
 <div class="menu-bg" id="setupScreen" style="display:none">
-<div class="menu-card">
-<h2 class="menu-title" style="font-size:20px">Game setup</h2>
-<label class="setup-label">Your nickname</label>
-<input class="setup-input" id="nickInput" maxlength="16" value="Player"/>
-<label class="setup-label">Total players (you + bots)</label>
-<div aria-label="Number of players" class="count-row" id="countRow">
+<div class="menu-card setup-card">
+<div class="setup-head">
+<h2 class="menu-title">Game setup</h2>
+<p class="setup-sub">Choose your name, your opponents and the money everyone starts with.</p>
+</div>
+<div class="setup-field">
+<label class="setup-label" for="nickInput">Your nickname</label>
+<div class="setup-name"><span class="setup-avatar" aria-hidden="true"></span><input class="setup-input" id="nickInput" maxlength="16" value="Player" autocomplete="nickname"/></div>
+</div>
+<div class="setup-field">
+<label class="setup-label" id="countLabel">Total players (you + bots)</label>
+<div aria-labelledby="countLabel" class="count-row" id="countRow" role="radiogroup">
 <button class="count-btn" data-count="2" onclick="window.Capital.select(2)" type="button">2</button>
 <button class="count-btn" data-count="3" onclick="window.Capital.select(3)" type="button">3</button>
 <button class="count-btn sel" data-count="4" onclick="window.Capital.select(4)" type="button">4</button>
@@ -56,20 +63,35 @@
 <button class="count-btn" data-count="7" onclick="window.Capital.select(7)" type="button">7</button>
 <button class="count-btn" data-count="8" onclick="window.Capital.select(8)" type="button">8</button>
 </div>
+</div>
+<div class="setup-field">
 <label class="setup-label" id="startingMoneyLabel">Starting capital</label>
-<select class="setup-input" id="startingMoneySelect" aria-label="Starting capital">
+<div class="setup-cash" id="setupCash" role="radiogroup" aria-labelledby="startingMoneyLabel">
+<button class="setup-cash-btn" type="button" role="radio" data-cash="500">$500</button>
+<button class="setup-cash-btn" type="button" role="radio" data-cash="1000">$1,000</button>
+<button class="setup-cash-btn" type="button" role="radio" data-cash="1500">$1,500</button>
+<button class="setup-cash-btn" type="button" role="radio" data-cash="2000">$2,000</button>
+<button class="setup-cash-btn" type="button" role="radio" data-cash="3000">$3,000</button>
+</div>
+<select class="setup-input setup-hidden-select" id="startingMoneySelect" aria-hidden="true" tabindex="-1">
 <option value="500">$500</option>
 <option value="1000">$1000</option>
 <option value="1500" selected>$1500</option>
 <option value="2000">$2000</option>
 <option value="3000">$3000</option>
 </select>
+</div>
+<div class="setup-field">
 <label class="setup-label" id="speedLabel">Game speed</label>
 <div class="speed-row" id="speedRow" role="radiogroup" aria-labelledby="speedLabel"><button class="speed-btn" type="button" role="radio" data-speed="normal">Normal</button><button class="speed-btn" type="button" role="radio" data-speed="fast">Fast</button></div>
-<div class="modal-btns" style="margin-top:16px">
-<button class="btn no" id="btnGameSettings" onclick="window.Capital.openSettings()" type="button">⚙ Game rules</button>
-<button class="btn yes" id="btnStart" onclick="window.Capital.start()" style="position:relative;z-index:100;pointer-events:auto" type="button">Start game</button>
-<button class="btn no" id="btnBack" onclick="window.Capital.back()" style="position:relative;z-index:100;pointer-events:auto" type="button">Back</button>
+</div>
+<div class="setup-rules">
+<div class="setup-rules-text"><span>Room rules</span><strong id="setupRulesSummary">Classic rules</strong></div>
+<button class="btn no" id="btnGameSettings" onclick="window.Capital.openSettings()" type="button">Edit rules</button>
+</div>
+<div class="modal-btns setup-actions">
+<button class="btn no" id="btnBack" onclick="window.Capital.back()" type="button">Back</button>
+<button class="btn yes" id="btnStart" onclick="window.Capital.start()" type="button">Start game</button>
 </div>
 </div>
 </div>
@@ -157,23 +179,24 @@
 <script src="js/engine/trade.js"></script>
 <script src="js/engine/save.js"></script>
 <script src="js/app/main.js"></script>
+<script src="js/ui/setup.js"></script>
 <div id="capitalDevRoot" aria-label="Developer tools">
   <div id="capitalDevPanel">
-    <div class="cap-dev-head"><div><div class="cap-dev-title" id="devTitle">ПАНЕЛЬ РАЗРАБОТЧИКА</div><div class="cap-dev-sub" id="devSub">только для тестирования</div></div><button class="cap-dev-btn" id="devClose" style="padding:4px 7px">✕</button></div>
-    <label class="cap-dev-label" id="devPlayerLabel" for="devPlayer">Игрок / бот</label>
+    <div class="cap-dev-head"><div><div class="cap-dev-title" id="devTitle">Developer panel</div><div class="cap-dev-sub" id="devSub">Local testing only</div></div><button class="cap-dev-btn" id="devClose" style="padding:4px 7px">✕</button></div>
+    <label class="cap-dev-label" id="devPlayerLabel" for="devPlayer">Player or bot</label>
     <select id="devPlayer" class="cap-dev-select"></select>
-    <label class="cap-dev-label" id="devAmountLabel" for="devAmount">Сумма</label>
+    <label class="cap-dev-label" id="devAmountLabel" for="devAmount">Amount</label>
     <input id="devAmount" class="cap-dev-input" type="number" min="0" step="10" value="1000">
-    <div class="cap-dev-row"><button class="cap-dev-btn good" id="devAdd" onclick="window.devAddMoney(document.getElementById('devAmount')?.value)">＋ Добавить деньги</button><button class="cap-dev-btn bad" id="devSubtract" onclick="window.devSubtractMoney(document.getElementById('devAmount')?.value)">－ Убавить деньги</button></div>
-    <div class="cap-dev-row"><button class="cap-dev-btn good" id="dev10k" onclick="window.devAddMoney(10000)">＋ $10,000</button><button class="cap-dev-btn bad" id="devZero" onclick="window.devSetZero()">Установить $0</button></div>
+    <div class="cap-dev-row"><button class="cap-dev-btn good" id="devAdd" onclick="window.devAddMoney(document.getElementById('devAmount')?.value)">Add money</button><button class="cap-dev-btn bad" id="devSubtract" onclick="window.devSubtractMoney(document.getElementById('devAmount')?.value)">Subtract money</button></div>
+    <div class="cap-dev-row"><button class="cap-dev-btn good" id="dev10k" onclick="window.devAddMoney(10000)">Add $10,000</button><button class="cap-dev-btn bad" id="devZero" onclick="window.devSetZero()">Set to $0</button></div>
     <div class="cap-dev-divider"></div>
-    <div class="cap-dev-row"><button class="cap-dev-btn accent" id="devWin" onclick="window.devWin()">🏆 Выиграть игру</button><button class="cap-dev-btn bad" id="devLose" onclick="window.devLose()">💀 Проиграть игру</button></div>
-    <div class="cap-dev-row"><button class="cap-dev-btn" id="devProps" onclick="window.devTakeProperties()">🏠 Вся недвижимость мне</button></div>
-    <label class="cap-dev-label" id="devDiceLabel">Кубики следующего хода</label>
-    <div class="cap-dev-dice"><select id="devD1" class="cap-dev-select"><option value="">—</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select><select id="devD2" class="cap-dev-select"><option value="">—</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select><button class="cap-dev-btn accent" id="devDice" onclick="window.devSetDice(document.getElementById('devD1')?.value,document.getElementById('devD2')?.value)">Применить</button></div>
+    <div class="cap-dev-row"><button class="cap-dev-btn accent" id="devWin" onclick="window.devWin()">Win game</button><button class="cap-dev-btn bad" id="devLose" onclick="window.devLose()">Lose game</button></div>
+    <div class="cap-dev-row"><button class="cap-dev-btn" id="devProps" onclick="window.devTakeProperties()">Take all properties</button></div>
+    <label class="cap-dev-label" id="devDiceLabel">Next roll</label>
+    <div class="cap-dev-dice"><select id="devD1" class="cap-dev-select"><option value="">—</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select><select id="devD2" class="cap-dev-select"><option value="">—</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select><button class="cap-dev-btn accent" id="devDice" onclick="window.devSetDice(document.getElementById('devD1')?.value,document.getElementById('devD2')?.value)">Apply</button></div>
     <div class="cap-dev-status" id="devStatus"></div>
   </div>
-  <button id="capitalDevToggle" type="button" title="Панель разработчика" onclick="window.devTogglePanel && window.devTogglePanel()">⚙</button>
+  <button id="capitalDevToggle" type="button" title="Developer panel" aria-label="Developer panel" onclick="window.devTogglePanel && window.devTogglePanel()">⚙</button>
 </div>
 
 <div id="capitalV15Status" role="status" aria-live="polite"></div>
