@@ -1,4 +1,4 @@
-/* CAPITAL — 2D board look (companion to board-2d-photo.css).
+/* CAPITAL — 2D board look (companion to css/board-2d.css).
    1) purchase window: the country's round flag in the header.
    2) tile names shrink only when they do not fit.
    Prices keep the game's own "$60" format everywhere.

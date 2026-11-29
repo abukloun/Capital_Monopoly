@@ -66,7 +66,7 @@ function makeMovingPiece(p){
    and measured up front for the whole board so a roll never pays the cost
    mid-animation. The board border is read from offsetWidth instead of a
    computed style, which does not trigger layout. */
-let TOKEN_W=27,TOKEN_H=27; /* round token: diameter is 3.77% of the board width, same as --tok in board-2d-photo.css, set in measureTokenPoints */
+let TOKEN_W=27,TOKEN_H=27; /* round token: diameter is 3.77% of the board width, same as --tok in css/board-2d.css, set in measureTokenPoints */
 let tokenPts=null,tokenPtsStamp=0;
 function tokenNudge(tile){
   /* keep in sync with the board CSS: resting tokens sit 1.2% of the board width toward the outer edge */
