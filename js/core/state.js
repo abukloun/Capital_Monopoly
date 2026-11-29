@@ -144,6 +144,7 @@ function applyGameSettings(s){
   renderVacationPot();
   try{const el=document.getElementById("startingMoneySelect");if(el)el.value=String(selectedStartingMoney);}catch(_){}
   persistGameSettings();
+  if(typeof renderSetupExtras==="function")renderSetupExtras();
 }
 function goPassBonus(){return Math.max(0,Math.round(Number(gameSettings.goBonus)||0));}
 // Landing exactly on GO pays one and a half times the pass bonus ($300 on the default $200).
