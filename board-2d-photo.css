@@ -544,3 +544,7 @@ html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-type-go.corner
   background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22 fill=%22none%22%3E%3Cpath d=%22M15 32h30M34 19l13 13-13 13%22 stroke=%22%23fff%22 stroke-width=%226.5%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E") center/62% no-repeat,radial-gradient(circle at 32% 26%,#dcff98,#5ccb57 55%,#2a8a47 100%);
   box-shadow:0 .2cqw .5cqw rgba(0,0,0,.45),inset 0 0 0 .16cqw rgba(255,255,255,.55)}
 html body #gameWrap:not(.view-3d) #board.board.board > .tile.tile-type-go.corner .tokens{top:4.9cqw!important;bottom:2.4cqw!important}
+
+/* ===== Readability: hovering a tile fades the tokens on it so its name and price show through ===== */
+html body #gameWrap:not(.view-3d) #board.board.board > .tile .tokens .player-piece{transition:opacity .15s ease}
+html body #gameWrap:not(.view-3d) #board.board.board > .tile:hover .tokens .player-piece{opacity:.18!important}

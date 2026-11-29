@@ -1,25 +1,15 @@
 /* CAPITAL — 2D board look (companion to board-2d-photo.css).
-   1) flat board: price text "$60" -> "60$" (like the reference photo)
-   2) purchase window: price "$220" -> "220$" and the country's round flag in the header.
+   1) purchase window: the country's round flag in the header.
+   2) tile names shrink only when they do not fit.
+   Prices keep the game's own "$60" format everywhere.
    Game data and logic are not touched. */
 (function () {
-  var re = /^\$\s?(\d[\d,.\s]*)$/;
-  function flip(el) {
-    var m = re.exec((el.textContent || '').trim());
-    if (m) el.textContent = m[1].trim() + '$';
-  }
-  function fixBoard() {
-    var list = document.querySelectorAll('#board .tile .price');
-    for (var i = 0; i < list.length; i++) flip(list[i]);
-  }
   function fixModal() {
     var root = document.getElementById('modalRoot');
     if (!root) return;
     var modals = root.querySelectorAll('.capital-property-modal:not(.capital-property-modal-2d)');
     for (var i = 0; i < modals.length; i++) {
       var m = modals[i];
-      var price = m.querySelector('.capital-property-price');
-      if (price) flip(price);
       var hero = m.querySelector('.capital-property-hero');
       if (hero && !hero.querySelector('.bm-flag')) {
         var bg = m.closest('.modal-bg');
@@ -77,9 +67,7 @@
   function start() {
     var b = document.getElementById('board');
     if (b) {
-      fixBoard();
       new MutationObserver(function (muts) {
-        fixBoard();
         for (var k = 0; k < muts.length; k++) {
           var t = muts[k].target;
           if (muts[k].type === 'childList' && t === b) { scheduleFit(); break; }
