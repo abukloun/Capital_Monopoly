@@ -200,6 +200,17 @@ button{font-family:inherit!important}
   --cat-brown:#a66d3d;
 }
 html,body{background:var(--c-bg)!important;color:var(--c-text)!important}
+/* MENU */
+#menuScreen{background:transparent!important}
+#menuScreen .title,#menuScreen h1{color:#fff!important;letter-spacing:-.045em!important}
+#menuScreen button{
+  border:1px solid var(--c-line)!important;
+  background:var(--c-surface)!important;
+  color:var(--c-text)!important;
+  border-radius:14px!important;
+  transition:.18s ease;
+}
+#menuScreen button:hover{background:var(--c-surface-3)!important;border-color:#46536b!important;transform:translateY(-1px)}
 /* SETUP */
 #setupScreen{background:transparent!important}
 #setupScreen .card,#setupScreen .panel{
@@ -840,7 +851,16 @@ body{
   #capitalMusicSettings{top:auto;bottom:74px;right:10px;width:min(330px,calc(100vw - 20px))}
 }
 
-
+/* ── capital-menu-audio-final ── */
+.menu-audio-controls{position:absolute;top:14px;right:14px;display:block;margin:0;padding:0;z-index:4}
+.menu-audio-btn{
+  min-width:0;
+  width:42px!important;
+  height:42px!important;
+  padding:0!important;
+  font-size:18px!important;
+  box-shadow:0 8px 22px rgba(0,0,0,.18)!important;
+}
 #capitalMusicSettings .cap-sfx-row{margin-top:14px}
 #capitalSfxRange{width:100%;accent-color:#7bd8b0;cursor:pointer}
 #capitalMusicRange,#capitalSfxRange{height:18px}
@@ -2085,7 +2105,18 @@ body{
 #capitalMusic{display:none!important}
 
 /* ── capital-v14-multiplayer-click-fix ── */
-
+#menuScreen{pointer-events:auto!important;z-index:30000!important}
+#menuScreen .menu-card{position:relative!important;z-index:30001!important;pointer-events:auto!important}
+#menuScreen #menuButtons{position:relative!important;z-index:30002!important;pointer-events:auto!important}
+#menuScreen #menuButtons .capital-mp-menu-btn{
+  position:relative!important;
+  z-index:30003!important;
+  pointer-events:auto!important;
+  cursor:pointer!important;
+  touch-action:manipulation;
+  user-select:none;
+}
+#menuScreen #menuButtons .capital-mp-menu-btn span{pointer-events:none!important}
 
 /* ── capital-v14-modal-layer-fix ── */
 /* Multiplayer dialogs must be above the main menu. */
@@ -2097,7 +2128,9 @@ body{
 #modalRoot .capital-mp-bg{z-index:40002!important}
 
 /* ── capital-v15-runtime-fix ── */
-
+#menuScreen .capital-mp-menu-btn{
+  -webkit-tap-highlight-color:transparent;
+}
 #capitalV15Status{
   position:fixed;
   left:50%;
@@ -3293,6 +3326,9 @@ html[lang] #gameWrap .board > .tile.corner .corner-label span{
 .capital-card-amount.neg strong{color:#ff7584}
 .capital-card-amount small{display:block;margin-top:3px;font-size:11px;color:#8d9aad}
 /* ---------- Main menu: Continue ---------- */
+#menuScreen #menuButtons .capital-continue-btn{display:flex!important;flex-direction:column;align-items:center;gap:3px;padding:11px 16px!important}
+#menuScreen .capital-continue-btn .cc-title{font-size:15px;font-weight:850}
+#menuScreen .capital-continue-btn .cc-sub{font-size:11px;font-weight:600;opacity:.85;font-variant-numeric:tabular-nums}
 #setupSaveNote{margin:10px 0 0!important;font-size:11px;color:#f5cc62;text-align:center}
 /* ---------- How to play ---------- */
 #howModalRoot .modal.capital-how-modal{
