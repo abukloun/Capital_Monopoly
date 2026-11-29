@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,600;0,700;0,900;1,600&amp;family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
-<script src="https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.min.js" defer></script>
+<script src="vendor/three.min.js" defer></script>
 <style id="capital-styles">
 /* CAPITAL — all game styles in one sheet, in cascade order.
    Sections are named after the original style blocks they came from. */
@@ -3600,6 +3600,10 @@ html[lang] #gameWrap .board > .tile.corner .corner-label span{
 @media (max-width:560px){
   .capital-action-event{top:8px!important}
 }
+@media (max-width:760px){
+  #gameWrap .layout > .side{width:100%!important;max-width:none!important;min-width:0!important;flex:1 1 auto!important;justify-self:stretch!important;align-self:stretch!important}
+  #gameWrap .dice-stage .cap-live-dice-canvas{width:74%!important;height:74%!important}
+}
 @media (prefers-reduced-motion:reduce){
   .capital-action-event{animation:none!important}
 }
@@ -4587,7 +4591,7 @@ html[lang] #gameWrap .board > .tile.corner .corner-label span{
      start message, with every snapshot (so a reconnect picks it up) and live in
      the lobby via "lobbySettings". Settings values are never trusted from a
      guest, and every field is clamped by sanitizeGameSettings. */
-  const GAME_SETTINGS_DEFAULTS={startingCash:1500,goBonus:200,jailFine:50,incomeTaxMode:"flat",incomeTaxPercent:10,turnTimer:0,auctionOnDecline:true,doubleRentOnMonopoly:true,evenBuild:true,freeParkingPot:false,botDifficulty:"normal",randomizePlayerOrder:false,rentWhileInJail:true,mortgageEnabled:true};
+  const GAME_SETTINGS_DEFAULTS={startingCash:1500,goBonus:200,jailFine:50,incomeTaxMode:"flat",incomeTaxPercent:10,turnTimer:0,auctionOnDecline:true,doubleRentOnMonopoly:true,evenBuild:true,freeParkingPot:false,botDifficulty:"normal",randomizePlayerOrder:false,rentWhileInJail:true,mortgageEnabled:true,lateGameRentBoost:false};
   const GAME_SETTINGS_KEY="capital.gameSettings.v1";
   let gameSettings={...GAME_SETTINGS_DEFAULTS};
   let freeParkingPotAmount=0;
@@ -4612,6 +4616,7 @@ html[lang] #gameWrap .board > .tile.corner .corner-label span{
     out.randomizePlayerOrder=!!v.randomizePlayerOrder;
     out.rentWhileInJail=v.rentWhileInJail!==false;
     out.mortgageEnabled=v.mortgageEnabled!==false;
+    out.lateGameRentBoost=!!v.lateGameRentBoost;
     return out;
   }
   function persistGameSettings(){try{localStorage.setItem(GAME_SETTINGS_KEY,JSON.stringify(gameSettings));}catch(_){}}
@@ -4625,6 +4630,9 @@ html[lang] #gameWrap .board > .tile.corner .corner-label span{
     try{const el=document.getElementById("startingMoneySelect");if(el)el.value=String(selectedStartingMoney);}catch(_){}
     persistGameSettings();
   }
+  function goPassBonus(){return Math.max(0,Math.round(Number(gameSettings.goBonus)||0));}
+  // Landing exactly on GO pays one and a half times the pass bonus ($300 on the default $200).
+  function goLandingBonus(){return Math.round(goPassBonus()*1.5);}
   function jailFineAmount(){return Math.max(0,Math.round(Number(gameSettings.jailFine)||0));}
   function turnTimerLimit(){const v=Number(gameSettings.turnTimer);return v>0?v*1000:0;}
   function botDifficultyTune(){const d=gameSettings.botDifficulty;return d==="easy"?{valueMult:.75,reserveExtra:250}:d==="hard"?{valueMult:1.15,reserveExtra:0}:{valueMult:1,reserveExtra:0};}
@@ -4640,6 +4648,7 @@ html[lang] #gameWrap .board > .tile.corner .corner-label span{
     if(!s.rentWhileInJail)out.push("No rent in jail");
     if(!s.mortgageEnabled)out.push("No mortgage");
     if(!s.evenBuild)out.push("Free build");
+    if(s.lateGameRentBoost)out.push("Late rent +25%");
     if(s.freeParkingPot)out.push("Vacation Cash");
     if(s.randomizePlayerOrder)out.push("Random order");
     if(s.botDifficulty!=="normal")out.push(`Bots ${s.botDifficulty}`);
@@ -5432,7 +5441,7 @@ html[lang] #gameWrap .board > .tile.corner .corner-label span{
         body.innerHTML=
           row("Starting cash",sel("gsCash",[["500","$500"],["1000","$1,000"],["1500","$1,500"],["2000","$2,000"],["3000","$3,000"]],draft.startingCash),"Each player begins with this amount.","💵")+
           row("Randomize player order",tog("gsRandom",draft.randomizePlayerOrder),"Shuffle the seating order at the start of every match.","🔀")+
-          row("Pass Start bonus",num("gsGo",draft.goBonus,0,2000,50),"Paid when passing GO. Landing exactly on GO pays $300.","➜")+
+          row("Pass Start bonus",num("gsGo",draft.goBonus,0,2000,50),`Paid when passing GO. Landing exactly on GO pays 1.5× ($${Math.round((Number(draft.goBonus)||0)*1.5)}).`,"➜")+
           row("Turn timer",sel("gsTimer",[[0,"Off"],["60","60 seconds"],["90","90 seconds"],["120","120 seconds"],["180","180 seconds"]],draft.turnTimer),"The host auto-rolls and ends idle turns. Never bids in auctions.","⏱");
         bindSel("gsCash","startingCash",true);bindTog("gsRandom","randomizePlayerOrder");bindNum("gsGo","goBonus",0,2000);bindSel("gsTimer","turnTimer",true);
       }else if(tab==="economy"){
@@ -5446,10 +5455,11 @@ html[lang] #gameWrap .board > .tile.corner .corner-label span{
           row("x2 rent on full-set properties",tog("gsMono",draft.doubleRentOnMonopoly),"Owning every property in a colour group doubles its base rent.","🏘️")+
           row("Vacation Cash",tog("gsPot",draft.freeParkingPot),"Taxes and fixed bank fees paid on their board squares go into a shared fund. The first player to land on Vacation collects it.","🏖️")+
           row("Auction",tog("gsAuction",draft.auctionOnDecline),"A property the landing player declines to buy is auctioned to the table.","🔨")+
-          row("Don't collect rent while in prison",tog("gsJailRent",draft.rentWhileInJail),"While the owner sits in Jail their properties collect nothing.","⛓️")+
+          row("Collect rent while in Jail",tog("gsJailRent",draft.rentWhileInJail),"Turn off so that properties collect nothing while their owner sits in Jail.","⛓️")+
           row("Mortgage",tog("gsMortgage",draft.mortgageEnabled),"Mortgage a property for half its price; mortgaged property collects no rent.","🏦")+
-          row("Even build",tog("gsEven",draft.evenBuild),"Houses and hotels must be built and sold evenly across a colour group.","🏗️");
-        bindTog("gsMono","doubleRentOnMonopoly");bindTog("gsPot","freeParkingPot");bindTog("gsAuction","auctionOnDecline");bindTog("gsJailRent","rentWhileInJail");bindTog("gsMortgage","mortgageEnabled");bindTog("gsEven","evenBuild");
+          row("Even build",tog("gsEven",draft.evenBuild),"Houses and hotels must be built and sold evenly across a colour group.","🏗️")+
+          row("Late-game rent boost",tog("gsBoost",draft.lateGameRentBoost),"After 20 rounds, or when the table runs low on cash, all rents rise by 25%.","⚡");
+        bindTog("gsMono","doubleRentOnMonopoly");bindTog("gsPot","freeParkingPot");bindTog("gsAuction","auctionOnDecline");bindTog("gsJailRent","rentWhileInJail");bindTog("gsMortgage","mortgageEnabled");bindTog("gsEven","evenBuild");bindTog("gsBoost","lateGameRentBoost");
       }else{
         body.innerHTML=
           row("Bot difficulty",sel("gsBot",[["easy","Easy"],["normal","Normal"],["hard","Hard"]],draft.botDifficulty),"Easy bots bid and build more cautiously; hard bots push harder.","🤖")+
@@ -6667,7 +6677,7 @@ html[lang] #gameWrap .board > .tile.corner .corner-label span{
     if(a.type==="jailRoll"||a.type==="jailPay"||a.type==="jailCard"){
       if(!isTurn||modalKind!=="jail")return;
       if(a.type==="jailRoll"){clearModal();beginTurnRoll(p,true);return;}
-      if(a.type==="jailPay"){const fineAmt=jailFineAmount();if(p.money<fineAmt)return;clearModal();p.money-=fineAmt;SFX.penalty();p.inJail=false;p.jailAttempts=0;log(`${playerLabel(p)} pays $${fineAmt} and leaves Jail.`);renderPlayers();if(checkBankrupt(p,null)){endTurn(p);return;}beginTurnRoll(p,false);return;}
+      if(a.type==="jailPay"){const fineAmt=jailFineAmount();if(p.money<fineAmt)return;clearModal();p.money-=fineAmt;addVacationCash(fineAmt);SFX.penalty();p.inJail=false;p.jailAttempts=0;log(`${playerLabel(p)} pays $${fineAmt} and leaves Jail.`);renderPlayers();if(checkBankrupt(p,null)){endTurn(p);return;}beginTurnRoll(p,false);return;}
       if(p.getOutCards<=0)return;clearModal();useJailCard(p);p.inJail=false;p.jailAttempts=0;SFX.coin();log(`${playerLabel(p)} uses a Get Out of Jail Free card and leaves Jail.`);beginTurnRoll(p,false);return;
     }
 
@@ -6885,7 +6895,7 @@ html[lang] #gameWrap .board > .tile.corner .corner-label span{
       if(window.THREE&&window.THREE.Scene){ok();return;}
       // Same build from several hosts, tried in order, so one blocked or down CDN
       // does not take the 3D board with it.
-      const urls=["https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.min.js","https://cdnjs.cloudflare.com/ajax/libs/three.js/r152/three.min.js","https://unpkg.com/three@0.152.2/build/three.min.js"];
+      const urls=["vendor/three.min.js","https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.min.js","https://cdnjs.cloudflare.com/ajax/libs/three.js/r152/three.min.js","https://unpkg.com/three@0.152.2/build/three.min.js"];
       const tryLoad=function(i){
         if(done)return;
         if(i>=urls.length){fail();return;}
@@ -8952,10 +8962,10 @@ html[lang] #gameWrap .board > .tile.corner .corner-label span{
   ];
 
   const CHANCE_CARDS=[
-    {t:"Advance to GO. Collect $300.",en:"Advance to GO. Collect $300.",moveTo:0},
+    {t:"Advance to GO. Collect {goLand}.",en:"Advance to GO. Collect {goLand}.",moveTo:0},
     {t:"Advance to New York.",en:"Advance to New York.",moveTo:39},
-    {t:"Advance to Nagoya. If you pass GO, collect $200.",en:"Advance to Nagoya. If you pass GO, collect $200.",moveTo:24},
-    {t:"Advance to Istanbul. If you pass GO, collect $200.",en:"Advance to Istanbul. If you pass GO, collect $200.",moveTo:11},
+    {t:"Advance to Nagoya. If you pass GO, collect {goPass}.",en:"Advance to Nagoya. If you pass GO, collect {goPass}.",moveTo:24},
+    {t:"Advance to Istanbul. If you pass GO, collect {goPass}.",en:"Advance to Istanbul. If you pass GO, collect {goPass}.",moveTo:11},
     {t:"Advance to the nearest airport.",en:"Advance to the nearest airport.",moveNearest:"station"},
     {t:"Go back 3 spaces.",en:"Go back 3 spaces.",moveBy:-3},
     {t:"Go directly to Jail.",en:"Go directly to Jail.",jail:true},
@@ -8970,7 +8980,7 @@ html[lang] #gameWrap .board > .tile.corner .corner-label span{
     {t:"Street repairs near your property.",en:"Street repairs near your property.",m:-100}
   ];
   const CHEST_CARDS=[
-    {t:"Advance to GO. Collect $300.",en:"Advance to GO. Collect $300.",moveTo:0},
+    {t:"Advance to GO. Collect {goLand}.",en:"Advance to GO. Collect {goLand}.",moveTo:0},
     {t:"Bank error in your favor.",en:"Bank error in your favor.",m:200},
     {t:"Pay medical bills.",en:"Pay medical bills.",m:-80},
     {t:"You sold your shares.",en:"You sold your shares.",m:120},
@@ -9016,7 +9026,7 @@ function tileLabel(t){return tileEN[t.id]||t.name;}
     const names=BOT_NAMES_EN;
     return names[p.id-1]||p.name||`Bot ${p.id}`;
   }
-  function cardLabel(c){return c.en||c.t;}
+  function cardLabel(c){return String(c.en||c.t||"").replace("{goLand}","$"+goLandingBonus()).replace("{goPass}","$"+goPassBonus());}
   function escapeHtml(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#039;"}[c]));}
   /* Still in play. `left` counts as out alongside `bankrupt`: a player who closed
      the game is no longer an opponent, and several callers - the winner check,
@@ -10108,6 +10118,7 @@ function tileLabel(t){return tileEN[t.id]||t.name;}
   }
   function updateFastPace(){
     // Once activated the mode stays on; toggling it back off made the announcement repeat.
+    if(!gameSettings.lateGameRentBoost)return;
     if(!fastPace&&isFastPace()){
       fastPace=true;
       toast("⚡ Fast-paced mode: rents +25%","gold");
@@ -10174,7 +10185,7 @@ function tileLabel(t){return tileEN[t.id]||t.name;}
     if(t.type==="station"){const n=TILES.filter(x=>x.type==="station"&&x.owner===t.owner&&!x.mortgaged).length;rent=n?25*Math.pow(2,n-1):0;}
     else if(t.type==="util"){const n=TILES.filter(x=>x.type==="util"&&x.owner===t.owner&&!x.mortgaged).length;rent=lastRollTotal*(n>=2?10:4);}
     else {const ladder=rentLadder(t);const level=t.hotel?5:(t.houses||0);rent=level>0?ladder[level]:(hasMonopoly(t.owner,t.group)&&gameSettings.doubleRentOnMonopoly?ladder[0]*2:ladder[0]);}
-    return fastPace?Math.round(rent*1.25):rent;
+    return fastPace&&gameSettings.lateGameRentBoost?Math.round(rent*1.25):rent;
   }
   function groupHasMortgage(t){return t?.type==="prop"&&TILES.some(x=>x.type==="prop"&&x.group===t.group&&x.mortgaged);}
   function groupHasBuildings(t){return t?.type==="prop"&&TILES.some(x=>x.type==="prop"&&x.group===t.group&&(x.hotel||(x.houses||0)>0));}
@@ -11031,7 +11042,7 @@ function tileLabel(t){return tileEN[t.id]||t.name;}
   window.animateMove=animateMove;
 
   function awardGoReward(p,landedExactly){
-    const amount=landedExactly?300:gameSettings.goBonus;
+    const amount=landedExactly?goLandingBonus():goPassBonus();
     p.money+=amount;SFX.income();
     const message=landedExactly?`lands on GO and collects $${amount}`:`passes GO and collects $${amount}`;
     log(`${playerLabel(p)} ${message}.`);
@@ -11070,7 +11081,7 @@ function tileLabel(t){return tileEN[t.id]||t.name;}
     log(`${playerLabel(p)} rolled ${d1} + ${d2} = ${total}${isDouble?" — double, another turn!":"."}`);tutorialAfterRoll();
     if(jailRoll){
       if(isDouble){p.inJail=false;p.jailAttempts=0;p.doubles=0;extraTurnPending=false;log(`${playerLabel(p)} rolled a double (${d1} + ${d2}) and leaves Jail.`);showActionEvent("jailfree",p,{titleEn:"OUT OF JAIL",detailEn:`Double ${d1} + ${d2}`,icon:"🔓",tone:"green",duration:1350});SFX.coin();}
-      else{p.jailAttempts=(p.jailAttempts||0)+1;if(p.jailAttempts>=3){const fineAmt=jailFineAmount();requirePayment(p,fineAmt,null,"Jail fine · three failed double rolls",settled=>{if(settled){SFX.penalty();p.inJail=false;p.jailAttempts=0;log(`${playerLabel(p)} failed to roll a double three times and pays $${fineAmt} to leave Jail.`);showActionEvent("jailfee",p,{titleEn:"JAIL FEE PAID",detailEn:"Three failed double rolls",amount:-fineAmt,icon:"🔓",tone:"red",duration:1450});}renderPlayers();endTurn(p);});return;}else{log(`${playerLabel(p)} failed the Jail roll (${d1} + ${d2}) and stays in Jail.`);endTurn(p);return;}}
+      else{p.jailAttempts=(p.jailAttempts||0)+1;if(p.jailAttempts>=3){const fineAmt=jailFineAmount();requirePayment(p,fineAmt,null,"Jail fine · three failed double rolls",settled=>{if(settled){addVacationCash(fineAmt);SFX.penalty();p.inJail=false;p.jailAttempts=0;p.doubles=0;extraTurnPending=false;log(`${playerLabel(p)} failed to roll a double three times, pays $${fineAmt} and moves ${total}.`);showActionEvent("jailfee",p,{titleEn:"JAIL FEE PAID",detailEn:"Three failed double rolls",amount:-fineAmt,icon:"🔓",tone:"red",duration:1450});renderPlayers();if(validTurn(p)){animateMove(p,total,()=>landPlayer(p));return;}}renderPlayers();endTurn(p);});return;}else{log(`${playerLabel(p)} failed the Jail roll (${d1} + ${d2}) and stays in Jail.`);endTurn(p);return;}}
     }else{
       p.doubles=isDouble?(p.doubles||0)+1:0;
       if(isDouble&&p.doubles>=3){p.doubles=0;extraTurnPending=false;sendToJail(p);endTurn(p);return;}
@@ -11293,7 +11304,14 @@ function tileLabel(t){return tileEN[t.id]||t.name;}
     renderPlayers();renderTokens();
     if(bot.inJail){
       scheduleBotAction(bot,()=>{
-        if(bot.getOutCards>0&&bot.money<250){useJailCard(bot);bot.inJail=false;bot.jailAttempts=0;log(`${playerLabel(bot)} uses a Get Out of Jail Free card.`);beginTurnRoll(bot,false);}
+        const fine=jailFineAmount();
+        const unowned=TILES.filter(t=>["prop","station","util"].includes(t.type)&&t.owner==null).length;
+        // Early on, every turn spent in Jail is a property missed, so get out.
+        // Once the board is owned, Jail is the safest square and the bot stays.
+        const wantsOut=unowned>=6;
+        if(!bot.inJail){beginTurnRoll(bot,false);return;}
+        if(wantsOut&&bot.getOutCards>0){useJailCard(bot);bot.inJail=false;bot.jailAttempts=0;log(`${playerLabel(bot)} uses a Get Out of Jail Free card.`);beginTurnRoll(bot,false);}
+        else if(wantsOut&&bot.money>=fine+200){bot.money-=fine;addVacationCash(fine);bot.inJail=false;bot.jailAttempts=0;SFX.penalty();log(`${playerLabel(bot)} pays $${fine} and leaves Jail.`);showActionEvent("jailfee",bot,{titleEn:"JAIL FEE PAID",detailEn:`Paid $${fine} to leave Jail`,amount:-fine,icon:"🔓",tone:"red",duration:1450});renderPlayers();beginTurnRoll(bot,false);}
         else beginTurnRoll(bot,true);
       },350);
       return;
@@ -11317,7 +11335,11 @@ function tileLabel(t){return tileEN[t.id]||t.name;}
         const needed=TILES.find(t=>t.owner===other.id&&isTradable(t)&&groupMissingFor(bot.id,t)===1);
         const offerProp=findBotTradeGive(bot,other,{tile:needed,value:botPropertyValue(bot,needed),missing:1});
         const offerCash=Math.min(bot.money,Math.max(20,Math.round((botPropertyValue(bot,needed)-(offerProp?botPropertyValue(bot,offerProp):0))*.55/10)*10));
-        if(needed&&needed.owner===other.id&&(!offerProp||offerProp.owner===bot.id)){
+        // The other bot has to want the deal too: it never gives up a tile from a
+        // group it is itself one short of, and it needs fair value in return.
+        const otherGives=botPropertyValue(other,needed),otherGets=offerCash+(offerProp?botPropertyValue(other,offerProp):0);
+        const otherAgrees=groupMissingFor(other.id,needed)>1&&otherGets>=otherGives*.9;
+        if(otherAgrees&&needed&&needed.owner===other.id&&(!offerProp||offerProp.owner===bot.id)&&bot.money>=offerCash){
           bot.money-=offerCash;other.money+=offerCash;if(offerProp)offerProp.owner=other.id;needed.owner=bot.id;
           SFX.coin();log(`${playerLabel(bot)} made a trade with ${playerLabel(other)}.`);toast(`🤝 ${playerLabel(bot)} ⇄ ${playerLabel(other)}`,'trade');
         }
@@ -11455,7 +11477,7 @@ function tileLabel(t){return tileEN[t.id]||t.name;}
     const root=openModal(jailHtml,"jail");
     if(!root)return;
     root.querySelector("#jRoll").onclick=()=>{if(remoteTurn)return;clearModal();beginTurnRoll(p,true);};
-    root.querySelector("#jPay").onclick=()=>{const fineAmt=jailFineAmount();if(remoteTurn||p.money<fineAmt)return;clearModal();p.money-=fineAmt;SFX.penalty();p.inJail=false;p.jailAttempts=0;log(`${playerLabel(p)} pays $${fineAmt} and leaves Jail.`);showActionEvent("jailfee",p,{titleEn:"JAIL FEE PAID",detailEn:`Paid $${fineAmt} to leave Jail`,amount:-fineAmt,icon:"🔓",tone:"red",duration:1450});renderPlayers();if(checkBankrupt(p,null)){endTurn(p);return;}beginTurnRoll(p,false);};
+    root.querySelector("#jPay").onclick=()=>{const fineAmt=jailFineAmount();if(remoteTurn||p.money<fineAmt)return;clearModal();p.money-=fineAmt;addVacationCash(fineAmt);SFX.penalty();p.inJail=false;p.jailAttempts=0;log(`${playerLabel(p)} pays $${fineAmt} and leaves Jail.`);showActionEvent("jailfee",p,{titleEn:"JAIL FEE PAID",detailEn:`Paid $${fineAmt} to leave Jail`,amount:-fineAmt,icon:"🔓",tone:"red",duration:1450});renderPlayers();if(checkBankrupt(p,null)){endTurn(p);return;}beginTurnRoll(p,false);};
     const card=root.querySelector("#jCard");if(card)card.onclick=()=>{if(remoteTurn||!(p.getOutCards>0))return;clearModal();useJailCard(p);p.inJail=false;p.jailAttempts=0;SFX.coin();log(`${playerLabel(p)} uses a Get Out of Jail Free card and leaves Jail.`);beginTurnRoll(p,false);};
     // Clicking the backdrop only hides the dialog; "Roll Dice" reopens it. It no longer forfeits the turn.
     root.onclick=e=>{if(!remoteTurn&&e.target===root)clearModal();};
@@ -11526,6 +11548,15 @@ function tileLabel(t){return tileEN[t.id]||t.name;}
     const amount=ev.amount==null?"":`<strong class="capital-action-amount ${ev.amount<0?"negative":"positive"}">${ev.amount>0?"+":""}$${Math.abs(ev.amount)}</strong>`;
     const root=document.createElement("div");root.className=`capital-action-event tone-${["gold","red","green","blue"].includes(ev.tone)?ev.tone:"gold"}`;root.setAttribute("role","status");root.innerHTML=`<div class="capital-action-card"><div class="capital-action-icon">${escapeHtml(ev.icon)}</div>${actionEventAvatar(ev.p)}<div class="capital-action-copy"><span class="capital-action-player">${escapeHtml(ev.p?playerLabel(ev.p):"")}</span><b>${escapeHtml(title)}</b>${detail?`<small>${escapeHtml(detail)}</small>`:""}</div>${amount}</div>`;
     document.body.appendChild(root);
+    try{
+      const c=boardView!=="3d"&&document.getElementById("center");
+      const r=c&&c.offsetParent?c.getBoundingClientRect():null;
+      if(r&&r.width>=360&&r.height>=260){
+        root.style.setProperty("top",Math.round(r.top+14)+"px","important");
+        root.style.setProperty("left",Math.round(r.left+r.width/2)+"px","important");
+        root.style.setProperty("width",`min(440px,${Math.round(r.width-28)}px)`,"important");
+      }
+    }catch(_){}
     const done=()=>{if(root.parentNode)root.remove();actionEventBusy=false;actionEventTimer=setTimeout(runActionEventQueue,80);};
     const duration=Math.max(350,Math.min(2800,Number(ev.duration)||1450));
     actionEventTimer=setTimeout(done,duration*(isFast()?.6:1)*(actionEventQueue.length>2?.65:1));
@@ -13171,7 +13202,7 @@ document.addEventListener("keydown",e=>{
       rows+=`<span>${"Base rent"}</span><span>$${t.rent||0}</span><span>${"Buildings"}</span><span>${t.hotel?("🏨 Hotel"):(t.houses?`🏠 ${t.houses}`:("None"))}</span>`;
     }
     rows+=`<span>${"Status"}</span><span>${propertyStatusLabel(t)}</span>`;
-    if(fastPace)rows+=`<span>${"Fast mode"}</span><span>+25%</span>`;
+    if(fastPace&&gameSettings.lateGameRentBoost)rows+=`<span>${"Fast mode"}</span><span>+25%</span>`;
     tt.innerHTML=`<div class="tt-top"><div class="tt-color" style="background:${GROUP_UI[t.group]||"#8d9aad"}"></div><div class="tt-name">${escapeHtml(tileLabel(t))}<div class="tt-kind">${escapeHtml(propertyGroupLabel(t))} · ${kind}</div></div><div class="tt-price">$${t.price||0}</div></div><div class="tt-grid">${rows}</div>${t.mortgaged?`<div class="tt-mortgage">${"This property is currently mortgaged."}</div>`:""}`;
     tt.classList.add("show");moveTooltip(e);
   }

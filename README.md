@@ -26,9 +26,8 @@ nothing to install. If you prefer a server, any static one will do:
 cd Capital_Monopoly && python3 -m http.server 8000
 ```
 
-The 3D board loads three.js from a CDN the first time you switch to it, so that
-one mode needs a network connection. If it cannot load, the game stays in 2D
-and nothing breaks.
+three.js ships in `vendor/` (MIT, see `vendor/three.LICENSE`), so the 3D dice
+and the 3D board work offline. Public CDNs are only a fallback.
 
 ## What is in it
 
@@ -102,7 +101,7 @@ root.
 ## How it is built
 
 One `index.html` holds the whole game — markup, styles, engine and renderer.
-Three.js and the Supabase client load from CDNs. Multiplayer uses Supabase
+Three.js is vendored in `vendor/`; the Supabase client loads from a CDN. Multiplayer uses Supabase
 Realtime and the `rooms` table; fonts load from Google Fonts. The 2D bot game
 does not require the multiplayer service.
 
