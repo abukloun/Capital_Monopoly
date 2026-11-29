@@ -4,13 +4,9 @@
    touches game state directly - Save goes through applyGameSettings, which is
    the single writer, and the host broadcasts the result to the room. */
 function openGameSettings(editable=true){
-  /* Room rules are ALWAYS a standalone layer while a multiplayer room is
-     active. Two things write to modalRoot independently of the user:
-     the host/guest flow draws its lobby after the async subscribe resolves,
-     and any incoming state redraws the lobby. Anything rendered into
-     modalRoot here would be wiped by the next one of those, and its own
-     close path would wipe the lobby in return. The layer is closed only by
-     its own buttons, and only modalRoot's owner clears modalRoot. */
+  /* In a multiplayer room the rules window is its own layer: the lobby redraws
+     modalRoot on its own, which would wipe the window, and the window's close
+     would wipe the lobby. */
   if(mp.active)return openGameSettingsLayer(editable);
   return openGameSettingsIn(null,editable);
 }
@@ -155,13 +151,8 @@ function mpHandleChannelStatus(status){
     }
   }
 }
-/* deadlineMs exists because a retry is a different kind of question.
-
-   The first subscribe is allowed the full 15s, because a cold realtime edge on
-   the free tier genuinely can take that long and failing a healthy join is worse
-   than making someone wait. A retry is only asking "is it still broken?", and
-   there is no reason to make a player stare at a spinner for another 15s per
-   attempt to learn that the answer has not changed. */
+/* The first subscribe gets the full 15s (a cold realtime edge can be slow);
+   retries get less, because they only check whether it is still failing. */
 function mpSubscribeChannel(deadlineMs=15000){
   // One subscription attempt owns the channel. Old callbacks cannot mutate a
   // replacement room, and CLOSED from deliberate removal is ignored.
@@ -251,16 +242,9 @@ function mpTeardownTransport(delay=0){
   const close=async()=>{try{if(channel&&client)await client.removeChannel(channel);}catch(_){} };
   if(delay>0)setTimeout(close,delay);else close();
 }
-/* Subscribe, but do not give up on the first failure.
-
-   The realtime service is the only thing standing between two people and a
-   game, and it is the part that blips: a restarting edge, a cold start on the
-   free tier, or a 5xx from the edge all fail the FIRST subscribe and succeed on
-   the second. Before this, a single failure tore the transport down and left the
-   player with no multiplayer at all until they reloaded.
-
-   Each attempt still removes the previous channel before making a new one
-   (mpSubscribeChannel does that), so a retry cannot stack subscriptions. */
+/* Subscribe with retries: a restarting or cold realtime edge often fails the
+   first attempt and succeeds on the next. mpSubscribeChannel removes the old
+   channel first, so retries never stack subscriptions. */
 async function mpSubscribeWithRetry(tries){
   const epoch=mp.transportEpoch;
   let last=null;

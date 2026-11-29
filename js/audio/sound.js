@@ -2,27 +2,13 @@
 
 /* ---------- Sound + external music ---------- */
 let musicEl=null;
-/* Music gain.
-   The theme is mastered near full scale, and HTMLMediaElement.volume is a
-   linear amplitude multiplier. That made the slider almost useless: 10% was
-   already "too loud" while 40% was painful, because 10% of a hot master is
-   only 20dB down and the usable range was crushed into the top of the fader.
-
-   Squaring maps the slider onto a perceptual curve instead:
-       10% ->  1%  (-40dB)  properly quiet
-       40% -> 16%  (-16dB)  a normal background level
-      100% ->100%           still available for people who want it loud
-   A squared fader is what a mixing desk gives you, and it makes the number on
-   the slider mean what the listener expects it to mean. */
+/* Music gain follows a squared fader curve (10% -> -40dB, 40% -> -16dB,
+   100% -> full), so the slider matches what the ear hears. The theme is
+   mastered near full scale, and a linear slider is too loud at low settings. */
 const cap3dDefaultMusicVolume=0.40;
 const cap3dDefaultSfxVolume=0.55;
-/* One fader curve for both sliders.
-   The music side got the perceptual curve first; the effects side was left
-   linear, which is why 30% on the effects slider was reported as deafening
-   while the same 30% on music was reasonable. Linear 30% is -10dB of
-   amplitude, and every wav effect is mastered to a 0.96 peak, so 30% played
-   the effects at -13.5dBFS, on top of the theme. Same number, wildly
-   different result, because one fader was curved and the other was not. */
+/* Effects use the same squared curve as music, so the same slider value means
+   the same loudness on both. */
 function faderCurve(v){return Math.pow(Math.max(0,Math.min(1,v)),1.7);}
 function musicGain(){
   // 1.35 rather than a hard square: keeps the top of the fader usable while
@@ -70,16 +56,9 @@ function startMusic(){
     });
   }
 }
-/* Browsers refuse to start audio before a user gesture, so "play music in the
-   menu automatically" cannot be done by calling play() on load alone. The
-   theme is attempted immediately, and the first pointer, key or touch anywhere
-   starts it for real. The listeners detach themselves once the music is
-   actually running, so this is not a permanent handler.
-
-   Previously this was a one-shot pointerdown listener registered at the very
-   end of the file. It worked only if the first click landed somewhere that
-   did not stop propagation, and it never covered keyboard or touch, so on
-   some machines the menu stayed silent for good. */
+/* Browsers block audio until the first user gesture. The theme is tried at
+   once, and any pointer, key or touch starts it for real; the listeners remove
+   themselves once music is playing. */
 let musicAutoplayUnlocked=false,musicUnlockArmed=false;
 function musicStartFromGesture(){
   const m=ensureMusic();
@@ -112,20 +91,9 @@ function stopMusic(){
 let diceSfxEl=null,stepSfxEl=null;
 function ensureDiceSfx(){if(!diceSfxEl)diceSfxEl=document.getElementById("capitalDiceSfx");return diceSfxEl;}
 function ensureStepSfx(){if(!stepSfxEl)stepSfxEl=document.getElementById("capitalStepSfx");return stepSfxEl;}
-/* Playing short effects.
-   These used to be played through a freshly cloned <audio> element every time,
-   which asks the browser's media pipeline to start a playback for each sound.
-   Start-up is then at the mercy of that pipeline rather than on the audio
-   clock, so an effect can visibly arrive after the thing that caused it - the
-   "sounds lag" report. Eleven of the thirteen effects are under half a second
-   and the shortest is 0.12s, so for most of them the latency is a large
-   fraction of the sound itself.
-
-   Each file is now fetched once and decoded to an AudioBuffer, then replayed
-   with a BufferSource started straight on the AudioContext clock. The media
-   element path stays as a fallback, because decodeAudioData needs a user
-   gesture in some browsers and refusing to make a sound there would be worse
-   than a slightly late one. */
+/* Short effects play from decoded AudioBuffers on the AudioContext clock, so
+   they start on time. The <audio> element path is the fallback for browsers
+   that refuse decodeAudioData before a gesture. */
 const decodedAudioCache=new Map();
 const externalSfxCache=new Map();
 const externalSfxRecent=new Map();
@@ -189,23 +157,10 @@ function loadDecodedSfx(file,volume){
     });
   return true;
 }
-/* Effects must make a sound on the very first call, and the dice roll is the
-   one that must never be silent.
-
-   Two things used to conspire against that. The primary path is asynchronous:
-   it fetches the file, decodes it, and only then starts a source. The first
-   time any file is played that is a network round trip plus a decode, which is
-   far longer than the roll animation that triggers it, so the first roll was
-   silent and the sound arrived late or never.
-
-   And dice-roll.wav is not a WAV file at all - it is MPEG audio wearing a .wav
-   extension. Browsers sniff the container so it plays, but any path that
-   trusts the extension does not, which is a trap worth not standing on.
-
-   So the media element handles the first play of each file, immediately, from
-   its own preloaded copy, and the decoded-buffer path takes over from the
-   second play onwards, once the buffer exists. Both routes reach the same
-   limiter. */
+/* The first play of each file goes through its preloaded <audio> element, so
+   the first dice roll is never silent while the buffer is still being fetched
+   and decoded; later plays use the decoded buffer. dice-roll.wav is MPEG audio
+   with a .wav name, so nothing may rely on the extension. */
 const externalSfxPrimed=new Set();
 function playExternalSfx(file,volume=.72){
   if(!soundEnabled||gamePaused)return;
@@ -278,17 +233,12 @@ function tone(freq,duration,type="sine",volume=.045,when=0){
   if(type==="sawtooth"||type==="square"){filter.type="lowpass";filter.frequency.setValueAtTime(Math.min(5200,Math.max(500,freq*7)),now);osc.connect(filter);filter.connect(gain);}else osc.connect(gain);
   gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(Math.max(.0001,volume*sfxGain()),now+.008);gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
   gain.connect(bus);osc.start(now);osc.stop(now+duration+.025);
-  // Release the graph when the sound is over. A node that stays connected to
-  // the bus stays in the rendering graph forever, and the browser walks that
-  // whole graph every 128 samples, so leaking one node per sound made the
-  // game get steadily slower the longer it was played. This was the lag.
+  // Disconnect when the sound ends: a node left connected stays in the
+  // rendering graph and slows the game down over a long session.
   osc.onended=()=>{try{osc.disconnect();gain.disconnect();if(filter)filter.disconnect();}catch(_){}};
 }
-/* A struck-metal partial stack. Three inharmonic partials are what makes a
-   coin or a small bell read as metal rather than as a beep; a single sine is
-   what made the old sounds thin. `drop` bends the pitch downwards over the
-   tail, which is the difference between something being handed to you and
-   something being taken away. */
+/* A struck-metal sound: three inharmonic partials read as a coin or a small
+   bell. `drop` bends the pitch down over the tail, for money going out. */
 function metal(when,freq,dur,vol,drop){
   const ctx=ensureAudio(),bus=sfxBus();
   if(!ctx||!bus)return;
@@ -317,10 +267,8 @@ function noise(duration=.08,volume=.025,when=0){
   for(let i=0;i<len;i++)data[i]=(Math.random()*2-1)*(1-i/len);
   const src=ctx.createBufferSource(),gain=ctx.createGain(),filter=ctx.createBiquadFilter();
   const now=ctx.currentTime+when;filter.type="highpass";filter.frequency.value=900;gain.gain.value=volume*sfxGain();
-  // The gain node has to sit in the chain. It used to be created and given a
-  // value, then left out of the signal path entirely: the step sounds played
-  // at full volume and ignored both their own volume argument and the
-  // player's effects volume setting.
+  // The gain node sits in the chain so steps follow their own volume and the
+  // player's effects setting.
   src.buffer=buffer;src.connect(filter);filter.connect(gain);gain.connect(bus);src.start(now);
   // Release the graph when done, same reason as tone() and metal().
   src.onended=()=>{try{src.disconnect();filter.disconnect();gain.disconnect();}catch(_){}};
@@ -350,22 +298,14 @@ const SFX={
     metal(t+.10,1760,.5,.36,0);
     tone(140,.22,"sine",.20,0);
   },
-  /* Paying rent. This used to be payment.wav layered on top of coin(), which
-     is an ascending chime: the game played the "you gained money" sound while
-     taking money away, so paying rent sounded like a reward and was buried
-     under the music because it was a 0.22s blip.
-
-     This is built instead of played. Three struck-metal partials bending
-     downwards, so the pitch falls the way a dropped coin does, over a short
-     low body hit for weight. Two strikes rather than one give it a rhythm you
-     can hear, and it is loud enough to cut through the theme. */
+  /* Rent payment sound: falling struck-metal partials over a low body hit, two
+     strikes, loud enough to sit above the theme. It must sound like money
+     leaving, not the rising coin chime used for income. */
   rentPay(){
     const ctx=ensureAudio();if(!ctx)return;
     const t=ctx.currentTime;
-    // Levels calibrated against the measured loudness of the wav effects
-    // (payment.wav peaked at 0.96, rms 0.40). A first attempt used the old
-    // chimes' 0.05-ish figures and rendered at -39dBFS, which is silent in
-    // practice; a payment you cannot hear is the bug this replaced.
+    // Levels matched to the measured loudness of the wav effects
+    // (peak 0.96, rms 0.40), so the payment is as audible as they are.
     metal(t,1245,.36,.49,.17);
     metal(t+.052,935,.30,.39,.17);
     tone(168,.20,"sine",.31,0);

@@ -25,10 +25,10 @@ function openTradeModal(){
   if(!canManageTurn()||modalOpen||!players[0]?.human||currentPlayer()!==players[0]||players[0].bankrupt)return;
   const me=players[0],bots=alive().filter(p=>!p.human);
   if(!bots.length){toast(T("noBotProps"),"warn");return;}
-  const en=lang==="en";
+  
   const deal={bot:(bots.find(b=>TILES.some(t=>t.owner===b.id&&isTradable(t)))||bots[0]),give:new Set(),get:new Set(),cashIn:0,cashOut:0};
   const bg=openModal(`<div class="modal-bg"><div class="modal capital-trade-modal" role="dialog" aria-modal="true" aria-labelledby="ctTitle">
-    <div class="ct-head"><h3 id="ctTitle">🤝 ${T("trade")}</h3><button type="button" class="ct-x" id="tradeClose" aria-label="${T("close")}">✕</button></div>
+    <div class="ct-head"><h3 id="ctTitle">${T("trade")}</h3><button type="button" class="ct-x" id="tradeClose" aria-label="${T("close")}">✕</button></div>
     <div class="ct-bots" role="tablist" aria-label="${"Trade partner"}"></div>
     <div class="ct-cols">
       <section class="ct-col"><h4>${"You give"}</h4><div class="ct-list" id="ctGive"></div>
@@ -37,7 +37,7 @@ function openTradeModal(){
         <label class="ct-cash"><span>${"Cash"}</span><input id="ctCashOut" type="number" min="0" step="10" value="0" inputmode="numeric"><small id="ctCashOutMax"></small></label></section>
     </div>
     <div class="ct-meter"><div class="ct-bar"><i id="ctBar"></i></div><div class="ct-verdict" id="ctVerdict" aria-live="polite"></div></div>
-    <div class="modal-btns ct-actions"><button class="btn no" type="button" id="ctFair">⚖ ${"Make it fair"}</button><button class="btn yes" type="button" id="tradeOffer">💱 ${"Offer trade"}</button></div>
+    <div class="modal-btns ct-actions"><button class="btn no" type="button" id="ctFair">Make it fair</button><button class="btn yes" type="button" id="tradeOffer">Offer trade</button></div>
   </div></div>`,"trade");
   if(!bg)return;
   const $=s=>bg.querySelector(s);
@@ -68,7 +68,7 @@ function openTradeModal(){
     const cls=ev.empty?"":ev.accept?"good":ev.ratio>=.8?"close":"bad";
     bar.className=cls;v.className="ct-verdict "+cls;
     v.textContent=ev.empty?("Pick what you give and what you want in return.")
-      :ev.accept?(`✓ ${name} will accept this deal.`)
+      :ev.accept?(`${name} will accept this deal.`)
       :ev.ratio>=.8?(`Almost — add $${ev.missing} to seal it.`)
       :(`${name} won't accept — add $${ev.missing} or offer more.`);
     $("#tradeOffer").disabled=ev.empty;
@@ -120,7 +120,6 @@ function showGameOver(winner){
   mpPendingTrade=null;mpLastTradeId=null;
   pausedByUser=false;syncPause();renderPauseUI();
   if(!mp.active)clearSave();
-  const isEn=lang==="en";
   const me=(mp.active?mpLocalPlayer():players.find(p=>p.human))||players[0]||null;
   const humanWon=!!(winner&&me&&winner.id===me.id&&!winner.bankrupt);
   humanWon?SFX.win():SFX.lose();

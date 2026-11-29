@@ -51,20 +51,9 @@ function declareBankruptcy(p,creditorId=null){
   p.bankrupt=true;
   returnJailCards(p);
   const creditor=creditorId!=null?players[creditorId]:null;
-  /* The creditor takes whatever cash the debtor actually has, and nothing else.
-
-     This used to read `creditor.money = Math.max(0, creditor.money + p.money)`,
-     on a comment claiming the creditor had already been paid in full and this
-     was clawing back the unpaid part. That is wrong twice over.
-
-     p.money is only non-negative on the paths that reach here through
-     requirePayment, so on those it happened to be harmless. But checkBankrupt is
-     also called after a card's "collect from each player" (checkBankrupt(o,p.id)),
-     where p.money has already gone NEGATIVE. There the old line debited the
-     creditor by the size of the shortfall: a player landing a Collect From
-     Everyone card against someone who could not cover it took money away from
-     them. The creditor is never pre-paid before a bankruptcy on any path, so
-     there is no clawback to do - just hand over the cash that exists. */
+  /* The creditor receives only the cash the debtor actually has. p.money can be
+     negative here (after a collect-from-everyone card), and a negative amount
+     must never be taken from the creditor. */
   if(creditor&&!creditor.bankrupt)creditor.money=Math.max(0,creditor.money+Math.max(0,p.money));
   p.money=0;
   /* Every property the bankrupt player held returns to the bank immediately:

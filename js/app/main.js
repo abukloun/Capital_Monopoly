@@ -12,19 +12,19 @@ function refreshDevPlayers(){
   if(sel.dataset.playersSig===signature)return;
   sel.dataset.playersSig=signature;
   const prev=sel.value;sel.innerHTML="";
-  players.forEach(p=>{if(!p)return;const o=document.createElement("option");o.value=p.id;o.textContent=`${p.human?"👤":"🤖"} ${playerLabel(p)} — $${Math.max(0,Math.floor(p.money))}${p.bankrupt?` · ${lang==="en"?"bankrupt":"банкрот"}`:""}`;sel.appendChild(o);});
+  players.forEach(p=>{if(!p)return;const o=document.createElement("option");o.value=p.id;o.textContent=`${p.human?"👤":"🤖"} ${playerLabel(p)} — $${Math.max(0,Math.floor(p.money))}${p.bankrupt?` · ${"bankrupt"}`:""}`;sel.appendChild(o);});
   if(players.some(p=>String(p.id)===prev))sel.value=prev;else if(players[0])sel.value=String(players[0].id);
 }
 function devRefresh(){refreshDevPlayers();renderPlayers();renderTokens();updateBadge();}
 function mpDevIsGuest(){return mp.active&&!mp.host;}
 function devChangeMoney(delta,setExact=false){
   if(devBlocked())return false;
-  if(state===STATES.GAME_OVER){devStatus("Игра уже завершена.");return;}
-  const p=devSelectedPlayer();if(!p){devStatus("Нет игрока.");return;}
+  if(state===STATES.GAME_OVER){devStatus("The game is already over.");return;}
+  const p=devSelectedPlayer();if(!p){devStatus("No player selected.");return;}
   if(mpDevIsGuest()){
     const amt=setExact?Math.max(0,Number(document.getElementById("devAmount")?.value)||0):delta;
     mpProxyAction({type:"devMoney",targetId:p.id,delta:setExact?(amt-p.money):amt});
-    devStatus(lang==="en"?"DEV sent to host…":"DEV отправлен хосту…");
+    devStatus("DEV sent to host…");
     return;
   }
   const amount=Math.max(0,Number(document.getElementById("devAmount")?.value)||0);
@@ -40,10 +40,10 @@ function devChangeMoney(delta,setExact=false){
 function devZero(){
   if(devBlocked())return false;
   const p=devSelectedPlayer();if(!p)return;
-  if(mpDevIsGuest()){mpProxyAction({type:"devZero",targetId:p.id});devStatus(lang==="en"?"DEV sent to host…":"DEV отправлен хосту…");return;}
+  if(mpDevIsGuest()){mpProxyAction({type:"devZero",targetId:p.id});devStatus("DEV sent to host…");return;}
   p.money=0;
   if(mp.active){checkBankrupt(p,null);}
-  else if(p.human){p.bankrupt=true;log(`DEV: ${playerLabel(p)} обанкрочен.`);}
+  else if(p.human){p.bankrupt=true;log(`DEV: ${playerLabel(p)} is bankrupt.`);}
   else{checkBankrupt(p,null);}
   devRefresh();saveGame();
   if(mp.active&&mp.host)mpPublishSnapshot(true);
@@ -52,11 +52,11 @@ function devZero(){
 }
 function devLose(){
   if(devBlocked())return false;
-  if(!players.length){devStatus("Сначала начни игру.");return;}
+  if(!players.length){devStatus("Start a game first.");return;}
   const me=devSelectedPlayer()||mpLocalPlayer()||players.find(p=>p.human)||players[0];
-  if(mpDevIsGuest()){mpProxyAction({type:"devLose",targetId:me?.id});devStatus(lang==="en"?"DEV sent to host…":"DEV отправлен хосту…");return;}
+  if(mpDevIsGuest()){mpProxyAction({type:"devLose",targetId:me?.id});devStatus("DEV sent to host…");return;}
   const winner=mp.active?(players.find(x=>x&&!x.bankrupt&&x.id!==me.id)||null):(players.find(p=>!p.human&&!p.bankrupt)||players.find(p=>p.id!==me.id&&!p.bankrupt));
-  if(!me||!winner){devStatus(mp.active?(lang==="en"?"Need another player.":"Нужен другой игрок."):(lang==="en"?"Need at least one bot.":"Нужен хотя бы один бот."));return;}
+  if(!me||!winner){devStatus(mp.active?("Need another player."):("Need at least one bot."));return;}
   cancelFrames();cancelBotTimers();runId++;
   players.forEach(p=>{
     if(!p)return;
@@ -67,39 +67,39 @@ function devLose(){
   renderTokens();renderPlayers();
   if(mp.active&&mp.host)mpPublishSnapshot(true);
   showGameOver(winner);
-  devStatus(`${playerLabel(me)} проиграл. ${playerLabel(winner)} победил.`);
+  devStatus(`${playerLabel(me)} lost. ${playerLabel(winner)} wins.`);
 }
 function devWin(){
   if(devBlocked())return false;
-  if(!players.length){devStatus("Сначала начни игру.");return;}
+  if(!players.length){devStatus("Start a game first.");return;}
   const winner=devSelectedPlayer()||mpLocalPlayer()||players.find(p=>p.human&&!p.bankrupt)||players[0];
-  if(mpDevIsGuest()){mpProxyAction({type:"devWin",targetId:winner?.id});devStatus(lang==="en"?"DEV sent to host…":"DEV отправлен хосту…");return;}
-  if(!winner){devStatus("Игрок не найден.");return;}
+  if(mpDevIsGuest()){mpProxyAction({type:"devWin",targetId:winner?.id});devStatus("DEV sent to host…");return;}
+  if(!winner){devStatus("Player not found.");return;}
   cancelFrames();cancelBotTimers();runId++;
   players.forEach(p=>{if(p&&p.id!==winner.id){p.bankrupt=true;p.money=0;TILES.forEach(t=>{if(t.owner===p.id){t.owner=null;t.houses=0;t.hotel=false;t.mortgaged=false;}});}});
   winner.bankrupt=false;winner.money=Math.max(0,winner.money);
   renderTokens();renderPlayers();saveGame();
   if(mp.active&&mp.host)mpPublishSnapshot(true);
-  showGameOver(winner);devStatus(`${playerLabel(winner)} победил.`);
+  showGameOver(winner);devStatus(`${playerLabel(winner)} wins.`);
 }
 function devTakeProperties(){
   if(devBlocked())return false;
-  const me=devSelectedPlayer()||mpLocalPlayer()||players.find(p=>p.human)||players[0];if(!me){devStatus("Сначала начни игру.");return;}
-  if(mpDevIsGuest()){mpProxyAction({type:"devTakeProps",targetId:me.id});devStatus(lang==="en"?"DEV sent to host…":"DEV отправлен хосту…");return;}
+  const me=devSelectedPlayer()||mpLocalPlayer()||players.find(p=>p.human)||players[0];if(!me){devStatus("Start a game first.");return;}
+  if(mpDevIsGuest()){mpProxyAction({type:"devTakeProps",targetId:me.id});devStatus("DEV sent to host…");return;}
   let count=0;
   TILES.forEach(t=>{if(["prop","station","util"].includes(t.type)&&t.owner!=null&&t.owner!==me.id){t.owner=me.id;count++;}});
   renderTokens();renderPlayers();saveGame();
   if(mp.active&&mp.host)mpPublishSnapshot(true);
-  devStatus(`Передано недвижимости: ${count}`);log(`DEV: вся недвижимость передана ${playerLabel(me)}.`);
+  devStatus(`Properties moved: ${count}`);log(`DEV: every property now belongs to ${playerLabel(me)}.`);
 }
 function devSetDice(a,b){
   if(devBlocked())return false;
   const fromArgs=arguments.length>=2;
   const va=fromArgs?Number(a):Number(document.getElementById("devD1")?.value);
   const vb=fromArgs?Number(b):Number(document.getElementById("devD2")?.value);
-  if(!(va>=1&&va<=6&&vb>=1&&vb<=6)){devDiceOverride=null;devStatus("Выбери оба кубика.");return;}
-  if(mpDevIsGuest()){mpProxyAction({type:"devDice",d1:va,d2:vb});devStatus(lang==="en"?"DEV dice sent to host…":"Кубики отправлены хосту…");return;}
-  devDiceOverride=[va,vb];devStatus(`Следующий бросок: ${va}+${vb}=${va+vb}`);
+  if(!(va>=1&&va<=6&&vb>=1&&vb<=6)){devDiceOverride=null;devStatus("Pick both dice.");return;}
+  if(mpDevIsGuest()){mpProxyAction({type:"devDice",d1:va,d2:vb});devStatus("DEV dice sent to host…");return;}
+  devDiceOverride=[va,vb];devStatus(`Next roll: ${va}+${vb}=${va+vb}`);
 }
 function devTogglePanel(){
   toggleDevWithPassword();
@@ -177,7 +177,7 @@ document.addEventListener("keydown",e=>{
   }
   // P pauses/resumes (e.code works on any keyboard layout).
   if(e.code==="KeyP"&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&(pausedByUser||canUserPause())){e.preventDefault();toggleUserPause();return;}
-  if(key==="ё"||key==="Ё"||key==="`"||key==="~"){e.preventDefault();toggleDevWithPassword();}
+  if(e.code==="Backquote"){e.preventDefault();toggleDevWithPassword();}
 });
 
 function bindHover(){
@@ -192,7 +192,7 @@ function showTooltip(t,e){
   const tt=ensureTooltip(),kind=t.type==="prop"?"Property":t.type==="station"?"Airport":"Utility";
   let rows=`<span>${"Group"}</span><span>${escapeHtml(propertyGroupLabel(t))}</span><span>${"Purchase"}</span><span>$${t.price||0}</span>`;
   if(t.type==="prop"){
-    rows+=`<span>${"Base rent"}</span><span>$${t.rent||0}</span><span>${"Buildings"}</span><span>${t.hotel?("🏨 Hotel"):(t.houses?`🏠 ${t.houses}`:("None"))}</span>`;
+    rows+=`<span>${"Base rent"}</span><span>$${t.rent||0}</span><span>${"Buildings"}</span><span>${t.hotel?("Hotel"):(t.houses?`${t.houses} ${t.houses===1?"house":"houses"}`:("None"))}</span>`;
   }
   rows+=`<span>${"Status"}</span><span>${propertyStatusLabel(t)}</span>`;
   if(fastPace&&gameSettings.lateGameRentBoost)rows+=`<span>${"Fast mode"}</span><span>+25%</span>`;
@@ -231,20 +231,20 @@ document.getElementById("btnTutorial")?.addEventListener("click",e=>{
 });
 const HOW_TO_PLAY={
   en:[
-    ["🎯","Goal","Be the last player who is not bankrupt."],
-    ["🎲","Your turn","Roll two dice and move. Doubles give you another roll, but three doubles in a row send you to Jail. Pass GO to collect $200."],
-    ["🏠","Buying","Land on a free property to buy it. If you skip it, it goes to a live auction where every bid resets the 10-second timer."],
-    ["🏗","Building","Own a whole color group to double its rent and build houses (evenly), then a hotel. Click any of your properties — on the board or the colored chips in the Players panel — to build, sell or mortgage."],
-    ["💸","Rent & debt","Rent grows with buildings; airports pay more the more you own. If you can't pay, buildings are sold and property mortgaged automatically before you go bankrupt."],
-    ["📈","Classic values","Prices, rents, house costs and jail rules are the classic Monopoly ones, so a $60 street really does charge $2 and a Boardwalk hotel $2000. The catch-up rule adds 25% to all rent once total cash drops below 45% of the starting total."],
-    ["🃏","Cards","Chance and Community Chest can move you, pay you, fine you or send you to Jail. Keep a Get Out of Jail Free card for later."],
-    ["🔒","Jail","Roll a double, pay $50, or use a card to get out. After three failed tries you pay $50 and move."],
-    ["⌨️","Shortcuts","Space or R — roll · P — pause · Esc — close a window. The game also pauses by itself when you switch tabs."]
+    ["Goal","Be the last player who is not bankrupt."],
+    ["Your turn","Roll two dice and move. A double gives you another roll, and a third double in a row sends you to Jail. Passing GO pays $200, and landing on it pays $300."],
+    ["Buying","Land on a free property to buy it. If you pass on it, it goes to a live auction, and every bid restarts the short timer."],
+    ["Building","Own a whole colour group to double its base rent and build houses, evenly across the group, then a hotel. Click one of your properties on the board, or its chip in the Players panel, to build, sell or mortgage."],
+    ["Rent and debt","Rent grows with buildings, and airports pay more the more of them you own. If you cannot pay, you choose which buildings to sell and which properties to mortgage before you would go bankrupt."],
+    ["Classic values","Prices, rents and house costs follow the classic game: a $60 street charges $2, and New York with a hotel charges $2,000."],
+    ["Cards","Chance and Community Chest can move you, pay you, fine you or send you to Jail. A Get Out of Jail Free card can be kept for later."],
+    ["Jail","Roll a double, pay the fine or use a card to get out. After three failed rolls you pay the fine and move."],
+    ["Shortcuts","Space or R rolls the dice, P pauses, and Esc closes a window. The game also pauses when you switch tabs."]
   ]
 };
 document.getElementById("btnHow")?.addEventListener("click",()=>{
-  const rows=(HOW_TO_PLAY[lang]||HOW_TO_PLAY.en).map(([icon,title,text])=>`<div class="capital-how-row"><span class="capital-how-icon" aria-hidden="true">${icon}</span><div><strong>${escapeHtml(title)}</strong><p>${escapeHtml(text)}</p></div></div>`).join("");
-  howModalRoot.innerHTML=`<div class="modal-bg"><div class="modal capital-how-modal" role="dialog" aria-modal="true" aria-labelledby="howTitle"><h3 id="howTitle">📖 ${T("how")}</h3><div class="capital-how-list">${rows}</div><div class="modal-btns"><button class="btn yes" id="howClose">${"Got it"}</button></div></div></div>`;
+  const rows=(HOW_TO_PLAY[lang]||HOW_TO_PLAY.en).map(([title,text])=>`<div class="capital-how-row"><div><strong>${escapeHtml(title)}</strong><p>${escapeHtml(text)}</p></div></div>`).join("");
+  howModalRoot.innerHTML=`<div class="modal-bg"><div class="modal capital-how-modal" role="dialog" aria-modal="true" aria-labelledby="howTitle"><h3 id="howTitle">${T("how")}</h3><div class="capital-how-list">${rows}</div><div class="modal-btns"><button class="btn yes" id="howClose">${"Got it"}</button></div></div></div>`;
   const bg=howModalRoot.querySelector(".modal-bg");
   howModalRoot.querySelector("#howClose").onclick=()=>howModalRoot.innerHTML="";
   bg.onclick=e=>{if(e.target===bg)howModalRoot.innerHTML="";};
@@ -305,7 +305,6 @@ window.Capital={
       history:[{playerId:0,amount:100},{playerId:2,amount:120}]
     };
     auctionLastHistoryKey="";
-    const en=lang==="en";
     const me=players.find(x=>x.human&&!x.bankrupt)||players[0]||null;
     const bids=`
         <div class="auction-body-top">
@@ -375,9 +374,8 @@ function capitalInit(){
   try{mpInstallButtons();}catch(e){console.error("CAPITAL multiplayer init error",e);}
   try{mpBootstrapTransport();}catch(e){console.error("CAPITAL multiplayer transport init error",e);}
   try{syncActionPanel();}catch(e){}
-  // Do not auto-rejoin here. A stale session used to grab the multiplayer
-  // controls on every page load and made Create game appear unresponsive.
-  // The menu's Return to room button still restores a valid saved session.
+  // No automatic rejoin on load: a stale session would take over the menu.
+  // "Return to room" restores a saved session when the player asks for it.
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",capitalInit,{once:true});
 else capitalInit();

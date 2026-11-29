@@ -2,11 +2,8 @@
 
 /* ---------- Smart AI for live auctions ---------- */
 const AUCTION_STEP = 10;
-/* How long an auction runs is auctionSeconds(), and how long a bot waits to
-   answer is a fraction of that - see auctionScheduleBotReaction. The three
-   constants that used to sit here (AUCTION_TIME, AUCTION_BOT_DELAY_MIN,
-   AUCTION_BOT_DELAY_MAX) were already unreferenced, and AUCTION_TIME = 10 in
-   particular sat next to a five second auction reading like it was the rule. */
+/* An auction runs for auctionSeconds(); bots answer after a fraction of that
+   (see auctionScheduleBotReaction). */
 let activeAuction = null;
 let mpPendingCard = null;
 
@@ -101,7 +98,7 @@ function botAuctionMaxBid(bot,t){
 }
 
 function auctionLogBid(p,amount){
-  log(`🔨 ${playerLabel(p)} bids $${amount}.`);
+  log(`${playerLabel(p)} bids $${amount}.`);
 }
 
 function auctionCancelTimers(a){
@@ -150,10 +147,10 @@ function auctionFinish(a){
         SFX.coin();
         log(`Auction: ${playerLabel(winner)} won "${tileLabel(a.tile)}" for $${price}.`);
         showPropertyAcquiredFx(winner,a.tile);
-        toast(`🔨 ${playerLabel(winner)} → ${tileLabel(a.tile)}  $${price}`,"good");
+        toast(`${playerLabel(winner)} wins ${tileLabel(a.tile)} for $${price}`,"good");
       }else{
         log(`The auction for «${tileLabel(a.tile)}» collapsed — the winner could not pay.`);
-        toast("🔨 Auction ended without a winner");
+        toast("The auction ended without a winner");
       }
       renderPlayers();renderTokens();
       if(mp.active&&mp.host)mpRealtimeEvent("AUCTION_FINISHED",{tileId:a.tile.id,winnerIndex:winner?.id??null,winnerPlayerId:winner?.mpClientId||null,price});
@@ -163,7 +160,7 @@ function auctionFinish(a){
     return;
   }
   log(`The auction for "${tileLabel(a.tile)}" ended without bids — the property remains free.`);
-  toast("🔨 Auction ended without a winner");
+  toast("The auction ended without a winner");
   renderPlayers();
   renderTokens();
   if(mp.active&&mp.host)mpRealtimeEvent("AUCTION_FINISHED",{tileId:a.tile.id,winnerIndex:winner?.id??null,winnerPlayerId:winner?.mpClientId||null,price});
@@ -172,16 +169,9 @@ function auctionFinish(a){
 }
 
 /* ---------- The auction clock ----------
-   The bar is the timer and the digits are only its readout, so the fill is
-   driven from rAF: it drains smoothly rather than stepping once a second, and
-   it gives the refill somewhere to happen.
-
-   A new bid sends the clock back to full, which on its own is a jump, and a
-   jump reads as a glitch. So the fill is not set straight to 100 - it keeps the
-   width it had and eases up to full over AUCTION_CLOCK_REFILL_MS. The drain
-   runs underneath the whole time and the tween aims at the LIVE target rather
-   than a frozen one, so the refill finishes exactly where the clock is instead
-   of overshooting it and dropping back a frame later. */
+   The bar is the timer and is driven by rAF so it drains smoothly. A new bid
+   eases the bar back to full over AUCTION_CLOCK_REFILL_MS instead of jumping;
+   the tween aims at the live target, so it ends exactly where the clock is. */
 
 const AUCTION_CLOCK_REFILL_MS=420;
 /* Where the bar is drawn from, and how it got there. seq is the last clock
@@ -191,11 +181,8 @@ const auctionClock={pct:1,from:1,at:-1e9,seq:0};
 
 function auctionClockTotal(){return auctionSeconds()*1000;}
 
-/* The guest's clock handle. It used to be a 120ms interval; it is a rAF loop
-   now, because the bar has to move every frame and 120ms of stepping is
-   exactly the chop the bar exists to remove. A guest never settles the auction
-   - the host owns the result - so the loop only paints and is allowed to end
-   itself when the dialog goes. */
+/* The guest's auction clock: a rAF loop so the bar moves every frame. The
+   host owns the result, so the guest loop only paints and ends with the dialog. */
 function mpStopAuctionClock(){
   const id=mp.auctionTimer;
   if(!id)return;
@@ -379,10 +366,8 @@ function auctionScheduleBotReaction(a){
   if(!bot)return;
 
   const localRun=runId;
-  /* Bots think in fractions of the clock, not in fixed milliseconds. The auction
-     got shorter, so fixed delays would have silently halved how many reactions
-     fit into one: on a five second bar these give the same three or four turns a
-     ten second one used to. Fast mode lands on the 400-1000ms it always used. */
+  /* Bot reaction delays are fractions of the auction clock, so the number of
+     bot turns per auction stays the same whatever its length. */
   const span=auctionClockTotal();
   const minD=isFast()?Math.round(span*.10):Math.round(span*.15);
   const maxD=isFast()?Math.round(span*.25):Math.round(span*.45);
@@ -398,70 +383,22 @@ function auctionScheduleBotReaction(a){
   a.botTimers.add(id);
 }
 
-/* Live auction rendering.
+/* Live auction rendering runs on every host state tick, so only what changed
+   is touched: the bid history is keyed and rebuilt only when bids differ, the
+   title is written once, and the numbers update in place. Rewriting rows
+   would restart their entry animation three times a second. */
 
-   This runs on every state tick the host sends - three times a second - so
-   anything it rewrites restarts that element's animation. The bid history used
-   to be rebuilt wholesale each time, and every row carries a 200ms entry
-   animation, so the rows were perpetually restarting and never settling: the
-   auction looked like it was lagging and the title visibly shook as the markup
-   underneath it was replaced.
-
-   So the history is keyed and only touched when the bids actually differ, the
-   title is written once when the modal is built, and only the small numeric
-   readouts are updated in place. The countdown keeps its own interval, which is
-   the one thing that genuinely needs a timer. */
-
-/* Bidding controls.
-
-   There used to be one "+$10" button next to a number box. That is gone, and
-   with it two things that made bidding feel like accounting rather than a
-   fight over an object:
-
-     - The buttons labelled the *increase* ("+$10"), so the player had to add
-       the current price in their head to find out what they were bidding. Each
-       button now shows the total it will place.
-     - The steps were fixed at +10/+50/+100/+250/+500, which is meaningless once
-       the price is past a few hundred: five buttons all doing roughly nothing.
-       The rungs are now multiples of the current price, so they stay useful at
-       any level, and the row rescales itself as the auction climbs.
-
-   Rungs are computed from the price rather than stored, because a stored ladder
-   has to be invalidated every time the price moves; here it cannot drift from
-   what is actually on screen.
-
-   Three rungs and a field, and nothing else. The row is a shortcut, and a
-   shortcut stops being one when it is a menu: with the minimum raise plus four
-   multipliers the buttons crowded each other, the two small rungs sat next to
-   each other and offered almost the same bid, and reading the row cost more
-   than typing the figure. Two multipliers either side of the useful middle -
-   1.5x to press, 2.5x to swing - leave three readable choices with real gaps
-   between them.
-
-   A MAX button sat here for a while and was wrong for the same reason. It made
-   a fourth option that was not a decision - it was just "your whole purse",
-   and it invited the mistake of bidding everything by accident. Anything above
-   the top rung is a typed bid, which is what a player actually wants when they
-   mean to go big.
-
-   Every rung is rounded UP to the minimum step, so a bid is always legal no
-   matter how the price is sitting relative to AUCTION_STEP. Rungs a player
-   cannot afford are dimmed rather than hidden, so the row keeps its shape and
-   the greyed-out rungs explain themselves. */
+/* Bidding controls: three rungs and a field. Each rung shows the total it will
+   bid, not the increase, and the rungs are multiples of the current price so
+   they stay useful at any level. Anything above the top rung is typed.
+   Rungs are rounded up to the minimum step, so every bid is legal, and rungs
+   the player cannot afford are dimmed rather than hidden. */
 
 const AUCTION_BID_MULTIPLIERS=[1.5,2.5];
 function auctionRoundUp(v){const s=AUCTION_STEP;return Math.ceil(v/s)*s;}
-/* The rungs for the current price, as absolute amounts, de-duplicated. The
-   minimum raise is always the first rung so there is always something legal to
-   click.
-
-   Every candidate is floored at the minimum, and that floor is not cosmetic:
-   a multiplier of an empty board is 0, which roundUp leaves at 0 - a button
-   labelled "$0" that the engine would reject, and the only other rung left.
-
-   Capped at three so the count cannot creep back up with the multipliers: a
-   short price can collapse two rungs onto the same figure after rounding, and
-   that collapse must cost a rung rather than widen the row. */
+/* The rungs for the current price as absolute amounts, de-duplicated. The
+   minimum raise is always first, every rung is floored at it (an empty board
+   would otherwise give a $0 rung), and there are never more than three. */
 const AUCTION_MAX_RUNGS=3;
 function auctionBidRungs(a){
   const min=a.currentBid+AUCTION_STEP;
@@ -525,14 +462,9 @@ function auctionBidLadderHtml(a,me){
 function auctionBidControlsHtml(a,me){
   return `<div class="auction-bid-controls">${auctionBidLadderHtml(a,me)}</div>`;
 }
-/* One click, one bid.
-
-   The lock keeps a double click from placing two bids. The engine already
-   refuses the second - after the first, the amount clicked sits below the new
-   minimum - but a guest would still put two messages on the wire before the
-   snapshot came back, and the host would be rejecting the second for the wrong
-   reason. The key includes the amount, so a click on a different rung is never
-   swallowed, and a rejected bid releases the lock immediately. */
+/* One click, one bid: the lock stops a double click from sending two bids
+   before the next snapshot arrives. The key includes the amount, so a click
+   on a different rung is never swallowed, and a rejected bid releases it. */
 function wireAuctionBidControls(a,me,bg){
   if(!bg)return;
   // Bound on the wrapper, which the sync never replaces, and delegated to the
@@ -599,11 +531,7 @@ function syncAuctionModal(a,bg){
       stepBtn._bidKey=key;
       // A fresh row must not inherit the double-click lock of the old one.
       stepBtn._lastKey=null;
-      // The whole block is rewritten, buttons and the note together, so the two
-      // cannot fall out of step: previously the note was only written into a
-      // node that existed if the very first render had produced one, and a
-      // player who took the lead on the first click got an empty row and no
-      // explanation at all.
+      // Buttons and the note are rewritten together so they always match.
       stepBtn.innerHTML=auctionBidLadderHtml(a,me);
     }
   }
@@ -615,7 +543,7 @@ function syncAuctionModal(a,bg){
    means the header and the body cannot drift apart between the single-player
    and multiplayer renders. */
 function auctionShellHtml(a,bidsHtml,actionsHtml){
-  const en=lang==="en";
+  
   const color=(a.tile&&a.tile.group&&GROUP_COLORS[a.tile.group])||"#8d9aad";
   return `<div class="modal-bg auction-live-bg" style="--auction-color:${escapeHtml(color)}">
     <div class="modal auction-live-modal">
@@ -701,8 +629,8 @@ function createLiveAuction(turnPlayer,t){
     rafIds:new Set()
   };
   activeAuction=a;
-  log(`🔨 Auction started for "${tileLabel(t)}". Bid step: $${AUCTION_STEP}.`);
-  toast(`🔨 ${"Auction started"}: ${tileLabel(t)}`);
+  log(`Auction started for "${tileLabel(t)}". Bid step: $${AUCTION_STEP}.`);
+  toast(`Auction started: ${tileLabel(t)}`);
   renderAuction(a);
   auctionStartTimer(a);
   auctionScheduleBotReaction(a);

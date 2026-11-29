@@ -1,16 +1,8 @@
 "use strict";
 /* ---------- Remember me ----------
-   Not a login. Nothing here can stop anyone playing: there is no gate, no
-   password, no account to create, and clearing storage costs you nothing but
-   the nickname you typed. What it buys is the small friction that makes a
-   browser game feel like it remembers you - your name is already filled in,
-   your capital and table size are where you left them, and a room you played
-   in is one click away instead of a code to retype from memory.
-
-   The room memory is the part that earns its keep. Combined with the server
-   copy of the game state, "return to room ABC123" is a real recovery path: if
-   your host lost their laptop, the room you were in is still on the menu, and
-   walking back into it brings the game with it. */
+   Not a login: it remembers the nickname, table size, starting cash and the
+   last room, so "Return to room" can bring a player back to a game using the
+   server copy of its state. */
 const PROFILE_KEY="capital.profile.v1";
 const PROFILE_ROOM_TTL=7*24*60*60*1000;   // forget a room after a week
 let profileCache=null;

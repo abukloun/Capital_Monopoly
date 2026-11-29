@@ -87,19 +87,10 @@ function mpReadHostState(){
 function mpClearHostState(){clearTimeout(mpLocalSaveTimer);mpLocalSaveTimer=null;mpLocalSavePending=null;try{sessionStorage.removeItem(MP_HOST_STATE_KEY);}catch(_){}try{localStorage.removeItem(MP_HOST_STATE_KEY);}catch(_){}}
 window.addEventListener("pagehide",mpFlushLocalSave);
 /* ---------- Server-side room state ----------
-   The project's Supabase already has a `rooms` table (code, state jsonb,
-   updated_at) that nothing ever used: the whole game ran on Realtime
-   broadcasts, so the room lived and died with the host's tab, and the local
-   mirror was per-browser. The host now mirrors its authoritative snapshot
-   there. Two things depend on that copy existing:
-     - a player who reloads or reopens the room rejoins a game already in
-       progress instead of landing in an empty lobby,
-     - when the host disappears, whoever inherits authority can pull a
-       complete snapshot from the server rather than trusting whatever the
-       last broadcast happened to contain.
-   Each browser receives a Supabase anonymous identity. RLS then limits reads
-   to room members and writes to the room owner. The room code remains the
-   invite, while the publishable API key alone grants no table access. */
+   The host mirrors its snapshot into the rooms table, so a player who reloads
+   rejoins the running game, and a new host can restore the full state.
+   Each browser has an anonymous Supabase identity; RLS lets room members read
+   and only the room owner write. The room code is the invitation. */
 const MP_SERVER_SAVE_DEBOUNCE=1200;
 let mpServerSaveTimer=null;
 let mpServerSaveSeq=0;
@@ -253,26 +244,11 @@ function mpTryServerRestore(reason=""){
   });
 }
 /* ---------- Host migration ----------
-   The host was the only game authority and there was no way to give that up:
-   close its tab and a thirty minute game is over for everyone, with the state
-   living in nothing but that browser. Now authority is recoverable.
-
-   The hard part is not handing over, it is making sure exactly one client
-   takes over. Two hosts would each publish their own snapshots and the game
-   would fork silently, which is far worse than the bug being fixed. So the
-   successor is not negotiated, it is *derived*: every client computes the same
-   answer from the same data, so there is nothing to disagree about. The rule
-   is the lowest clientId among the members currently in the room. clientId is
-   an opaque random string, so this has nothing to do with join order or clock
-   skew, and every participant lands on the same winner independently.
-
-   Being elected is not enough, so the claim is re-checked after announcing
-   and stepped down if the answer changed while presence was still settling.
-   And a claim is only obeyed from the client that actually won, which stops a
-   client that lost the election from talking its way into authority.
-
-   The host's heartbeat (a stateTick every 350ms) is what everyone watches. Six
-   seconds of silence during a running game means the host is gone. */
+   If the host goes quiet (no stateTick for MP_HOST_STALL_MS), exactly one
+   client takes over. Every client derives the same successor from the same
+   data: the present member that registered its key first (see signing.js),
+   never the old host. The claim is re-checked after it is announced, and a
+   claim is only obeyed from the client that should have won. */
 const MP_HOST_STALL_MS=6000;
 const MP_HOST_CLAIM_DELAY=1500;
 function mpPresentClientIds(){

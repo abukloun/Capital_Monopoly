@@ -105,22 +105,10 @@ function scheduleFrame(fn){
   animationFrames.add(id);return id;
 }
 function cancelFrames(){animationFrames.forEach(id=>cancelAnimationFrame(id));animationFrames.clear();for(const slot of [...walkTimers])cancelWalkFrame(slot);}
-/* Frame clock for walks that decide game state, not just pixels.
-
-   requestAnimationFrame is the right clock for a walk: it is synced to the
-   display and it stops when there is nothing to draw. But it is stopped
-   outright in a background tab, and playing with a friend means the game is
-   very often in a tab that nobody is looking at. The walk then never advanced
-   at all: the piece was placed at its starting tile, the host's arrival event
-   arrived and snapped it to the destination, and the other player saw exactly
-   the teleport this was supposed to prevent.
-
-   So a walk falls back to a timer while the document is hidden. Browsers
-   throttle background timers to roughly once a second, which nobody can see
-   happen - but it lets the walk run to its end and land on the right tile, so
-   the board is correct the moment the tab is looked at again. When the tab
-   comes back, the next frame resumes the same walk and, because walks measure
-   elapsed time rather than counting frames, it simply continues. */
+/* Frame clock for walks that decide game state. requestAnimationFrame stops in
+   a background tab, so a hidden tab falls back to a timer and the walk still
+   reaches its tile. Walks measure elapsed time, so they resume cleanly when
+   the tab is visible again. */
 const walkTimers=new Set();
 function scheduleWalkFrame(fn,delayMs){
   const slot={raf:null,timer:null,done:false};

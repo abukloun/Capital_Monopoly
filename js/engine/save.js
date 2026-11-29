@@ -74,7 +74,7 @@ function updateContinueButton(){
   }
   const me=d.players.find(p=>p.human)||d.players[0];
   const when=new Date(d.savedAt||Date.now());
-  const date=when.toLocaleDateString(lang==="en"?"en-US":"ru-RU",{day:"numeric",month:"short"})+" "+when.toLocaleTimeString(lang==="en"?"en-US":"ru-RU",{hour:"2-digit",minute:"2-digit"});
+  const date=when.toLocaleDateString("en-US",{day:"numeric",month:"short"})+" "+when.toLocaleTimeString("en-US",{hour:"2-digit",minute:"2-digit"});
   const round=(Number(d.completedRounds)||0)+1;
   btn.innerHTML=`<span class="cc-title">▶ ${"Continue game"}</span><span class="cc-sub">${"Round"} ${round} · $${Math.max(0,Math.floor(me?.money||0)).toLocaleString("en-US")} · ${escapeHtml(date)}</span>`;
   // Warn on the setup screen that a new game replaces the saved one.

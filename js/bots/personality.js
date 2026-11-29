@@ -2,14 +2,14 @@
 
 /* ---------- AI Personality Engine ---------- */
 const BOT_PERSONALITIES = Object.freeze({
-  ANNA:{id:"ANNA",en:"Anna · Investor",reserve:300},
-  MARK:{id:"MARK",en:"Mark · Aggressor",reserve:0},
-  IRINA:{id:"IRINA",en:"Irina · Strategist",reserve:80},
-  OLEG:{id:"OLEG",en:"Oleg · Trader"},
-  ELENA:{id:"ELENA",en:"Elena · Conservative",reserve:450},
-  TIMUR:{id:"TIMUR",en:"Timur · Builder",reserve:40},
-  SOFIA:{id:"SOFIA",en:"Sofia · Rail Strategist",reserve:120},
-  VICTOR:{id:"VICTOR",en:"Victor · Deal Maker"}
+  ANNA:{id:"ANNA",en:"Investor",reserve:300},
+  MARK:{id:"MARK",en:"Aggressor",reserve:0},
+  IRINA:{id:"IRINA",en:"Strategist",reserve:80},
+  OLEG:{id:"OLEG",en:"Trader"},
+  ELENA:{id:"ELENA",en:"Conservative",reserve:450},
+  TIMUR:{id:"TIMUR",en:"Builder",reserve:40},
+  SOFIA:{id:"SOFIA",en:"Airport collector",reserve:120},
+  VICTOR:{id:"VICTOR",en:"Deal maker"}
 });
 function personalityForBot(id){
   return [null,"ANNA","MARK","IRINA","OLEG","ELENA","TIMUR","SOFIA","VICTOR"][id]||"MARK";
@@ -18,7 +18,7 @@ function botPersonality(p){
   return BOT_PERSONALITIES[p?.personality]||BOT_PERSONALITIES.MARK;
 }
 function personalityLabel(p){
-  const x=botPersonality(p);return lang==="en"?x.en:x.ru;
+  const x=botPersonality(p);return x.en;
 }
 function groupTiles(t){return t?.type==="prop"?TILES.filter(x=>x.type==="prop"&&x.group===t.group):[];}
 function groupOwnedBy(pid,t){return groupTiles(t).filter(x=>x.owner===pid).length;}
@@ -103,8 +103,8 @@ function botMaybeBuild(bot){
     }
     if((bot.personality==="OLEG"||bot.personality==="VICTOR")&&bot.money-cost<150)break;
     bot.money-=cost;
-    if(choice.kind==="hotel"){choice.t.hotel=true;choice.t.houses=0;playBuildSfx();log(`${playerLabel(bot)} built a hotel on "${tileLabel(choice.t)}".`);showActionEvent("hotel",bot,{titleEn:"HOTEL BUILT",detailEn:tileLabel(choice.t),detailRu:tileLabel(choice.t),amount:-cost,icon:"🏨",tone:"gold",duration:1350});toast(`🏨 ${playerLabel(bot)} → ${tileLabel(choice.t)}`,"gold");}
-    else{choice.t.houses=(choice.t.houses||0)+1;playBuildSfx();log(`${playerLabel(bot)} built a house on "${tileLabel(choice.t)}".`);showActionEvent("house",bot,{titleEn:"HOUSE BUILT",detailEn:tileLabel(choice.t),detailRu:tileLabel(choice.t),amount:-cost,icon:"🏠",tone:"gold",duration:1300});toast(`🏠 ${playerLabel(bot)} → ${tileLabel(choice.t)}`,"good");}
+    if(choice.kind==="hotel"){choice.t.hotel=true;choice.t.houses=0;playBuildSfx();log(`${playerLabel(bot)} built a hotel on "${tileLabel(choice.t)}".`);showActionEvent("hotel",bot,{titleEn:"HOTEL BUILT",detailEn:tileLabel(choice.t),amount:-cost,icon:"🏨",tone:"gold",duration:1350});toast(`🏨 ${playerLabel(bot)} → ${tileLabel(choice.t)}`,"gold");}
+    else{choice.t.houses=(choice.t.houses||0)+1;playBuildSfx();log(`${playerLabel(bot)} built a house on "${tileLabel(choice.t)}".`);showActionEvent("house",bot,{titleEn:"HOUSE BUILT",detailEn:tileLabel(choice.t),amount:-cost,icon:"🏠",tone:"gold",duration:1300});toast(`🏠 ${playerLabel(bot)} → ${tileLabel(choice.t)}`,"good");}
     SFX.coin();
   }
 }
@@ -113,7 +113,7 @@ function botBuyDecision(p,t){
   if(!p||!t||t.owner!=null||state!==STATES.TILE_ACTION)return false;
   if(botShouldBuy(p,t)){
     p.money-=t.price;t.owner=p.id;SFX.coin();
-    log(`${playerLabel(p)} purchased "${tileLabel(t)}" for $${t.price}.`);toast(`🏡 ${playerLabel(p)}: ${tileLabel(t)}  $${t.price}`,'good');showPropertyAcquiredFx(p,t);
+    log(`${playerLabel(p)} purchased "${tileLabel(t)}" for $${t.price}.`);toast(`${playerLabel(p)} bought ${tileLabel(t)} for $${t.price}`,'good');showPropertyAcquiredFx(p,t);
     renderPlayers();renderTokens();
     completeTileAction(p);
     return true;

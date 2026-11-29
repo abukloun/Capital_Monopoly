@@ -1,23 +1,9 @@
 "use strict";
 /* ---------- 3D dice throw ----------
-   The old throw was a hover: the die floated above the board on a sine wave
-   and spun on its own axes, then slerped to its resting face. It never left
-   the board, never landed, and nothing happened at the moment of contact,
-   which is the only moment a die throw is actually about.
-
-   This runs a real trajectory in three beats:
-     throw  a hand-off from high and behind, arcing down onto the board
-     land   impact, squash, then two bounces with decaying height
-     settle the last bounce resolves smoothly onto the exact face-up
-            orientation without overshooting and snapping back
-
-   Impact is where the juice lives, so it is worth naming: a flat ring
-   expands on the board, the die squashes and wobbles back with a damped
-   spring, and its faces flash warm. Each beat gets weaker, so the die
-   appears to come to rest under its own weight rather than stopping dead.
-
-   Everything is renderer-only and additive. The rolled values, the turn
-   state and the game continuation are read, never written. */
+   Three beats: the throw arcs down onto the board, the dice land with a
+   squash and two smaller bounces, then settle onto the rolled face without
+   overshooting. Each impact fires a ring, a squash and a flash, weaker each
+   time. Rendering only: the rolled values and turn state are never written. */
 const cap3dDiceThrowDur=0.62,cap3dDiceLandDur=0.95;
 function capDiceRollDuration(){return isFast()?750:1500;}
 // easeInOutCubic, the same curve the 3D piece walk uses, so a throw and a

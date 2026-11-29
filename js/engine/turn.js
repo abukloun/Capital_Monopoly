@@ -57,15 +57,8 @@ function makeMovingPiece(p){
   return d;
 }
 /* ---------- 2D token geometry ----------
-   tokenPoint used to call getBoundingClientRect() on the tile and on the
-   board for every step, and getComputedStyle() for the border width. Both
-   force a synchronous layout, which is what made 2D movement feel laggy.
-
-   Positions never change between moves, so they are measured once into a
-   cache and reused. The cache is invalidated on resize and on view switch,
-   and measured up front for the whole board so a roll never pays the cost
-   mid-animation. The board border is read from offsetWidth instead of a
-   computed style, which does not trigger layout. */
+   Tile positions are measured once into a cache (invalidated on resize and on
+   view switch), so moving a token never forces a layout. */
 let TOKEN_W=27,TOKEN_H=27; /* round token: diameter is 3.77% of the board width, same as --tok in css/board-2d.css, set in measureTokenPoints */
 let tokenPts=null,tokenPtsStamp=0;
 function tokenNudge(tile){
@@ -102,13 +95,9 @@ function tokenPoint(tileId){
   const p=tokenPts&&tokenPts.get(id);
   return p?{x:p.x,y:p.y}:null;
 }
-/* ---------- shared 2D walk path ----------
-   Local moves and remote (multiplayer) moves walk the board the same way, so
-   both build the path here instead of each easing a straight line between
-   two tiles. A straight line on a Monopoly board cuts diagonally through the
-   middle, which is what made the piece leave the perimeter it is supposed to
-   follow. Returns null if the geometry for any waypoint is missing, so the
-   caller can fall back to snapping rather than animating into nowhere. */
+/* ---------- Shared 2D walk path ----------
+   Local and remote moves build the same per-tile path around the perimeter.
+   Returns null if any waypoint is missing, so the caller can snap instead. */
 function tokenWalkPath(fromPos,steps,startX,startY){
   const nodes=[{x:startX,y:startY}];
   for(let k=1;k<=steps;k++){
@@ -143,27 +132,9 @@ function tokenWalkDuration(steps){
   const pace=isFast()?.6:1;
   return Math.min(2400*pace,Math.max(420*pace,(300+Math.max(1,steps)*135)*pace));
 }
-/* Tile-by-tile 2D movement.
-
-   This used to ease a single straight line from the starting tile to the
-   destination: `x = fromX + (target.x-fromX)*ease(t)`. On a Monopoly board
-   that line cuts diagonally through the middle of the board, so the piece
-   ignored the perimeter it is supposed to walk and slid across open space.
-   The per-step hop hid some of it, but the piece still visibly left the
-   board's edge, which is what made 2D look broken next to 3D.
-
-   3D walks real waypoints: it builds a point per tile and moves along that
-   polyline at constant speed. This now does the same. Waypoints come from
-   the cached token map, so no layout is forced, and an arc-length table
-   keeps the travel speed even, so the piece never stalls on a tile corner
-   and never races through one.
-
-   Timing mirrors cap3dAnimateMove3D so a move takes the same wall-clock
-   time in both views, and the piece glides: no per-tile hop, no squash.
-   Those were the last differences between the two views, and keeping them
-   cost a visible stutter on every roll — the piece pulsed once per tile
-   while sliding, which read as a limp rather than a walk. Landing feedback
-   is the destination tile's own cap-landed pulse, which is unaffected. */
+/* Tile-by-tile 2D movement along the board's edge, like the 3D walk: one
+   waypoint per tile, constant speed through an arc-length table, and the same
+   duration as cap3dAnimateMove3D. Landing feedback is the tile's own pulse. */
 function animatePieceTo(tileId,done){
   if(!movingPieceEl){done?.();return;}
   const fromX=parseFloat(movingPieceEl.dataset.x||"0");
@@ -265,7 +236,7 @@ function awardGoReward(p,landedExactly){
   p.money+=amount;SFX.income();
   const message=landedExactly?`lands on GO and collects $${amount}`:`passes GO and collects $${amount}`;
   log(`${playerLabel(p)} ${message}.`);
-  toast(`💰 ${playerLabel(p)} +$${amount}`,'good');
+  toast(`${playerLabel(p)} collects $${amount}`,'good');
   showActionEvent("go",p,{
     titleEn:landedExactly?"LANDED ON GO":"PASSED GO",
     detailEn:landedExactly?"Bonus for landing exactly on GO":"Salary collected for completing a lap",
@@ -305,13 +276,12 @@ function resolveRoll(p,d1,d2,jailRoll){
     p.doubles=isDouble?(p.doubles||0)+1:0;
     if(isDouble&&p.doubles>=3){p.doubles=0;extraTurnPending=false;sendToJail(p);endTurn(p);return;}
     extraTurnPending=isDouble;
-    // The second double is the one that matters: the next one costs the
-    // player their turn and their freedom. Nothing used to say so.
+    // After a second double, warn that a third one sends the player to Jail.
     if(isDouble&&p.doubles===2){
       try{SFX.doubleWarn();}catch(_){}
       const warn=`${playerLabel(p)} has rolled two doubles in a row. One more and they go straight to jail.`;
       log(warn);
-      toast("⚠️ One more double and you go to jail",'warn');
+      toast("One more double sends you to Jail",'warn');
       showActionEvent("doublewarn",p,{titleEn:"DOUBLE STREAK",detailEn:"One more double sends you to jail",icon:"⚠️",tone:"red",duration:1600});
     }
     if(isDouble)renderPlayers();
@@ -319,20 +289,11 @@ function resolveRoll(p,d1,d2,jailRoll){
   animateMove(p,total,()=>landPlayer(p));
 }
 
-/* Last-resort completion of a tile action.
-
-   A turn only moves on through completeTileAction, and that is the one call
-   every exit from a dialog has to make. Bots get a 1s watchdog because
-   nothing else waits for them. Humans used to get none at all, so a dialog
-   dismissed by any path that forgot the call left the turn parked in
-   TILE_ACTION forever: Roll Dice needs WAITING_FOR_ROLL, so nothing on screen
-   could be pressed and the game looked dead until a reload.
-
-   The delay is long enough that a dialog the player is still reading is never
-   taken away from them. The guard is what makes this safe rather than the
-   delay: it only fires when the game state still says a tile action is
-   pending AND no dialog is on screen, so it rescues a stranded turn and never
-   interrupts a real one. */
+/* Last-resort completion of a tile action. A turn only moves on through
+   completeTileAction; if a dialog was dismissed without calling it, the turn
+   would be stuck in TILE_ACTION. Bots get a 1s watchdog, humans a long one,
+   and it only fires when a tile action is still pending and no dialog is on
+   screen, so it never interrupts a real decision. */
 const HUMAN_TILE_ACTION_TIMEOUT=45000;
 let tileActionSeq=0;
 function scheduleTileActionSafety(p){
@@ -389,7 +350,7 @@ function onTileLand(p){
     // cash); Luxury Tax always stays at its printed amount.
     const owed=(t.id===4&&gameSettings.incomeTaxMode==="percent")?Math.max(0,Math.floor(p.money*gameSettings.incomeTaxPercent/100)):t.amount;
     requirePayment(p,owed,null,`Income tax · ${tileLabel(t)}`,settled=>{
-      if(settled){playTaxSfx();log(`${playerLabel(p)} pays $${owed} tax.`);const pooled=addVacationCash(owed);if(pooled)log(`$${pooled} added to the Vacation Cash fund.`);toast(`💸 ${playerLabel(p)} −$${owed}`,'warn');showActionEvent("tax",p,{titleEn:"TAX PAID",detailEn:`${tileLabel(t)} · mandatory payment`,amount:-owed,icon:"💸",tone:"red",duration:1550});}
+      if(settled){playTaxSfx();log(`${playerLabel(p)} pays $${owed} tax.`);const pooled=addVacationCash(owed);if(pooled)log(`$${pooled} added to the Vacation Cash fund.`);toast(`${playerLabel(p)} pays $${owed} tax`,'warn');showActionEvent("tax",p,{titleEn:"TAX PAID",detailEn:`${tileLabel(t)} · mandatory payment`,amount:-owed,icon:"💸",tone:"red",duration:1550});}
       renderPlayers();
       completeTileAction(p);
     });
@@ -414,7 +375,7 @@ function onTileLand(p){
     const owner=players[t.owner],rent=calcRent(t);
     if(rent>0&&owner&&!owner.bankrupt){
       requirePayment(p,rent,owner.id,`Rent · ${tileLabel(t)}`,settled=>{
-        if(settled){SFX.rentPay();log(`${playerLabel(p)} pays $${rent} rent to ${playerLabel(owner)}.`);toast(`🏠 ${playerLabel(p)} → ${playerLabel(owner)}  $${rent}`,'warn');showActionEvent("rent",p,{titleEn:"RENT PAID",detailEn:`To ${playerLabel(owner)} · ${tileLabel(t)}`,amount:-rent,icon:"🏠",tone:"red",duration:1500});showRentIncome(owner,p,rent,t);}
+        if(settled){SFX.rentPay();log(`${playerLabel(p)} pays $${rent} rent to ${playerLabel(owner)}.`);toast(`${playerLabel(p)} pays ${playerLabel(owner)} $${rent} rent`,'warn');showActionEvent("rent",p,{titleEn:"RENT PAID",detailEn:`To ${playerLabel(owner)} · ${tileLabel(t)}`,amount:-rent,icon:"🏠",tone:"red",duration:1500});showRentIncome(owner,p,rent,t);}
         renderPlayers();
         completeTileAction(p);
       });

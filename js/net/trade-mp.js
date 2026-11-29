@@ -2,17 +2,9 @@
 /* ---------- Multiplayer trading (human-to-human, host-authoritative) ---------- */
 let mpLastTradeId=null;
 function mpTradeTiles(ids){return (Array.isArray(ids)?ids:[]).map(id=>TILES[Number(id)]).filter(t=>t&&["prop","station","util"].includes(t.type));}
-/* Rendering for the two passive offer screens (sent and received). The trade
-   builder has its own controls; these only have to present a deal that already
-   exists, so they are built as read-only rows with a value comparison rather
-   than as editable lists.
-
-   `flip` is what the recipient sees: what the sender gives is what they get,
-   and the other way round. Getting this backwards would show a player their
-   own offer as if it were the other player's, which is the one thing this
-   screen must never do. */
+/* Read-only offer screens (sent and received). With `flip`, the recipient sees
+   the deal from their side: what the sender gives is what they get. */
 function tradeOfferHtml(opts){
-  const en=lang==="en";
   const rows=(tiles,cash)=>{
     const items=(tiles||[]).map((t,i)=>{
       // Airport and utility tiles have no colour group, so the swatch falls
@@ -70,10 +62,9 @@ function openMpTradeModal(){
   if(mpPendingTrade){toast("A trade offer is already pending.","warn");return;}
   const others=alive().filter(p=>p&&p.id!==me.id);
   if(!others.length){toast("No players available for trade.","warn");return;}
-  const en=lang==="en";
   const deal={partner:others[0],give:new Set(),get:new Set(),cashGive:0,cashGet:0};
   const bg=openModal(`<div class="modal-bg"><div class="modal capital-trade-modal" role="dialog" aria-modal="true" aria-labelledby="ctTitle">
-    <div class="ct-head"><h3 id="ctTitle">🤝 ${T("trade")} · MP</h3><button type="button" class="ct-x" id="tradeClose" aria-label="${T("close")}">✕</button></div>
+    <div class="ct-head"><h3 id="ctTitle">${T("trade")}</h3><button type="button" class="ct-x" id="tradeClose" aria-label="${T("close")}">✕</button></div>
     <div class="ct-bots" role="tablist" aria-label="${"Trade partner"}"></div>
     <div class="ct-cols">
       <section class="ct-col"><h4>${"You give"}</h4><div class="ct-list" id="ctGive"></div>
@@ -82,7 +73,7 @@ function openMpTradeModal(){
         <label class="ct-cash"><span>${"Cash"}</span><input id="ctCashOut" type="number" min="0" step="10" value="0" inputmode="numeric"><small id="ctCashOutMax"></small></label></section>
     </div>
     <div class="ct-meter"><div class="ct-bar"><i id="ctBar"></i></div><div class="ct-verdict" id="ctVerdict" aria-live="polite"></div></div>
-    <div class="modal-btns ct-actions"><button class="btn yes" type="button" id="tradeOffer">💱 ${"Offer trade"}</button></div>
+    <div class="modal-btns ct-actions"><button class="btn yes" type="button" id="tradeOffer">Offer trade</button></div>
   </div></div>`,"trade");
   if(!bg)return;
   const $=s=>bg.querySelector(s);
@@ -150,7 +141,6 @@ function syncMpTradeModal(forceHost=false){
   mpLastTradeId=tr.id;
   const from=players[tr.fromPlayerId],to=players[tr.toPlayerId];
   if(!from||!to){return;}
-  const en=lang==="en";
   if(isFrom){
     modalRoot.innerHTML=tradeOfferHtml({
       avatar:"🤝",
@@ -185,7 +175,7 @@ function syncMpTradeModal(forceHost=false){
       leftTiles:mpTradeTiles(tr.getTileIds),leftCash:tr.cashGet,
       rightTiles:mpTradeTiles(tr.giveTileIds),rightCash:tr.cashGive,
       balance:tradeOfferValue(mpTradeTiles(tr.giveTileIds),tr.cashGive)-tradeOfferValue(mpTradeTiles(tr.getTileIds),tr.cashGet),
-      actions:`<button class="btn no" id="mpTradeDecline">✕ ${"Decline"}</button><button class="btn yes" id="mpTradeAccept">✓ ${"Accept"}</button>`
+      actions:`<button class="btn no" id="mpTradeDecline">Decline</button><button class="btn yes" id="mpTradeAccept">Accept</button>`
     });
     modalOpen=true;modalKind="trade";updateBadge();
     modalRoot.querySelector("#mpTradeAccept").onclick=()=>{mpProxyAction({type:"tradeResponse",accept:true});if(mp.host)mpExecuteAction({playerId:mp.clientId,action:{type:"tradeResponse",accept:true}});};

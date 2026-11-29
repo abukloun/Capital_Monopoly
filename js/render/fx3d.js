@@ -1,11 +1,8 @@
 "use strict";
-/* ---------- CAPITAL 3D FX LAYER (experimental, fully reversible) ----------
-   Visual-only effects. Each effect reads game state and animates 3D objects;
-   none writes game state or changes timing/logic. Wrapped entry points ALWAYS
-   run the original game function first, unchanged — the 3D effect is appended
-   afterwards and can never precede confirmation.
-   To remove this entire experiment: git reset --hard stable-3d-before-polish
-   (2D, rules, movement, multiplayer and Supabase are never touched here.) */
+/* ---------- 3D effects ----------
+   Visual effects only: they read game state and animate 3D objects, never
+   write state or change timing. Wrapped functions always run the original
+   first; the effect follows. */
 const cap3dFx={floaters:[],pulse:null,enabled:true};
 function cap3dFxPruneFloaters(){
   while(cap3dFx.floaters.length>4){
@@ -15,17 +12,9 @@ function cap3dFxPruneFloaters(){
     try{f.mat.dispose();}catch(_){}
   }
 }
-/* Money floaters.
-   A single turn can raise two of them at once: passing GO pays +200 and
-   landing on someone's property charges rent, and both fire within the same
-   tile action. They used to spawn at the same height and rise at the same
-   speed, so the two numbers drew on top of each other and neither could be
-   read.
-
-   Each floater is now placed in the first free slot of a small stack above the
-   piece, and nudged sideways a little, so two numbers in one turn sit at
-   different heights and different horizontal offsets. A slot is only reused
-   once whatever occupied it has gone. */
+/* Money floaters take the first free slot in a small stack above the piece,
+   slightly offset sideways, so two amounts in one turn (GO and rent) do not
+   overlap. */
 const cap3dFxFloaterSlots=[
   {y:1.35,x:0},{y:1.95,x:0.34},{y:2.55,x:-0.34},{y:3.15,x:0}
 ];

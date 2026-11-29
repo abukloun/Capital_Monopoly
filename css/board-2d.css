@@ -168,7 +168,6 @@ html body #gameWrap:not(.view-3d) #board.board.board > .center::before,html body
 html body #gameWrap:not(.view-3d) #board.board.board > .tile .owner-dot{top:.5cqw!important;right:.5cqw!important;width:.9cqw!important;height:.9cqw!important}
 html body #gameWrap:not(.view-3d) #board.board.board > .tile .capital-buildings{top:auto!important;bottom:auto!important}
 
-
 /* ===== Purchase / property window — same style as the board ===== */
 
 html body #modalRoot .modal-bg.capital-property-modal-bg:not(.capital-property-modal-bg-2d){

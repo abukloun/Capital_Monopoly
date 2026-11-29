@@ -47,7 +47,7 @@ function drawCard(p,t){
   const card=drawFromDeck(kind);
   const deckName=kind==="chance"?T("chance"):T("chest");
   log(`${playerLabel(p)} draws a "${deckName}" card: ${cardLabel(card).replace(/\.$/,"")}.`);
-  if(!p.human){playCardSfx();showActionEvent("card",p,{titleEn:kind==="chance"?"CHANCE":"COMMUNITY CHEST",detailEn:cardLabel(card),detailRu:cardLabel(card),icon:kind==="chance"?"❓":"📦",tone:"blue",duration:1400});applyCard(p,card);return;}
+  if(!p.human){playCardSfx();showActionEvent("card",p,{titleEn:kind==="chance"?"CHANCE":"COMMUNITY CHEST",detailEn:cardLabel(card),icon:kind==="chance"?"❓":"📦",tone:"blue",duration:1400});applyCard(p,card);return;}
   if(mp.active&&mp.host&&p.human)mpPendingCard={playerId:p.id,card};
   const cardHtml=`<div class="modal-bg"><div class="modal capital-card-modal capital-card-${kind}"><div class="capital-card-kicker">${kind==="chance"?"❓":"📦"} ${escapeHtml(deckName)}</div><p class="capital-card-text">${escapeHtml(cardLabel(card))}</p>${cardAmountHtml(card,p)}<div class="modal-btns"><button class="btn yes" id="cardOk">${T("ok")}</button></div></div></div>`;
   const remoteTurn=mp.active&&mp.host&&!mpIsLocalPlayer(p);
@@ -87,7 +87,7 @@ function applyCard(p,card){
   if(card.moveTo!=null||card.moveNearest||card.moveBy){playCardSfx();moveByCard(p,card);return;}
   if(card.repairs){
     const {houses,hotels}=buildingCounts(p);const cost=houses*card.repairs[0]+hotels*card.repairs[1];
-    if(cost>0){requirePayment(p,cost,null,cardLabel(card),settled=>{if(settled){SFX.penalty();log(`${playerLabel(p)} pays $${cost}.`);showActionEvent("cardmoney",p,{titleEn:"REPAIRS",detailEn:cardLabel(card),detailRu:cardLabel(card),amount:-cost,icon:"🛠",tone:"red",duration:1450});}renderPlayers();completeTileAction(p);});return;}
+    if(cost>0){requirePayment(p,cost,null,cardLabel(card),settled=>{if(settled){SFX.penalty();log(`${playerLabel(p)} pays $${cost}.`);showActionEvent("cardmoney",p,{titleEn:"REPAIRS",detailEn:cardLabel(card),amount:-cost,icon:"🛠",tone:"red",duration:1450});}renderPlayers();completeTileAction(p);});return;}
     renderPlayers();completeTileAction(p);return;
   }
   if(card.payEach||card.collectEach){
@@ -96,7 +96,7 @@ function applyCard(p,card){
     const settleNext=i=>{
       if(i>=others.length){
         const delta=p.money-before;
-        if(delta){const paying=!!card.payEach;log(paying?`${playerLabel(p)} pays $${Math.abs(delta)}.`:`${playerLabel(p)} receives $${delta}.`);showActionEvent("cardmoney",p,{titleEn:paying?"CARD PAYMENT":"CARD REWARD",detailEn:cardLabel(card),detailRu:cardLabel(card),amount:paying?-Math.abs(delta):delta,icon:"🃏",tone:paying?"red":"green",duration:1450});}
+        if(delta){const paying=!!card.payEach;log(paying?`${playerLabel(p)} pays $${Math.abs(delta)}.`:`${playerLabel(p)} receives $${delta}.`);showActionEvent("cardmoney",p,{titleEn:paying?"CARD PAYMENT":"CARD REWARD",detailEn:cardLabel(card),amount:paying?-Math.abs(delta):delta,icon:"🃏",tone:paying?"red":"green",duration:1450});}
         renderPlayers();completeTileAction(p);return;
       }
       const other=others[i],amount=card.payEach||card.collectEach;
@@ -105,25 +105,14 @@ function applyCard(p,card){
     };
     settleNext(0);return;
   }
-  if(card.m<0){const cost=Math.abs(card.m);requirePayment(p,cost,null,cardLabel(card),settled=>{playCardSfx();if(settled){SFX.penalty();log(`${playerLabel(p)} pays $${cost}.`);showActionEvent("cardmoney",p,{titleEn:"CARD PAYMENT",detailEn:cardLabel(card),detailRu:cardLabel(card),amount:-cost,icon:"🃏",tone:"red",duration:1450});}renderPlayers();completeTileAction(p);});return;}
-  if(card.m>0){playCardSfx();p.money+=card.m;SFX.coin();log(`${playerLabel(p)} receives $${card.m}.`);showActionEvent("cardmoney",p,{titleEn:"CARD REWARD",detailEn:cardLabel(card),detailRu:cardLabel(card),amount:card.m,icon:"🃏",tone:"green",duration:1450});renderPlayers();}
+  if(card.m<0){const cost=Math.abs(card.m);requirePayment(p,cost,null,cardLabel(card),settled=>{playCardSfx();if(settled){SFX.penalty();log(`${playerLabel(p)} pays $${cost}.`);showActionEvent("cardmoney",p,{titleEn:"CARD PAYMENT",detailEn:cardLabel(card),amount:-cost,icon:"🃏",tone:"red",duration:1450});}renderPlayers();completeTileAction(p);});return;}
+  if(card.m>0){playCardSfx();p.money+=card.m;SFX.coin();log(`${playerLabel(p)} receives $${card.m}.`);showActionEvent("cardmoney",p,{titleEn:"CARD REWARD",detailEn:cardLabel(card),amount:card.m,icon:"🃏",tone:"green",duration:1450});renderPlayers();}
   checkBankrupt(p,null);completeTileAction(p);
 }
 
-/* Every action in this dialog ends in refresh(), which reopens the same dialog
-   so the player sees the result. Two things made that a dead end.
-
-   First, refresh() used to flip modalOpen by hand before calling back in. If
-   openPropertyModal then returned early on its own guard - or threw anywhere
-   in its body - the flag said "no dialog" while a dialog was still painted on
-   screen, and its handlers were attached to nodes about to be discarded. The
-   board underneath stayed unclickable, which is the "game froze" report. It now
-   closes properly with clearModal() and reopens, so a failed reopen leaves no
-   dialog at all rather than a convincing-looking dead one.
-
-   Second, the body was a single unbroken expression chain with no try/catch,
-   and this file swallows exceptions with empty catch blocks everywhere else,
-   so a throw here was invisible. It now reports itself and closes. */
+/* Every action in this dialog ends in refresh(), which closes the dialog with
+   clearModal() and reopens it, so a failed reopen leaves no dialog rather than
+   a dead one. Errors while building it are reported and the dialog closes. */
 function openPropertyModal(tid){
   let bg=null;
   try{bg=openPropertyModalInner(tid);}catch(err){
@@ -163,8 +152,8 @@ function openPropertyModalInner(tid){
       buildingActions+=`<button type="button" class="btn no capital-build-control sell-one" id="mSellHouse" title="Sell one building · +$${HOUSE_COST[t.group]/2}" aria-label="Sell one building for $${HOUSE_COST[t.group]/2}">${sellDownIcon}</button>`;
       buildingActions+=`<button type="button" class="btn no capital-build-control sell-all" id="mSellAllBuildings" title="Sell all buildings on this city" aria-label="Sell all buildings on this city">${sellAllIcon}</button>`;
     }
-    if(canMortgage(t))actions+=`<button class="btn no" id="mMortgage">🏦 ${T("mortgageBtn")} <span style="opacity:.7">+$${Math.round(t.price/2)}</span></button>`;
-    if(["prop","station","util"].includes(t.type)&&t.mortgaged)actions+=`<button class="btn yes" id="mUnmortgage">🔓 ${T("unmortgage")} <span style="opacity:.7">-$${Math.round(t.price*.55)}</span></button>`;
+    if(canMortgage(t))actions+=`<button class="btn no" id="mMortgage">${T("mortgageBtn")} <span style="opacity:.7">+$${Math.round(t.price/2)}</span></button>`;
+    if(["prop","station","util"].includes(t.type)&&t.mortgaged)actions+=`<button class="btn yes" id="mUnmortgage">${T("unmortgage")} <span style="opacity:.7">-$${Math.round(t.price*.55)}</span></button>`;
   }
   if(canManage&&isProp&&!canBuildHouse(t)&&!canBuildHotel(t)&&!buildingActions&&!actions){
     const why=!hasMonopoly(t.owner,t.group)?("Complete the color group to build."):t.hotel?("Hotel already built."):(t.mortgaged||groupHasMortgage(t))?("Remove every mortgage in this group before building."):"";
@@ -216,12 +205,12 @@ function openPropertyModalInner(tid){
     bg.onclick=e=>{if(e.target===bg)clearModal();};
     return;
   }
-  const bh=bg.querySelector("#mBuildHouse");if(bh)bh.onclick=()=>{if(me&&me.money>=HOUSE_COST[t.group]&&canBuildHouse(t)){me.money-=HOUSE_COST[t.group];t.houses=(t.houses||0)+1;playBuildSfx();log(`${playerLabel(me)} built a house on "${tileLabel(t)}".`);showActionEvent("house",me,{titleEn:"HOUSE BUILT",detailEn:tileLabel(t),detailRu:tileLabel(t),amount:-HOUSE_COST[t.group],icon:"🏠",tone:"gold",duration:1300});refresh();}};
-  const bht=bg.querySelector("#mBuildHotel");if(bht)bht.onclick=()=>{if(me&&me.money>=HOUSE_COST[t.group]&&canBuildHotel(t)){me.money-=HOUSE_COST[t.group];t.houses=0;t.hotel=true;playBuildSfx();log(`${playerLabel(me)} built a hotel on "${tileLabel(t)}".`);showActionEvent("hotel",me,{titleEn:"HOTEL BUILT",detailEn:tileLabel(t),detailRu:tileLabel(t),amount:-HOUSE_COST[t.group],icon:"🏨",tone:"gold",duration:1350});refresh();}};
-  const sh=bg.querySelector("#mSellHouse");if(sh)sh.onclick=()=>{if(!me)return;if(t.hotel){t.hotel=false;t.houses=4}else if(t.houses>0)t.houses--;else return;me.money+=HOUSE_COST[t.group]/2;playSellSfx();log(`${playerLabel(me)} sold buildings on "${tileLabel(t)}".`);showActionEvent("sellbuild",me,{titleEn:"BUILDING SOLD",detailEn:tileLabel(t),detailRu:tileLabel(t),amount:HOUSE_COST[t.group]/2,icon:"↩",tone:"green",duration:1300});refresh();};
-  const sa=bg.querySelector("#mSellAllBuildings");if(sa)sa.onclick=()=>{if(!me||t.type!=="prop")return;let sold=0;while(t.hotel||t.houses>0){if(t.hotel){t.hotel=false;t.houses=4}else t.houses--;me.money+=HOUSE_COST[t.group]/2;sold++;}if(!sold)return;playSellSfx();log(`${playerLabel(me)} sold ${sold} buildings on "${tileLabel(t)}".`);showActionEvent("sellbuild",me,{titleEn:"BUILDINGS SOLD",detailEn:tileLabel(t),detailRu:tileLabel(t),amount:sold*(HOUSE_COST[t.group]/2),icon:"▤",tone:"green",duration:1350});refresh();};
-  const mo=bg.querySelector("#mMortgage");if(mo)mo.onclick=()=>{if(!canMortgage(t))return;t.mortgaged=true;me.money+=Math.round(t.price/2);playMortgageSfx();log(`${playerLabel(me)} mortgaged "${tileLabel(t)}".`);showActionEvent("mortgage",me,{titleEn:"PROPERTY MORTGAGED",detailEn:tileLabel(t),detailRu:tileLabel(t),amount:Math.round(t.price/2),icon:"🏦",tone:"blue",duration:1350});refresh();};
-  const um=bg.querySelector("#mUnmortgage");if(um)um.onclick=()=>{const cost=Math.round(t.price*.55);if(me&&me.money>=cost){me.money-=cost;t.mortgaged=false;playUnmortgageSfx();log(`${playerLabel(me)} unmortgaged "${tileLabel(t)}".`);showActionEvent("unmortgage",me,{titleEn:"MORTGAGE CLEARED",detailEn:tileLabel(t),detailRu:tileLabel(t),amount:-cost,icon:"🔓",tone:"blue",duration:1300});refresh();}};
+  const bh=bg.querySelector("#mBuildHouse");if(bh)bh.onclick=()=>{if(me&&me.money>=HOUSE_COST[t.group]&&canBuildHouse(t)){me.money-=HOUSE_COST[t.group];t.houses=(t.houses||0)+1;playBuildSfx();log(`${playerLabel(me)} built a house on "${tileLabel(t)}".`);showActionEvent("house",me,{titleEn:"HOUSE BUILT",detailEn:tileLabel(t),amount:-HOUSE_COST[t.group],icon:"🏠",tone:"gold",duration:1300});refresh();}};
+  const bht=bg.querySelector("#mBuildHotel");if(bht)bht.onclick=()=>{if(me&&me.money>=HOUSE_COST[t.group]&&canBuildHotel(t)){me.money-=HOUSE_COST[t.group];t.houses=0;t.hotel=true;playBuildSfx();log(`${playerLabel(me)} built a hotel on "${tileLabel(t)}".`);showActionEvent("hotel",me,{titleEn:"HOTEL BUILT",detailEn:tileLabel(t),amount:-HOUSE_COST[t.group],icon:"🏨",tone:"gold",duration:1350});refresh();}};
+  const sh=bg.querySelector("#mSellHouse");if(sh)sh.onclick=()=>{if(!me)return;if(t.hotel){t.hotel=false;t.houses=4}else if(t.houses>0)t.houses--;else return;me.money+=HOUSE_COST[t.group]/2;playSellSfx();log(`${playerLabel(me)} sold buildings on "${tileLabel(t)}".`);showActionEvent("sellbuild",me,{titleEn:"BUILDING SOLD",detailEn:tileLabel(t),amount:HOUSE_COST[t.group]/2,icon:"↩",tone:"green",duration:1300});refresh();};
+  const sa=bg.querySelector("#mSellAllBuildings");if(sa)sa.onclick=()=>{if(!me||t.type!=="prop")return;let sold=0;while(t.hotel||t.houses>0){if(t.hotel){t.hotel=false;t.houses=4}else t.houses--;me.money+=HOUSE_COST[t.group]/2;sold++;}if(!sold)return;playSellSfx();log(`${playerLabel(me)} sold ${sold} buildings on "${tileLabel(t)}".`);showActionEvent("sellbuild",me,{titleEn:"BUILDINGS SOLD",detailEn:tileLabel(t),amount:sold*(HOUSE_COST[t.group]/2),icon:"▤",tone:"green",duration:1350});refresh();};
+  const mo=bg.querySelector("#mMortgage");if(mo)mo.onclick=()=>{if(!canMortgage(t))return;t.mortgaged=true;me.money+=Math.round(t.price/2);playMortgageSfx();log(`${playerLabel(me)} mortgaged "${tileLabel(t)}".`);showActionEvent("mortgage",me,{titleEn:"PROPERTY MORTGAGED",detailEn:tileLabel(t),amount:Math.round(t.price/2),icon:"🏦",tone:"blue",duration:1350});refresh();};
+  const um=bg.querySelector("#mUnmortgage");if(um)um.onclick=()=>{const cost=Math.round(t.price*.55);if(me&&me.money>=cost){me.money-=cost;t.mortgaged=false;playUnmortgageSfx();log(`${playerLabel(me)} unmortgaged "${tileLabel(t)}".`);showActionEvent("unmortgage",me,{titleEn:"MORTGAGE CLEARED",detailEn:tileLabel(t),amount:-cost,icon:"🔓",tone:"blue",duration:1300});refresh();}};
   bg.onclick=e=>{if(e.target===bg)clearModal();};
   return bg;
 }

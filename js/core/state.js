@@ -24,24 +24,9 @@ const GROUP_UI = {
   red:"#e85c62",yellow:"#e4bd48",green:"#329463",blue:"#536fc8"
 };
 const HOUSE_COST = {brown:50,lblue:50,pink:100,orange:100,red:150,yellow:150,green:200,blue:200};
-/* Classic Monopoly rents, per property, as [base, 1 house, 2, 3, 4, hotel].
-   This replaces a formula that derived rent from the price, and it is the one
-   remaining thing that separated this board from richup.io and from the
-   physical game. Everything else here was already classic and still is: the
-   price ladder (60,60,100,100,120...400), house costs (50/50/100/100/150/150/
-   200/200), railroad rent (25/50/100/200), utility rent (4x and 10x the dice),
-   mortgage at half the price, unmortgage at 55%, and the tile layout itself
-   with railroads on 5/15/25/35 and utilities on 12/28.
-
-   The old formula charged roughly six times the classic base rent - $12 on a
-   $60 property where the real game charges $2 - which made every landing far
-   more expensive and games much more volatile than the ones friends already
-   play. The multipliers were also shared across every property, while the real
-   ladder is hand-tuned per street, so the jump from a bare lot to a hotel was
-   the wrong shape as well as the wrong size.
-
-   Keyed by tile id. Each price on this board is unique to one property except
-   where the real game also shares it, so this maps straight across. */
+/* Classic Monopoly rents per property, keyed by tile id:
+   [base, 1 house, 2, 3, 4, hotel]. Prices, house costs, airport and utility
+   rent, and mortgage values are classic as well. */
 const CLASSIC_RENT={
   1:[2,10,30,90,160,250],    3:[4,20,60,180,320,450],
   6:[6,30,90,270,400,550],    8:[6,30,90,270,400,550],    9:[8,40,100,300,450,600],
@@ -58,7 +43,6 @@ function rentLadder(t){
 }
 const PLAYER_COLORS = ['#e7b34c','#4ca6e7','#e05c5c','#4caf7d','#b877e0','#3ad1c4','#e0904c','#c7d63f'];
 const BOT_NAMES_EN = ['Bot Anna','Bot Mark','Bot Irina','Bot Oleg','Bot Elena','Bot Timur','Bot Sofia','Bot Victor'];
-const BOT_NAMES = BOT_NAMES_EN;
 
 const tileEN = [
   "GO","Rio","COMMUNITY CHEST","São Paulo","Income Tax","Heathrow Airport","Khiva","CHANCE","Bukhara","Tashkent",
@@ -74,7 +58,7 @@ const translations = {
     go:"GO",jail:"JAIL / JUST VISITING",freeParking:"VACATION",goJail:"GO TO JAIL",owner:"Owner",free:"Unowned",price:"Price",rent:"Rent",mortgage:"Mortgaged",
     buildHouse:"Build house",buildHotel:"Build hotel",sellHouse:"Sell building",mortgageBtn:"Mortgage",unmortgage:"Unmortgage",close:"Close",buy:"Buy",startAuction:"Auction",
     freeProperty:"Available property.",buyQuestion:"Buy for",yourCash:"Your cash",bidTitle:"Auction",bankrupt:"Bankrupt",winner:"wins",playAgain:"Play again",mainMenu:"Main menu",trade:"Trade",save:"Save",
-    gameOver:"Game over",actions:"Actions",tradeBtn:"Trade",saveBtn:"Save",tutorial:"Tutorial",soundOn:"🔊 Sound",soundOff:"🔇 Sound",musicSettings:"🎵 Background music",musicVolume:"Volume",musicHint:"Music volume is adjusted separately from sound effects.",dieLabel:"Die",diceLabel:"Dice",noBotProps:"No bot properties are available for trade.",decline:"Decline",ok:"OK",devTitle:"DEVELOPER PANEL",devSub:"TESTING ONLY",devPlayer:"Player / bot",devAmount:"Amount",devAdd:"＋ Add money",devSubMoney:"－ Subtract money",dev10k:"＋ $10,000",devZero:"Set $0",devWin:"🏆 Win game",devLose:"💀 Lose game",devProps:"🏠 All properties to me",devDiceLabel:"Next turn dice",devApply:"Apply",devClose:"Close developer panel",speed:"Game speed",speedNormal:"Normal",speedFast:"Fast"
+    gameOver:"Game over",actions:"Actions",tradeBtn:"Trade",saveBtn:"Save",tutorial:"Tutorial",soundOn:"🔊 Sound",soundOff:"🔇 Sound",musicSettings:"🎵 Background music",musicVolume:"Volume",musicHint:"Music volume is adjusted separately from sound effects.",dieLabel:"Die",diceLabel:"Dice",noBotProps:"No bot properties are available for trade.",decline:"Decline",ok:"OK",devTitle:"Developer panel",devSub:"Local testing only",devPlayer:"Player or bot",devAmount:"Amount",devAdd:"Add money",devSubMoney:"Subtract money",dev10k:"Add $10,000",devZero:"Set to $0",devWin:"Win game",devLose:"Lose game",devProps:"Take all properties",devDiceLabel:"Next roll",devApply:"Apply",devClose:"Close developer panel",speed:"Game speed",speedNormal:"Normal",speedFast:"Fast"
   }
 };
 
@@ -99,13 +83,11 @@ const botTimers=new Set();
 let selectedCount = 4;
 let selectedStartingMoney = 1500;
 window.chosenStartingMoney = selectedStartingMoney;
-/* ---------- Game rules (RichUp-style room settings) ----------
-   One object drives every optional rule. The defaults are exactly the rules
-   the game shipped with, so a room that never opens this panel plays
-   identically to before. The host owns the object: guests receive it with the
-   start message, with every snapshot (so a reconnect picks it up) and live in
-   the lobby via "lobbySettings". Settings values are never trusted from a
-   guest, and every field is clamped by sanitizeGameSettings. */
+/* ---------- Room rules ----------
+   One object holds every optional rule; the defaults are the classic game.
+   The host owns it and sends it with the start message, every snapshot and
+   lobby updates. Values from guests are never trusted, and
+   sanitizeGameSettings clamps every field. */
 const GAME_SETTINGS_DEFAULTS={startingCash:1500,goBonus:200,jailFine:50,incomeTaxMode:"flat",incomeTaxPercent:10,turnTimer:0,auctionOnDecline:true,doubleRentOnMonopoly:true,evenBuild:true,freeParkingPot:false,botDifficulty:"normal",randomizePlayerOrder:false,rentWhileInJail:true,mortgageEnabled:true,lateGameRentBoost:false};
 const GAME_SETTINGS_KEY="capital.gameSettings.v1";
 let gameSettings={...GAME_SETTINGS_DEFAULTS};
@@ -189,11 +171,7 @@ let soundEnabled = true;
 let audioCtx = null;
 let devDiceOverride = null;
 let gameLog = [];
-/* Authoritative turn-dialog STATE, never markup.
-   The host used to ship its own modalRoot.innerHTML to every guest, which
-   meant any unescaped value that reached that DOM (a nickname, a card text,
-   a tile name) executed as HTML in all other players' browsers. The host now
-   sends only the small set of facts needed to rebuild the dialog, and each
-   client renders it with the same builder the host would have used, escaping
-   locally in its own language. */
+/* Turn dialogs travel as state, never as markup: the host sends the facts and
+   each client builds and escapes the dialog itself, so no player's text can
+   run as HTML in another player's browser. */
 let authoritativeModalData = null;

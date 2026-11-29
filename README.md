@@ -57,9 +57,7 @@ or pinch to zoom, and click a tile to open the same property window.
 you can offer properties and cash to another player, the host approves, and the
 target accepts or declines.
 
-**English UI** — this build ships English only. The Russian translation layer is
-still in the repository history: restore the bilingual `index.html` with
-`git checkout 52d2447 -- index.html`.
+**English UI** — the interface is English only.
 
 ## Controls
 
