@@ -7,13 +7,16 @@
 <title>Capital</title>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,600;0,700;0,900;1,600&amp;family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400..700&amp;family=Figtree:wght@400..800&amp;family=Martian+Mono:wght@400..500&amp;display=swap" rel="stylesheet"/>
+<meta name="description" content="Capital is a property trading board game for 2 to 8 players. Play bots on this device or friends by room code."/>
+<meta name="theme-color" content="#0c0a08"/>
 <script src="vendor/three.min.js" defer></script>
 <link rel="stylesheet" href="css/capital.css">
 
 <link rel="stylesheet" href="css/board-2d.css">
 <link rel="stylesheet" href="css/setup.css">
 <link rel="stylesheet" href="css/rules-window.css">
+<link rel="stylesheet" href="css/theme.css">
 </head>
 <body>
 <audio id="capitalMusic" preload="auto" loop aria-hidden="true">
@@ -26,9 +29,11 @@
 <audio id="capitalWinSfx" preload="auto" src="audio/victory.wav" aria-hidden="true"></audio>
 <audio id="capitalLoseSfx" preload="auto" src="audio/defeat.wav" aria-hidden="true"></audio>
 <div class="menu-bg" id="menuScreen">
+<div class="menu-shell">
 <div class="menu-card">
-<h1 class="menu-title">CAPITAL</h1>
-<p class="menu-sub">BUY · BUILD · TRADE · WIN</p>
+<p class="menu-kicker">Board game · 2 to 8 players</p>
+<h1 class="menu-title">Capital</h1>
+<p class="menu-sub">Buy cities, build hotels and trade your way to the last fortune standing. Play bots on this device or friends by room code.</p>
 <div class="menu-btns" id="menuButtons">
 <button class="btn yes wide" id="btnPlay" onclick="window.Capital.play()" type="button">Play with bots</button>
 <button class="btn no wide capital-mp-menu-btn" id="btnMultiplayer" type="button"><span>Create game</span></button>
@@ -39,6 +44,13 @@
 </div>
 <div class="menu-audio-controls" id="menuAudioControls">
   <button class="btn no menu-audio-btn" id="menuMusicBtn" type="button" aria-label="Music settings" title="Music settings">🎵</button>
+</div>
+</div>
+<div class="menu-deeds" aria-hidden="true">
+<div class="deed" style="--g:#d45b91"><svg class="deed-flag" viewBox="0 0 300 200" preserveAspectRatio="xMidYMid slice"><rect width="300" height="200" fill="#e30a17"/><circle cx="112" cy="100" r="50" fill="#fff"/><circle cx="124.5" cy="100" r="40" fill="#e30a17"/><polygon fill="#fff" points="160,100 199.4,87.2 175,120.8 175,79.2 199.4,112.8"/></svg><div class="deed-body"><div class="deed-top"><span class="deed-kicker">Turkey</span><strong>Istanbul</strong></div><dl><div><dt>Rent</dt><dd>$10</dd></div><div><dt>With 1 house</dt><dd>$50</dd></div><div><dt>With 4 houses</dt><dd>$625</dd></div><div><dt>With hotel</dt><dd>$750</dd></div></dl><div class="deed-foot"><span>Price</span><b>$140</b></div></div></div>
+<div class="deed" style="--g:#e85c62"><svg class="deed-flag" viewBox="0 0 300 200" preserveAspectRatio="xMidYMid slice"><rect width="300" height="200" fill="#f4f4f4"/><circle cx="150" cy="100" r="60" fill="#bc002d"/></svg><div class="deed-body"><div class="deed-top"><span class="deed-kicker">Japan</span><strong>Tokyo</strong></div><dl><div><dt>Rent</dt><dd>$18</dd></div><div><dt>With 1 house</dt><dd>$90</dd></div><div><dt>With 4 houses</dt><dd>$875</dd></div><div><dt>With hotel</dt><dd>$1,050</dd></div></dl><div class="deed-foot"><span>Price</span><b>$220</b></div></div></div>
+<div class="deed" style="--g:#536fc8"><svg class="deed-flag" viewBox="0 0 380 200" preserveAspectRatio="xMidYMid slice"><rect width="380" height="200" fill="#fff"/><rect y="0.00" width="380" height="15.38" fill="#b22234"/><rect y="30.77" width="380" height="15.38" fill="#b22234"/><rect y="61.54" width="380" height="15.38" fill="#b22234"/><rect y="92.31" width="380" height="15.38" fill="#b22234"/><rect y="123.08" width="380" height="15.38" fill="#b22234"/><rect y="153.85" width="380" height="15.38" fill="#b22234"/><rect y="184.62" width="380" height="15.38" fill="#b22234"/><rect width="152" height="107.7" fill="#3c3b6e"/><circle cx="14.0" cy="10.0" r="3.2" fill="#fff"/><circle cx="39.2" cy="10.0" r="3.2" fill="#fff"/><circle cx="64.4" cy="10.0" r="3.2" fill="#fff"/><circle cx="89.6" cy="10.0" r="3.2" fill="#fff"/><circle cx="114.8" cy="10.0" r="3.2" fill="#fff"/><circle cx="140.0" cy="10.0" r="3.2" fill="#fff"/><circle cx="26.6" cy="21.7" r="3.2" fill="#fff"/><circle cx="51.8" cy="21.7" r="3.2" fill="#fff"/><circle cx="77.0" cy="21.7" r="3.2" fill="#fff"/><circle cx="102.2" cy="21.7" r="3.2" fill="#fff"/><circle cx="127.4" cy="21.7" r="3.2" fill="#fff"/><circle cx="14.0" cy="33.4" r="3.2" fill="#fff"/><circle cx="39.2" cy="33.4" r="3.2" fill="#fff"/><circle cx="64.4" cy="33.4" r="3.2" fill="#fff"/><circle cx="89.6" cy="33.4" r="3.2" fill="#fff"/><circle cx="114.8" cy="33.4" r="3.2" fill="#fff"/><circle cx="140.0" cy="33.4" r="3.2" fill="#fff"/><circle cx="26.6" cy="45.1" r="3.2" fill="#fff"/><circle cx="51.8" cy="45.1" r="3.2" fill="#fff"/><circle cx="77.0" cy="45.1" r="3.2" fill="#fff"/><circle cx="102.2" cy="45.1" r="3.2" fill="#fff"/><circle cx="127.4" cy="45.1" r="3.2" fill="#fff"/><circle cx="14.0" cy="56.8" r="3.2" fill="#fff"/><circle cx="39.2" cy="56.8" r="3.2" fill="#fff"/><circle cx="64.4" cy="56.8" r="3.2" fill="#fff"/><circle cx="89.6" cy="56.8" r="3.2" fill="#fff"/><circle cx="114.8" cy="56.8" r="3.2" fill="#fff"/><circle cx="140.0" cy="56.8" r="3.2" fill="#fff"/><circle cx="26.6" cy="68.5" r="3.2" fill="#fff"/><circle cx="51.8" cy="68.5" r="3.2" fill="#fff"/><circle cx="77.0" cy="68.5" r="3.2" fill="#fff"/><circle cx="102.2" cy="68.5" r="3.2" fill="#fff"/><circle cx="127.4" cy="68.5" r="3.2" fill="#fff"/><circle cx="14.0" cy="80.2" r="3.2" fill="#fff"/><circle cx="39.2" cy="80.2" r="3.2" fill="#fff"/><circle cx="64.4" cy="80.2" r="3.2" fill="#fff"/><circle cx="89.6" cy="80.2" r="3.2" fill="#fff"/><circle cx="114.8" cy="80.2" r="3.2" fill="#fff"/><circle cx="140.0" cy="80.2" r="3.2" fill="#fff"/><circle cx="26.6" cy="91.9" r="3.2" fill="#fff"/><circle cx="51.8" cy="91.9" r="3.2" fill="#fff"/><circle cx="77.0" cy="91.9" r="3.2" fill="#fff"/><circle cx="102.2" cy="91.9" r="3.2" fill="#fff"/><circle cx="127.4" cy="91.9" r="3.2" fill="#fff"/><circle cx="14.0" cy="103.6" r="3.2" fill="#fff"/><circle cx="39.2" cy="103.6" r="3.2" fill="#fff"/><circle cx="64.4" cy="103.6" r="3.2" fill="#fff"/><circle cx="89.6" cy="103.6" r="3.2" fill="#fff"/><circle cx="114.8" cy="103.6" r="3.2" fill="#fff"/><circle cx="140.0" cy="103.6" r="3.2" fill="#fff"/></svg><div class="deed-body"><div class="deed-top"><span class="deed-kicker">USA</span><strong>New York</strong></div><dl><div><dt>Rent</dt><dd>$50</dd></div><div><dt>With 1 house</dt><dd>$200</dd></div><div><dt>With 4 houses</dt><dd>$1,700</dd></div><div><dt>With hotel</dt><dd>$2,000</dd></div></dl><div class="deed-foot"><span>Price</span><b>$400</b></div></div></div>
+</div>
 </div>
 </div>
 </div>
