@@ -1,6 +1,6 @@
 ---
 name: code-explorer
-description: Deeply analyzes existing codebase features by tracing execution paths, mapping architecture layers, and documenting dependencies to inform new development.
+description: "ECC (opt-in): use ONLY when the user's message says \"use ecc\"; otherwise never use. Deeply analyzes existing codebase features by tracing execution paths, mapping architecture layers, and documenting dependencies to inform new development."
 model: sonnet
 tools: Read, Grep, Glob
 ---

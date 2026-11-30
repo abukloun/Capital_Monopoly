@@ -4,14 +4,18 @@ Source: https://github.com/affaan-m/everything-claude-code
 Commit: 4adeee6732a12d1540f49a4d50a38ce8c97f9a53
 License: MIT, Copyright (c) 2026 Affaan Mustafa
 
-Copied as-is (no edits):
+Copied from upstream. Local changes: each agent/skill `description` was cut to
+its first sentence and marked opt-in ("use ONLY when the user says use ecc"),
+and rules live in `ecc/rules/` so they do not load automatically. See CLAUDE.md.
+
+Files:
 
 - agents/: planner, architect, code-reviewer, security-reviewer, tdd-guide,
   e2e-runner, refactor-cleaner, silent-failure-hunter, performance-optimizer,
   database-reviewer, code-explorer, typescript-reviewer
 - skills/: tdd-workflow, verification-loop, coding-standards, frontend-patterns,
   e2e-testing, browser-qa, security-review, postgres-patterns
-- rules/: common/, web/
+- ecc/rules/: common/, web/
 
 Not copied: ECC hooks, scripts, MCP configs, installers.
 

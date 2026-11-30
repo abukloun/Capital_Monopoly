@@ -1,6 +1,6 @@
 ---
 name: coding-standards
-description: Baseline cross-project coding conventions for naming, readability, immutability, and code-quality review. Use detailed frontend or backend skills for framework-specific patterns. Use when reviewing code quality or naming with no framework-specific skill that applies.
+description: "ECC (opt-in): use ONLY when the user's message says \"use ecc\"; otherwise never use. Baseline cross-project coding conventions for naming, readability, immutability, and code-quality review."
 metadata:
   origin: ECC
 ---

@@ -1,6 +1,6 @@
 ---
 name: architect
-description: Software architecture specialist for system design, scalability, and technical decision-making. Use PROACTIVELY when planning new features, refactoring large systems, or making architectural decisions.
+description: "ECC (opt-in): use ONLY when the user's message says \"use ecc\"; otherwise never use. Software architecture specialist for system design, scalability, and technical decision-making."
 tools: Read, Grep, Glob
 model: opus
 ---

@@ -1,6 +1,6 @@
 ---
 name: performance-optimizer
-description: Performance analysis and optimization specialist. Use PROACTIVELY for identifying bottlenecks, optimizing slow code, reducing bundle sizes, and improving runtime performance. Profiling, memory leaks, render optimization, and algorithmic improvements.
+description: "ECC (opt-in): use ONLY when the user's message says \"use ecc\"; otherwise never use. Performance analysis and optimization specialist."
 tools: Read, Write, Edit, Bash, Grep, Glob
 model: sonnet
 ---

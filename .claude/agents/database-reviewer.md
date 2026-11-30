@@ -1,6 +1,6 @@
 ---
 name: database-reviewer
-description: PostgreSQL database specialist for query optimization, schema design, security, and performance. Use PROACTIVELY when writing SQL, creating migrations, designing schemas, or troubleshooting database performance. Incorporates Supabase best practices.
+description: "ECC (opt-in): use ONLY when the user's message says \"use ecc\"; otherwise never use. PostgreSQL database specialist for query optimization, schema design, security, and performance."
 tools: Read, Grep, Glob, Bash
 model: sonnet
 ---

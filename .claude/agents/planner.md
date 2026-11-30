@@ -1,6 +1,6 @@
 ---
 name: planner
-description: Expert planning specialist for complex features and refactoring. Use PROACTIVELY when users request feature implementation, architectural changes, or complex refactoring. Automatically activated for planning tasks.
+description: "ECC (opt-in): use ONLY when the user's message says \"use ecc\"; otherwise never use. Expert planning specialist for complex features and refactoring."
 tools: Read, Grep, Glob
 model: opus
 ---

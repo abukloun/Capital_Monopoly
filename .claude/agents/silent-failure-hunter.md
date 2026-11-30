@@ -1,6 +1,6 @@
 ---
 name: silent-failure-hunter
-description: Review code for silent failures, swallowed errors, bad fallbacks, and missing error propagation.
+description: "ECC (opt-in): use ONLY when the user's message says \"use ecc\"; otherwise never use. Review code for silent failures, swallowed errors, bad fallbacks, and missing error propagation."
 model: sonnet
 tools: Read, Grep, Glob, Bash
 ---
