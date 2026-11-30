@@ -358,7 +358,9 @@ await test(`bots play on their own for ${Math.round(SOAK_MS / 1000)}s without st
     if (s.turns !== lastTurns) { lastTurns = s.turns; lastChange = Date.now(); }
     assert.ok(Date.now() - lastChange < 15000, `no turn progress for 15s (stuck at turn ${s.turns})`);
   }
-  assert.ok(lastTurns - start >= 5, 'too few turns played: ' + (lastTurns - start));
+  // About one bot turn per two seconds at fast speed; ask for well under that.
+  const minTurns = Math.max(2, Math.floor(SOAK_MS / 5000));
+  assert.ok(lastTurns - start >= minTurns, `too few turns played: ${lastTurns - start} (expected at least ${minTurns})`);
   console.log('     turns played:', lastTurns - start);
   await run(() => __t.cancelBotTimers());
 });
