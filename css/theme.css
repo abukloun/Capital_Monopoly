@@ -1,0 +1,236 @@
+/* CAPITAL — theme layer. Loaded last; sets the type, the title screen and the
+   shared motion for every window, on the game's original colours. */
+
+:root{
+  /* the game's original colours: deep navy surfaces, blue-violet accent, gold for money */
+  --t-bg:#080b11;
+  --t-surface:#10151f;
+  --t-surface-2:#151c28;
+  --t-surface-3:#1b2432;
+  --t-line:#2a3547;
+  --t-line-hi:#46536b;
+  --t-line-soft:rgba(255,255,255,.07);
+  --t-ink:#ffffff;
+  --t-text:#f4f7fb;
+  --t-muted:#8f9aad;
+  --t-accent:#7183ff;
+  --t-accent-2:#8d63ff;
+  --t-accent-ink:#ffffff;
+  --t-accent-rgb:113,131,255;
+  --t-gold:#f4c95d;
+  --font-display:"Sora",system-ui,sans-serif;
+  --font-text:"Figtree",system-ui,sans-serif;
+  --font-mono:"Martian Mono",ui-monospace,Menlo,Consolas,monospace;
+  --t-ease:cubic-bezier(.2,.7,.2,1);
+}
+
+html,body{background:var(--t-bg)!important;color:var(--t-text)!important}
+body{
+  font-family:var(--font-text)!important;
+  background:
+    radial-gradient(1100px 620px at 50% -260px,rgba(113,131,255,.14),transparent 70%),
+    radial-gradient(800px 600px at 100% 110%,rgba(80,100,160,.08),transparent 70%),
+    var(--t-bg)!important;
+  background-attachment:fixed!important;
+}
+button,input,select,textarea{font-family:var(--font-text)!important}
+
+/* ---------- Shared controls ---------- */
+.btn,.count-btn,.setup-cash-btn,.speed-btn,.roll-btn,.badge,.cap-dev-btn,.menu-audio-btn{
+  transition:transform .16s var(--t-ease),background-color .16s ease,border-color .16s ease,box-shadow .16s ease,filter .16s ease,color .16s ease!important;
+}
+.btn:hover:not(:disabled),.count-btn:hover,.setup-cash-btn:hover,.speed-btn:hover,.roll-btn:hover:not(:disabled),button.badge:hover{transform:translateY(-2px)!important}
+.btn:active:not(:disabled),.count-btn:active,.setup-cash-btn:active,.speed-btn:active,.roll-btn:active:not(:disabled),button.badge:active{transform:translateY(0) scale(.97)!important;transition-duration:.06s!important}
+:where(button,input,select,[role="button"],[tabindex]):focus-visible{outline:2px solid #aab5ff!important;outline-offset:3px!important}
+
+.btn.yes,#gameWrap .btn.yes,.capital-mp-modal .btn.yes{
+  background:linear-gradient(135deg,var(--t-accent),var(--t-accent-2))!important;
+  color:var(--t-accent-ink)!important;border:1px solid rgba(255,255,255,.12)!important;
+  box-shadow:0 10px 26px rgba(var(--t-accent-rgb),.22),inset 0 1px 0 rgba(255,255,255,.3)!important;text-shadow:none!important;
+}
+.btn.yes:hover:not(:disabled){filter:brightness(1.06)!important;box-shadow:0 14px 32px rgba(var(--t-accent-rgb),.3),inset 0 1px 0 rgba(255,255,255,.3)!important}
+.btn.no,#gameWrap .btn.no{
+  background:var(--t-surface-2)!important;color:var(--t-text)!important;border:1px solid var(--t-line)!important;
+}
+.btn.no:hover:not(:disabled){background:var(--t-surface-3)!important;border-color:var(--t-line-hi)!important}
+
+/* selected chips: accent with white text */
+#setupScreen #countRow .count-btn.sel,#setupScreen .setup-cash-btn.sel,#setupScreen .speed-btn.sel,
+.capital-settings-bg .gs-tab.sel,#modalRoot .capital-settings-modal #gsSave,#capitalSettingsLayer .capital-settings-modal #gsSave{
+  background:var(--t-accent)!important;border-color:var(--t-accent)!important;color:var(--t-accent-ink)!important;
+  box-shadow:0 6px 18px rgba(var(--t-accent-rgb),.25)!important;
+}
+
+/* ---------- Title screen ---------- */
+#menuScreen{
+  background:
+    radial-gradient(900px 700px at 78% 50%,rgba(113,131,255,.13),transparent 65%),
+    linear-gradient(180deg,transparent 60%,rgba(0,0,0,.35)),
+    var(--t-bg)!important;
+  padding:clamp(20px,4vw,64px)!important;overflow:auto;
+}
+#menuScreen .menu-shell{
+  width:min(1200px,100%);margin:auto;
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:clamp(32px,6vw,96px);
+}
+#menuScreen .menu-card{
+  position:relative;background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;
+  max-width:520px!important;padding:0!important;text-align:left!important;
+  animation:t-enter .7s var(--t-ease) both;
+}
+#menuScreen .menu-kicker{
+  display:inline-flex;align-items:center;gap:10px;margin:0 0 22px;
+  font:500 12px/1 var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:#aab5ff;
+}
+#menuScreen .menu-kicker:before{content:"";width:28px;height:1px;background:currentColor;opacity:.7}
+#menuScreen .menu-title{
+  font-family:var(--font-display)!important;font-weight:600!important;color:var(--t-ink)!important;
+  font-size:clamp(64px,9vw,128px)!important;line-height:.9!important;letter-spacing:-.055em!important;margin:0!important;
+}
+#menuScreen .menu-sub{
+  max-width:42ch;margin:22px 0 34px!important;color:var(--t-muted)!important;
+  font-size:clamp(16px,1.3vw,18px)!important;line-height:1.55!important;letter-spacing:0!important;text-transform:none!important;
+}
+#menuScreen #menuButtons{display:grid!important;grid-template-columns:1fr 1fr;gap:10px!important;max-width:460px}
+#menuScreen #menuButtons > *{grid-column:1/-1}
+#menuScreen #menuButtons #btnMultiplayer,#menuScreen #menuButtons #btnJoin,
+#menuScreen #menuButtons #btnHow,#menuScreen #menuButtons #btnTutorial{grid-column:auto}
+#menuScreen #menuButtons button{
+  min-height:52px;border-radius:12px!important;font-size:15px!important;font-weight:600!important;
+  background:var(--t-surface)!important;border:1px solid var(--t-line)!important;color:var(--t-text)!important;
+}
+#menuScreen #menuButtons button:hover{background:var(--t-surface-2)!important;border-color:var(--t-line-hi)!important}
+#menuScreen #menuButtons #btnPlay{
+  min-height:60px;font-family:var(--font-display)!important;font-size:17px!important;
+  background:linear-gradient(135deg,var(--t-accent),var(--t-accent-2))!important;color:var(--t-accent-ink)!important;
+  border-color:rgba(255,255,255,.14)!important;box-shadow:0 16px 40px rgba(var(--t-accent-rgb),.22),inset 0 1px 0 rgba(255,255,255,.35)!important;
+}
+#menuScreen #menuButtons #btnPlay:hover{filter:brightness(1.06)}
+#menuScreen #menuButtons #btnHow,#menuScreen #menuButtons #btnTutorial{
+  min-height:44px;background:transparent!important;border-color:transparent!important;color:var(--t-muted)!important;
+  justify-content:flex-start;text-align:left;padding-left:2px!important;
+}
+#menuScreen #menuButtons #btnHow:hover,#menuScreen #menuButtons #btnTutorial:hover{color:var(--t-ink)!important;background:transparent!important;border-color:transparent!important}
+#menuScreen .menu-audio-controls{position:absolute!important;top:0!important;right:0!important}
+#menuScreen .menu-audio-btn{width:44px;height:44px;border-radius:12px!important}
+
+/* deed cards: the game's own property cards, real prices and rents, the
+   country's flag behind the city, coloured like the board's tiles */
+#menuScreen .menu-deeds{position:relative;height:min(560px,70vh);min-height:440px;animation:t-enter .9s .12s var(--t-ease) both}
+#menuScreen .menu-deeds:before{
+  content:"";position:absolute;inset:8% 4% 4%;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(113,131,255,.22),transparent 70%);filter:blur(20px);z-index:0;
+}
+#menuScreen .deed{
+  --g:#7183ff;position:absolute;width:min(250px,46%);aspect-ratio:5/7;overflow:hidden;
+  border-radius:16px;background:linear-gradient(180deg,#262d58 0%,#1f2649 100%);color:#fff;
+  border:1px solid rgba(190,196,230,.18);
+  box-shadow:0 34px 70px rgba(0,0,0,.6),0 0 0 1px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.08);
+  transition:transform .35s var(--t-ease),box-shadow .35s ease;
+}
+#menuScreen .deed-flag{position:absolute;left:0;right:0;top:0;width:100%;height:52%;display:block}
+#menuScreen .deed:after{
+  content:"";position:absolute;left:0;right:0;top:0;height:52%;pointer-events:none;
+  background:linear-gradient(180deg,rgba(15,19,40,.1) 0%,rgba(15,19,40,.35) 55%,#232a55 100%);
+}
+#menuScreen .deed-body{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;padding:16px}
+#menuScreen .deed-top{margin-top:auto;margin-bottom:0;position:relative;padding-top:10px}
+#menuScreen .deed-top:before{content:"";display:block;width:34px;height:4px;border-radius:2px;background:var(--g);margin-bottom:10px;box-shadow:0 0 14px var(--g)}
+#menuScreen .deed-kicker{display:block;font:500 9px/1 var(--font-mono);letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.7);text-shadow:0 1px 6px rgba(0,0,0,.6)}
+#menuScreen .deed-top strong{display:block;margin-top:6px;font:600 clamp(20px,2vw,27px)/1.02 var(--font-display);letter-spacing:-.035em;text-shadow:0 2px 14px rgba(0,0,0,.55)}
+#menuScreen .deed dl{margin:12px 0 0;display:grid;gap:7px}
+#menuScreen .deed dl div{display:flex;justify-content:space-between;gap:8px;font-size:12px;padding-bottom:6px;border-bottom:1px solid rgba(255,255,255,.08)}
+#menuScreen .deed dt{color:#b9c2dc}
+#menuScreen .deed dd{margin:0;font:500 11px/1.2 var(--font-mono);color:#fff}
+#menuScreen .deed-foot{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+#menuScreen .deed-foot span{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:#b9c2dc}
+#menuScreen .deed-foot b{
+  font:600 17px/1 var(--font-display);letter-spacing:-.02em;color:#1a1408;padding:7px 11px;border-radius:9px;
+  background:linear-gradient(180deg,#ffe08c,#f4c95d);box-shadow:0 6px 16px rgba(244,201,93,.25),inset 0 1px 0 rgba(255,255,255,.5);
+}
+#menuScreen .deed:nth-child(1){left:0;top:14%;transform:rotate(-7deg)}
+#menuScreen .deed:nth-child(2){left:27%;top:2%;transform:rotate(-1deg);z-index:2}
+#menuScreen .deed:nth-child(3){left:54%;top:16%;transform:rotate(6deg);z-index:3}
+#menuScreen .menu-deeds .deed:hover{box-shadow:0 44px 90px rgba(0,0,0,.65),0 0 0 1px rgba(170,181,255,.35),inset 0 1px 0 rgba(255,255,255,.1)}
+#menuScreen .menu-deeds .deed:nth-child(1):hover{transform:rotate(-7deg) translateY(-10px)}
+#menuScreen .menu-deeds .deed:nth-child(2):hover{transform:rotate(-1deg) translateY(-10px)}
+#menuScreen .menu-deeds .deed:nth-child(3):hover{transform:rotate(6deg) translateY(-10px)}
+
+@media (max-width:900px){
+  #menuScreen .menu-shell{grid-template-columns:1fr;gap:28px}
+  #menuScreen .menu-card{max-width:none!important}
+  #menuScreen .menu-deeds{order:-1;height:250px;min-height:0;max-width:460px;width:100%;margin:0 auto}
+  #menuScreen .deed{width:38%;aspect-ratio:4/5}
+  #menuScreen .deed dl,#menuScreen .deed-foot{display:none}
+  #menuScreen .deed-flag,#menuScreen .deed:after{height:100%}
+  #menuScreen .deed:after{background:linear-gradient(180deg,rgba(15,19,40,0) 30%,rgba(20,25,52,.92) 100%)}
+  #menuScreen .deed-body{padding:12px}
+  #menuScreen .deed-top strong{font-size:clamp(15px,4.2vw,22px)}
+  #menuScreen .deed:nth-child(1){left:0;top:22%}
+  #menuScreen .deed:nth-child(2){left:31%;top:2%}
+  #menuScreen .deed:nth-child(3){left:62%;top:22%}
+  #menuScreen #menuButtons{max-width:none}
+}
+@media (max-width:480px){
+  #menuScreen .menu-deeds{height:220px}
+  #menuScreen .deed{width:40%}
+  #menuScreen .menu-title{font-size:64px!important}
+  #menuScreen .menu-sub{margin:16px 0 24px!important}
+}
+
+/* ---------- Setup ---------- */
+#setupScreen{background:radial-gradient(900px 600px at 50% 0,rgba(113,131,255,.1),transparent 70%),var(--t-bg)!important}
+#setupScreen .menu-card{
+  background:var(--t-surface)!important;border:1px solid var(--t-line)!important;border-radius:20px!important;
+  box-shadow:0 40px 100px rgba(0,0,0,.5)!important;animation:t-enter .5s var(--t-ease) both;
+}
+#setupScreen .setup-head .menu-title{font-family:var(--font-display)!important;font-weight:600!important;font-size:30px!important;letter-spacing:-.04em!important}
+#setupScreen .setup-label{color:var(--t-muted)!important;font-size:12px!important;font-weight:600!important;letter-spacing:.02em}
+#setupScreen .setup-input{background:var(--t-bg)!important;border-color:var(--t-line)!important}
+#setupScreen .setup-input:focus{border-color:var(--t-accent)!important;box-shadow:0 0 0 3px rgba(var(--t-accent-rgb),.2)!important}
+#setupScreen .count-btn,#setupScreen .setup-cash-btn,#setupScreen .speed-btn{
+  background:var(--t-bg)!important;border-color:var(--t-line)!important;color:var(--t-text)!important;min-height:44px;
+}
+#setupScreen .count-btn,#setupScreen .setup-cash-btn{font-family:var(--font-display)!important}
+
+/* ---------- Game window ---------- */
+#gameWrap{background:transparent!important}
+#gameWrap .topbar h1{
+  font-family:var(--font-display)!important;font-weight:600!important;text-transform:none;letter-spacing:-.045em!important;
+  background:none!important;color:var(--t-ink)!important;-webkit-text-fill-color:var(--t-ink);font-size:26px!important;
+}
+#gameWrap .topbar p{font-family:var(--font-mono)!important;font-weight:500!important;font-size:10px!important;letter-spacing:.1em!important;color:var(--t-muted)!important}
+#gameWrap .badge{background:var(--t-surface)!important;border-color:var(--t-line)!important;color:var(--t-text)!important;min-height:40px}
+#gameWrap .panel{background:rgba(16,21,31,.94)!important;border-color:var(--t-line)!important;box-shadow:0 18px 50px rgba(0,0,0,.35)!important}
+#gameWrap .panel h3{font-family:var(--font-mono)!important;font-weight:500!important;color:var(--t-muted)!important;letter-spacing:.1em!important}
+#gameWrap #players .player-row{background:var(--t-bg)!important;border-color:var(--t-line)!important}
+#gameWrap #players .player-row:hover{border-color:var(--t-line-hi)!important}
+#gameWrap #players .player-row.active{
+  background:linear-gradient(90deg,rgba(var(--t-accent-rgb),.14),rgba(var(--t-accent-rgb),.03))!important;
+  border-color:rgba(var(--t-accent-rgb),.55)!important;outline:0!important;
+}
+#gameWrap #players .player-row.active:before{background:var(--t-accent)!important}
+#gameWrap #players .pr-name-text{font-family:var(--font-display)!important;font-weight:600!important;letter-spacing:-.02em}
+#gameWrap #players .pr-money,#gameWrap #players .player-row .money{font-family:var(--font-display)!important;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+#gameWrap .eventlog li{border-color:var(--t-line-soft)!important}
+#gameWrap #rollBtn,#gameWrap #endTurnBtn{
+  font-family:var(--font-display)!important;font-weight:600!important;letter-spacing:-.01em!important;
+}
+#gameWrap #board.board{box-shadow:0 40px 100px rgba(0,0,0,.55)!important}
+
+/* ---------- Dialogs ---------- */
+.modal-bg{background:rgba(3,5,9,.72)!important;backdrop-filter:blur(8px)!important}
+.modal,#gameWrap .modal,#modalRoot .modal{
+  background:linear-gradient(180deg,#161f2c,#101722)!important;border:1px solid var(--t-line)!important;
+  border-radius:18px!important;box-shadow:0 40px 110px rgba(0,0,0,.6)!important;
+  animation:t-pop .28s var(--t-ease) both;
+}
+.modal h3,#modalRoot .modal h3{font-family:var(--font-display)!important;font-weight:600!important;letter-spacing:-.03em!important}
+.modal p{color:var(--t-muted)!important}
+
+/* ---------- Motion ---------- */
+@keyframes t-enter{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes t-pop{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){
+  *,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}

@@ -52,7 +52,7 @@ const tileEN = [
 ];
 const translations = {
   en:{
-    menuSub:"BUY · BUILD · TRADE · WIN",play:"Play with bots",multiplayer:"Create game (multiplayer)",join:"Join by code",how:"How to play",
+    menuSub:"Buy cities, build hotels and trade your way to the last fortune standing. Play bots on this device or friends by room code.",play:"Play with bots",multiplayer:"Create game (multiplayer)",join:"Join by code",how:"How to play",
     setup:"Game setup",nickname:"Your nickname",players:"Total players (you + bots)",startingMoney:"Starting capital",start:"Start game",back:"Back",turn:"Turn",yourTurn:" (your turn)",roll:"Roll Dice",
     welcome:"Welcome! Roll the dice to start.",gameStarted:"Game started! Roll the dice.",playersTitle:"Players",logTitle:"Game Log",chance:"CHANCE",chest:"COMMUNITY CHEST",chestShort:"CHEST",
     go:"GO",jail:"JAIL / JUST VISITING",freeParking:"VACATION",goJail:"GO TO JAIL",owner:"Owner",free:"Unowned",price:"Price",rent:"Rent",mortgage:"Mortgaged",

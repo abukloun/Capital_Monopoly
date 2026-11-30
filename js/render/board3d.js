@@ -54,7 +54,7 @@ function cap3dMakeTextCanvas(w,h){const c=document.createElement("canvas");c.wid
    property window. */
 
 const CAP3D_TILE_TEX=512;
-const CAP3D_TILE_FONT='Inter,"SF Pro Display","Segoe UI",system-ui,-apple-system,sans-serif';
+const CAP3D_TILE_FONT='Figtree,"SF Pro Display","Segoe UI",system-ui,-apple-system,sans-serif';
 /* Text is kept inside this box. The outer margin is not decoration: the tile's
    own gold colour rail is a separate mesh sitting on the top face near one
    edge, and anything painted in the outer band can end up underneath it. */
@@ -435,9 +435,9 @@ function cap3dInit(){
   grd.addColorStop(0,"#1c2940");grd.addColorStop(0.6,"#111a28");grd.addColorStop(1,"#0a111c");
   px.fillStyle=grd;px.fillRect(0,0,512,512);
   px.strokeStyle="rgba(244,201,93,.5)";px.lineWidth=6;px.strokeRect(26,26,460,460);
-  px.fillStyle="#f4c95d";px.textAlign="center";px.font="900 64px Inter,system-ui,sans-serif";
+  px.fillStyle="#f4c95d";px.textAlign="center";px.font="900 64px Sora,system-ui,sans-serif";
   px.fillText("CAPITAL",256,250);
-  px.fillStyle="#8d99aa";px.font="700 24px Inter,system-ui,sans-serif";
+  px.fillStyle="#8d99aa";px.font="700 24px Sora,system-ui,sans-serif";
   px.fillText("BUILD YOUR EMPIRE",256,292);
   const plazaTex=new THREE.CanvasTexture(plazaCv);plazaTex.anisotropy=8;plazaTex.encoding=THREE.sRGBEncoding;
   const plaza=new THREE.Mesh(new THREE.BoxGeometry(8.15,0.22,8.15),new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.7,metalness:0.15,map:plazaTex}));
@@ -851,7 +851,7 @@ function cap3dSync(force){
         ctx.beginPath();ctx.arc(48,48,40,0,Math.PI*2);
         ctx.fillStyle=pl.color||"#f4c95d";ctx.fill();
         ctx.lineWidth=5;ctx.strokeStyle="#fff";ctx.stroke();
-        ctx.fillStyle="#0b0e14";ctx.textAlign="center";ctx.textBaseline="middle";ctx.font="800 44px Inter,system-ui,sans-serif";
+        ctx.fillStyle="#0b0e14";ctx.textAlign="center";ctx.textBaseline="middle";ctx.font="800 44px Sora,system-ui,sans-serif";
         ctx.fillText(String(playerLabel(pl)).trim().charAt(0).toUpperCase()||"?",48,51);
         slot.labTex.needsUpdate=true;
       }catch(_){}
