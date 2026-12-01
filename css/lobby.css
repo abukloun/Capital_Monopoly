@@ -1,0 +1,105 @@
+/* CAPITAL — multiplayer lobby. Same language as the title and end screens:
+   navy ground, Sora headings, mono labels, the board's tokens. The room code
+   is the hero: six tiles that flip in once, like a departures board. */
+
+#modalRoot .modal-bg.lb-screen{
+  align-items:center;justify-content:center;overflow:auto;padding:40px 32px;
+  backdrop-filter:blur(12px)!important;-webkit-backdrop-filter:blur(12px)!important;
+  background:
+    radial-gradient(55% 60% at 30% 35%,rgba(var(--t-accent-rgb),.16),transparent 70%),
+    radial-gradient(40% 45% at 80% 70%,rgba(244,201,93,.06),transparent 70%),
+    rgba(6,8,13,.9)!important;
+  animation:lb-fade .35s ease both;
+}
+.lb-stage{width:100%;max-width:1160px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,420px);gap:56px;align-items:center}
+
+/* left: the room */
+.lb-main{min-width:0;animation:t-enter .7s .05s var(--t-ease) both}
+.lb-kicker{display:flex;align-items:center;gap:12px;margin:0;font:500 12px/1 var(--font-mono);letter-spacing:.12em;text-transform:uppercase;color:#aab5ff}
+.lb-kicker:before{content:"";width:40px;height:1px;background:currentColor;opacity:.7}
+.lb-live{display:none}
+.lb-screen.is-connecting .lb-live{display:block;width:8px;height:8px;border-radius:50%;background:var(--t-gold);box-shadow:0 0 0 4px rgba(244,201,93,.16);animation:lb-pulse 1.4s ease-in-out infinite}
+.lb-title{margin:20px 0 0;font:700 clamp(44px,5.4vw,76px)/.98 var(--font-display);letter-spacing:-.045em;color:#fff;max-width:14ch;text-wrap:balance}
+.lb-sub{margin:18px 0 0;max-width:46ch;font-size:17px;line-height:1.55;color:#b7c0d2}
+.lb-label{display:block;font:500 10px/1 var(--font-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--t-muted)}
+
+.lb-code{margin-top:36px}
+.lb-code-tiles{display:flex;gap:10px;margin-top:14px;perspective:700px}
+.lb-code-tile{
+  position:relative;display:grid;place-items:center;width:clamp(48px,6vw,76px);aspect-ratio:4/5;border-radius:14px;
+  font:500 clamp(28px,3.6vw,44px)/1 var(--font-mono);color:#fff;
+  background:linear-gradient(180deg,#262d58 0%,#1b2145 49.5%,#171c3c 50.5%,#1b2145 100%);
+  border:1px solid rgba(190,196,230,.18);box-shadow:0 18px 36px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08);
+  transform-origin:50% 50%;animation:lb-flip .7s calc(.25s + var(--i) * .08s) var(--t-ease) both;
+}
+.lb-code-tile:after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(0,0,0,.45)}
+.lb-code-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+
+.lb-rules{
+  margin-top:28px;display:flex;align-items:center;justify-content:space-between;gap:16px;max-width:520px;
+  padding:16px 16px 16px 20px;border-radius:16px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.08);
+}
+.lb-rules strong{display:block;margin-top:6px;font:600 15px/1.3 var(--font-text);color:#fff}
+
+/* buttons: the theme's pair, one size */
+#modalRoot .lb-btn{height:48px;padding:0 22px;border-radius:13px;font:600 15px/1 var(--font-text);letter-spacing:0;white-space:nowrap}
+#modalRoot .lb-btn-sm{height:40px;padding:0 16px;font-size:14px}
+#modalRoot .lb-screen .btn.no{background:rgba(255,255,255,.05)!important;border:1px solid rgba(255,255,255,.12)!important;color:#fff!important}
+#modalRoot .lb-screen .btn.no:hover:not(:disabled){background:rgba(255,255,255,.09)!important}
+#modalRoot .lb-screen .btn:disabled{opacity:.42;cursor:not-allowed;box-shadow:none!important;transform:none!important}
+
+/* right: the seats */
+.lb-panel{
+  display:flex;flex-direction:column;padding:22px 20px 20px;border-radius:22px;
+  background:linear-gradient(180deg,rgba(21,28,40,.94),rgba(14,19,29,.94));
+  border:1px solid rgba(255,255,255,.08);box-shadow:0 30px 70px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.05);
+  animation:t-enter .7s .2s var(--t-ease) both;
+}
+.lb-panel-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:0 4px 14px;border-bottom:1px solid rgba(255,255,255,.07)}
+.lb-panel-head h3{margin:0;font:600 20px/1 var(--font-display);letter-spacing:-.02em;color:#fff}
+.lb-panel-head span{font:500 11px/1 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--t-muted)}
+.lb-panel-head b{color:#fff;font-weight:500}
+.lb-seats{list-style:none;margin:0;padding:10px 0 0;display:grid;gap:4px}
+.lb-seat{
+  display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:12px;min-height:54px;padding:6px 10px 6px 8px;border-radius:14px;
+  transition:background .2s ease;animation:t-pop .45s calc(.3s + var(--i) * .05s) var(--t-ease) both;
+}
+.lb-seat:not(.is-open):hover{background:rgba(255,255,255,.035)}
+.lb-seat.is-me{background:rgba(var(--t-accent-rgb),.08);box-shadow:inset 0 0 0 1px rgba(var(--t-accent-rgb),.22)}
+.lb-seat .cap-token{--d:34px;justify-self:center}
+.lb-token-btn{justify-self:center}
+.lb-who{display:flex;flex-direction:column;gap:4px;min-width:0}
+.lb-who strong{font:600 15px/1.15 var(--font-text);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lb-who small{display:flex;gap:6px;align-items:center;font-size:12px;color:#8f9aad}
+.lb-tag{padding:2px 7px;border-radius:6px;background:rgba(var(--t-accent-rgb),.2);color:#c8d0ff;font:600 10px/1.3 var(--font-text);letter-spacing:.02em}
+.lb-tag.is-host{background:rgba(244,201,93,.14);color:var(--t-gold)}
+.lb-seat-no{font:500 11px/1 var(--font-mono);color:#5d6880}
+.lb-seat.is-open{min-height:44px}
+.lb-seat.is-open .lb-who strong{font-weight:500;font-size:14px;color:#5d6880}
+.lb-open-dot{justify-self:center;width:26px;height:26px;border-radius:50%;border:1.5px dashed rgba(255,255,255,.16)}
+
+.lb-status{display:flex;gap:10px;align-items:flex-start;margin:14px 0 0;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.035);font-size:13px;line-height:1.45;color:#b7c0d2}
+.lb-status-dot{flex:none;width:7px;height:7px;margin-top:6px;border-radius:50%;background:var(--t-accent)}
+.lb-actions{display:grid;grid-template-columns:auto 1fr;gap:10px;margin-top:14px}
+
+@keyframes lb-fade{from{opacity:0}to{opacity:1}}
+@keyframes lb-flip{0%{opacity:0;transform:rotateX(-90deg)}60%{opacity:1;transform:rotateX(12deg)}100%{opacity:1;transform:none}}
+@keyframes lb-pulse{50%{opacity:.45}}
+
+@media (max-width:980px){
+  #modalRoot .modal-bg.lb-screen{align-items:flex-start;padding:28px 16px}
+  .lb-stage{grid-template-columns:1fr;gap:28px}
+  .lb-title{max-width:none}
+}
+@media (max-width:560px){
+  .lb-sub{font-size:15px}
+  .lb-kicker-extra{display:none}
+  .lb-code-tiles{gap:6px}
+  .lb-code-tile{flex:1;width:auto;border-radius:11px}
+  .lb-code-actions{display:grid;grid-template-columns:1fr 1fr}
+  .lb-rules{flex-direction:column;align-items:stretch}
+  #modalRoot .lb-btn{padding:0 12px}
+}
+@media (prefers-reduced-motion:reduce){
+  .lb-screen *,#modalRoot .modal-bg.lb-screen{animation:none!important;transition:none!important}
+}

@@ -23,11 +23,8 @@
 
 /* Name: the player's own token colour sits inside the field */
 #setupScreen .setup-name{position:relative}
-#setupScreen .setup-avatar{
-  position:absolute;left:12px;top:50%;width:18px;height:18px;margin-top:-9px;border-radius:50%;
-  background:radial-gradient(circle at 32% 28%,#ffe3a3,#e7b34c 55%,#a97b25);box-shadow:0 0 0 2px rgba(231,179,76,.22);
-  pointer-events:none;
-}
+#setupScreen .setup-avatar{position:absolute;left:6px;top:50%;margin-top:-17px;z-index:1}
+#setupScreen .setup-avatar .cap-token{--d:24px}
 #setupScreen .setup-name .setup-input{height:46px;padding:0 14px 0 40px;font-size:15px;font-weight:600}
 #setupScreen .setup-input:focus{border-color:var(--su-accent);box-shadow:0 0 0 3px rgba(113,131,255,.18)}
 

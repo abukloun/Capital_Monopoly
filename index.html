@@ -17,6 +17,8 @@
 <link rel="stylesheet" href="css/setup.css">
 <link rel="stylesheet" href="css/rules-window.css">
 <link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/gameover.css">
+<link rel="stylesheet" href="css/lobby.css">
 </head>
 <body>
 <audio id="capitalMusic" preload="auto" loop aria-hidden="true">
@@ -29,6 +31,9 @@
 <audio id="capitalWinSfx" preload="auto" src="audio/victory.wav" aria-hidden="true"></audio>
 <audio id="capitalLoseSfx" preload="auto" src="audio/defeat.wav" aria-hidden="true"></audio>
 <div class="menu-bg" id="menuScreen">
+<div class="menu-audio-controls" id="menuAudioControls">
+  <button class="btn no menu-audio-btn" id="menuMusicBtn" type="button" aria-label="Music settings" title="Music settings">🎵</button>
+</div>
 <div class="menu-shell">
 <div class="menu-card">
 <p class="menu-kicker">Board game · 2 to 8 players</p>
@@ -41,9 +46,6 @@
 <button class="btn no wide capital-mp-menu-btn" id="btnResumeRoom" type="button" style="display:none"></button>
 <button class="btn no wide" id="btnHow">How to play</button>
 <button class="btn no wide" id="btnTutorial">🎓 Tutorial</button>
-</div>
-<div class="menu-audio-controls" id="menuAudioControls">
-  <button class="btn no menu-audio-btn" id="menuMusicBtn" type="button" aria-label="Music settings" title="Music settings">🎵</button>
 </div>
 </div>
 <div class="menu-deeds" aria-hidden="true">
@@ -62,7 +64,7 @@
 </div>
 <div class="setup-field">
 <label class="setup-label" for="nickInput">Your nickname</label>
-<div class="setup-name"><span class="setup-avatar" aria-hidden="true"></span><input class="setup-input" id="nickInput" maxlength="16" value="Player" autocomplete="nickname"/></div>
+<div class="setup-name"><button class="cap-token-btn setup-avatar" id="setupAvatar" type="button" aria-label="Change token colour" aria-haspopup="dialog" aria-expanded="false"><span class="cap-token"></span></button><input class="setup-input" id="nickInput" maxlength="16" value="Player" autocomplete="nickname"/></div>
 </div>
 <div class="setup-field">
 <label class="setup-label" id="countLabel">Total players (you + bots)</label>

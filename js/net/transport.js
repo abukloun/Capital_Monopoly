@@ -83,7 +83,7 @@ function mpEnsureSupabaseAuth(){
 }
 
 function mpChannelName(){return SUPABASE_CHANNEL_PREFIX+String(mp.room||"").toUpperCase();}
-function mpLocalPresence(){return {clientId:mp.clientId,name:mp.localName||"Player",host:!!mp.host,joinedAt:mp.joinedAt||Date.now()};}
+function mpLocalPresence(){return {clientId:mp.clientId,name:mp.localName||"Player",host:!!mp.host,joinedAt:mp.joinedAt||Date.now(),color:profileColor()};}
 function mpRequestSync(){
   if(!mp.active||mp.host||!mp.connected)return;
   if(mp.resyncTimer)return;
@@ -171,56 +171,73 @@ function mpRefreshMembersFromPresence(announce=true){
       if(meta?.clientId&&!list.some(x=>x.clientId===meta.clientId))list.push({...meta});
     });
     if(!list.some(x=>x.clientId===mp.clientId))list.push(mpLocalPresence());
-    const before=JSON.stringify(mp.members.map(x=>x.clientId).sort());
+    // A colour or name change is a lobby change too, not only who is here.
+    const sig=ms=>JSON.stringify(ms.map(x=>[x.clientId,x.name,x.color]).sort());
+    const before=sig(mp.members);
     mp.members=mpMembersSortedFrom(list);
     if(!mp.hostId){const host=mp.members.find(m=>m.host&&mpSecMayBeHost(m.clientId));if(host)mp.hostId=String(host.clientId);}
-    const after=JSON.stringify(mp.members.map(x=>x.clientId).sort());
+    const after=sig(mp.members);
     if(mp.host&&announce&&before!==after){mpSend({kind:"lobby",members:mp.members});if(modalKind==="mpLobby")mpShowLobby();mpServerDropIfEmpty();}
   }catch(e){console.warn("CAPITAL presence sync failed",e);}
 }
+/* Choosing a token colour in the lobby: remembered, published through
+   presence (the host re-announces the lobby on the change), drawn at once. */
+function mpPickColor(color){
+  if(!PLAYER_COLORS.includes(color)||mpGameRunning())return;
+  profileSet({color:color});
+  const me=mp.members.find(m=>m.clientId===mp.clientId);if(me)me.color=color;
+  mp.channel?.track(mpLocalPresence()).catch(()=>{});
+  if(mp.host)mpSend({kind:"lobby",members:mp.members});
+  if(modalKind==="mpLobby")mpShowLobby();
+}
 function mpShowLobby(options={}){
+  // The lobby is redrawn on every change, which replaces the token a picker hangs from.
+  if(typeof capCloseColorPicker==="function")capCloseColorPicker();
   const preview=!!options.preview;
   const members=preview?[
     {clientId:mp.clientId||"preview-host",name:"Player",host:true,joinedAt:1},
     {clientId:"preview-guest",name:"Friend",host:false,joinedAt:2}
   ]:mpMembersSorted();
   const room=preview?"DEMO42":mp.room;
-  const lobbyDieFace=(value,side)=>{
-    const spots={1:["2/2"],2:["1/1","3/3"],3:["1/1","2/2","3/3"],4:["1/1","1/3","3/1","3/3"],5:["1/1","1/3","2/2","3/1","3/3"],6:["1/1","2/1","3/1","1/3","2/3","3/3"]}[value]||["2/2"];
-    return `<i class="face-${side}" aria-hidden="true">${spots.map(pos=>`<b style="grid-area:${pos}"></b>`).join("")}</i>`;
-  };
-  const lobbyDie=(top,front,right)=>`<span class="capital-lobby-die">${lobbyDieFace(front,"front")}${lobbyDieFace(right,"right")}${lobbyDieFace(top,"top")}</span>`;
   const ownCount=members.length;
   const connecting=!!options.connecting;
   const ready=!preview&&!connecting&&mp.connected&&mp.host&&ownCount>=2;
   const status=preview?"Offline preview · sample players and room code. No room is created and no data is sent.":connecting?"Connecting securely to the room… This may take a few seconds.":ownCount<2?"Invite at least one friend to start the game.":mp.host?"You can start now or invite a few more friends first.":"The host will start the game when the table is ready.";
-  const roster=members.map((m,i)=>`<div class="capital-room-player" style="--seat-color:${PLAYER_COLORS[i]||PLAYER_COLORS[0]}"><span class="capital-room-avatar" aria-hidden="true">${escapeHtml(String(m.name||"Player").trim().charAt(0).toUpperCase()||"P")}</span><span class="capital-room-player-copy"><strong>${escapeHtml(m.name||"Player")}</strong><small>${m.host?`<span class="capital-room-host">Host</span>`:"Player"}${m.clientId===mp.clientId?` · <span class="capital-room-you">You</span>`:""}</small></span><span class="capital-room-seat">${String(i+1).padStart(2,"0")}</span></div>`).join("");
-  const emptySeats=Array.from({length:Math.max(0,8-ownCount)},(_,i)=>`<div class="capital-room-empty"><span aria-hidden="true">＋</span><span>Open seat ${ownCount+i+1}</span></div>`).join("");
-  modalRoot.innerHTML=`<div class="modal-bg capital-mp-bg capital-room-bg"><section class="modal capital-mp-modal capital-room-lobby${connecting?" is-connecting":""}" role="dialog" aria-modal="true" aria-labelledby="capitalRoomTitle">
-    <main class="capital-room-main">
-      <div><div class="capital-room-brand"><span class="capital-room-brand-mark" aria-hidden="true">♟</span><span>CAPITAL<small>BUY · BUILD · TRADE · WIN</small></span></div>
-        <header class="capital-room-intro"><span class="capital-room-kicker">${preview?"Lobby preview":connecting?"Connecting":"Multiplayer room"}</span><h2 id="capitalRoomTitle">${connecting?"Opening your game…":"Gather around the table."}</h2><p>${connecting?"Your room is being prepared. You can stay here while the connection starts.":"Bring your friends in, check the rules, and start building an empire together."}</p></header>
-        <div class="capital-lobby-board" aria-hidden="true">
-          <div class="capital-lobby-tile corner"><span>START</span><small>+ $200</small></div><div class="capital-lobby-tile gold"><span>Merchant</span><small>$220</small></div><div class="capital-lobby-tile pink"><span>CHANCE</span><small>Draw</small></div><div class="capital-lobby-tile gold"><span>Bank Ave.</span><small>$220</small></div><div class="capital-lobby-tile corner"><span>VACATION</span></div>
-          <div class="capital-lobby-tile blue"><span>Airport</span><small>$200</small></div><div class="capital-lobby-tile green"><span>Water Co.</span><small>$150</small></div><div class="capital-lobby-tile pink"><span>Surprise</span><small>Draw</small></div>
-          <div class="capital-lobby-tile corner"><span>VACATION</span></div><div class="capital-lobby-tile pink"><span>Surprise</span><small>Draw</small></div><div class="capital-lobby-tile blue"><span>Airport</span><small>$200</small></div><div class="capital-lobby-tile green"><span>Chest</span><small>Collect</small></div><div class="capital-lobby-tile corner"><span>JAIL</span></div>
-          <div class="capital-lobby-tile blue"><span>Airport</span><small>$200</small></div><div class="capital-lobby-tile gold"><span>Salt</span><small>$200</small></div><div class="capital-lobby-tile pink"><span>CHANCE</span><small>Draw</small></div>
-          <div class="capital-lobby-center"><small>THE GAME IS BETTER TOGETHER</small><div class="capital-lobby-dice">${lobbyDie(5,1,2)}${lobbyDie(4,1,5)}</div><strong>CAPITAL</strong></div>
-        </div>
-      </div>
-      <div class="capital-room-code-wrap"><div><span class="capital-room-code-label">${preview?"Sample room code":"Room code · share to invite"}</span><strong class="capital-room-code">${escapeHtml(room)}</strong></div><div class="capital-room-invite-actions"><button class="btn no capital-room-copy" id="mpCopyCode" type="button" ${preview?"disabled":""}>Copy code</button><button class="btn no capital-room-copy" id="mpCopyInvite" type="button" ${preview?"disabled":""}>Copy invite link</button></div></div>
-    </main>
-    <aside class="capital-room-sidebar"><div class="capital-room-roster-head"><h3>Players</h3><span class="capital-room-count"><b>${ownCount}</b> / 8 seats</span></div>
-      <div class="capital-room-roster" aria-label="Players in this room">${roster}${emptySeats}</div>
-      <div class="capital-room-status" role="status">${status}</div>
-      <div class="capital-room-rules"><span class="capital-room-rules-label">Game rules</span><strong>${escapeHtml(gameSettingsSummary(gameSettings))}</strong></div>
-      <div class="capital-room-actions"><button class="btn no" id="mpSettings" type="button" ${preview?"disabled":""}>Rules</button><button class="btn no" id="mpLeave" type="button">${preview?"Back":"Leave"}</button><button class="btn yes" id="mpStart" type="button" ${ready?"":"disabled"}>${preview?"Preview only":mp.host?"Start game":"Waiting for host"}<span aria-hidden="true">　→</span></button></div>
-    </aside>
-  </section></div>`;
+  const seatColors=assignPlayerColors(members.map(m=>m&&m.color));
+  const myIndex=members.findIndex(m=>m.clientId===mp.clientId);
+  const takenByOthers=new Set(seatColors.filter((_,i)=>i!==myIndex));
+  const myColor=myIndex>=0?seatColors[myIndex]:profileColor();
+  const token=(m,i)=>m.clientId===mp.clientId&&!preview
+    ?`<button type="button" class="cap-token-btn lb-token-btn" id="mpMyToken" aria-label="Change token colour" aria-haspopup="dialog" aria-expanded="false"><span class="cap-token" style="--pc:${seatColors[i]}"></span></button>`
+    :`<span class="cap-token" style="--pc:${seatColors[i]}" aria-hidden="true"></span>`;
+  const roster=members.map((m,i)=>`<li class="lb-seat${m.clientId===mp.clientId?" is-me":""}" style="--pc:${seatColors[i]};--i:${i}">${token(m,i)}<span class="lb-who"><strong>${escapeHtml(m.name||"Player")}</strong><small>${m.host?'<b class="lb-tag is-host">Host</b>':"Player"}${m.clientId===mp.clientId?'<b class="lb-tag">You</b>':""}</small></span><span class="lb-seat-no">${String(i+1).padStart(2,"0")}</span></li>`).join("");
+  const emptySeats=Array.from({length:Math.max(0,8-ownCount)},(_,i)=>`<li class="lb-seat is-open" style="--i:${ownCount+i}"><span class="lb-open-dot" aria-hidden="true"></span><span class="lb-who"><strong>Open seat</strong></span><span class="lb-seat-no">${String(ownCount+i+1).padStart(2,"0")}</span></li>`).join("");
+  const codeTiles=String(room||"······").split("").map((ch,i)=>`<span class="lb-code-tile" style="--i:${i}">${escapeHtml(ch)}</span>`).join("");
+  const kicker=preview?"Lobby preview":connecting?"Connecting":"Multiplayer room";
+  modalRoot.innerHTML=`<div class="modal-bg lb-screen${connecting?" is-connecting":""}"><section class="lb-stage" role="dialog" aria-modal="true" aria-labelledby="capitalRoomTitle">
+  <div class="lb-main">
+    <p class="lb-kicker"><span class="lb-live" aria-hidden="true"></span>${kicker}<span class="lb-kicker-extra"> · 2 to 8 players</span></p>
+    <h2 class="lb-title" id="capitalRoomTitle">${connecting?"Opening your room":"Gather around the table"}</h2>
+    <p class="lb-sub">${connecting?"The room is being prepared. Stay here, it takes a few seconds.":"Send the code to your friends. Everyone who joins takes a seat at the table, and the host starts the game."}</p>
+    <div class="lb-code">
+      <span class="lb-label">${preview?"Sample room code":"Room code"}</span>
+      <div class="lb-code-tiles" aria-label="Room code ${escapeHtml(String(room||"").split("").join(" "))}">${codeTiles}</div>
+      <div class="lb-code-actions"><button class="btn ${ownCount<2?"yes":"no"} lb-btn" id="mpCopyCode" type="button" ${preview||connecting?"disabled":""}>Copy code</button><button class="btn no lb-btn" id="mpCopyInvite" type="button" ${preview||connecting?"disabled":""}>Copy invite link</button></div>
+    </div>
+    <div class="lb-rules"><div><span class="lb-label">Room rules</span><strong>${escapeHtml(gameSettingsSummary(gameSettings))}</strong></div><button class="btn no lb-btn lb-btn-sm" id="mpSettings" type="button" ${preview?"disabled":""}>${mp.host?"Edit rules":"View rules"}</button></div>
+  </div>
+  <aside class="lb-panel" aria-label="Players in this room">
+    <div class="lb-panel-head"><h3>Players</h3><span><b>${ownCount}</b> / 8 seats</span></div>
+    <ol class="lb-seats">${roster}${emptySeats}</ol>
+    <p class="lb-status" role="status"><span class="lb-status-dot" aria-hidden="true"></span>${status}</p>
+    <div class="lb-actions"><button class="btn no lb-btn" id="mpLeave" type="button">${preview?"Back":"Leave room"}</button><button class="btn yes lb-btn" id="mpStart" type="button" ${ready?"":"disabled"}>${preview?"Preview only":mp.host?"Start game":"Waiting for host"}</button></div>
+  </aside>
+</section></div>`;
   modalOpen=true;modalKind=preview?"mpLobbyPreview":"mpLobby";
   const copyCode=()=>mpCopyRoomCode();
   if(!preview){
     modalRoot.querySelector("#mpCopyCode")?.addEventListener("click",copyCode);
+    modalRoot.querySelector("#mpMyToken")?.addEventListener("click",e=>capOpenColorPicker(e.currentTarget,{current:myColor,taken:takenByOthers,onPick:mpPickColor}));
     modalRoot.querySelector("#mpCopyInvite")?.addEventListener("click",()=>mpCopyText(mpInviteLink()).then(ok=>toast(ok?"Invite link copied.":"Copy failed.",ok?"ok":"warn")));
     modalRoot.querySelector("#mpStart")?.addEventListener("click",mpStartGame);
     modalRoot.querySelector("#mpLeave")?.addEventListener("click",mpLeaveRoom);

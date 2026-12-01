@@ -41,6 +41,10 @@ function profileRememberRoom(code){
   if(room.length!==6)return;
   profileSet({room:room,roomAt:Date.now()});
 }
+function profileColor(){
+  const c=profileGet().color;
+  return PLAYER_COLORS.includes(c)?c:PLAYER_COLORS[0];
+}
 function profileNickname(){
   const n=String(profileGet().name||"").trim().slice(0,16);
   return n||"";

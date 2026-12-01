@@ -49,6 +49,7 @@ function botRaiseCash(p,target=0,maxSteps=8){
 function declareBankruptcy(p,creditorId=null){
   if(!p||p.bankrupt)return true;
   p.bankrupt=true;
+  p.outRound=(Number(completedRounds)||0)+1;
   returnJailCards(p);
   const creditor=creditorId!=null?players[creditorId]:null;
   /* The creditor receives only the cash the debtor actually has. p.money can be

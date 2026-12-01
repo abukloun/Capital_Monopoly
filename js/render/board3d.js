@@ -317,6 +317,55 @@ function cap2dRollLiveDice(a,b,duration,onComplete){
   };
   requestAnimationFrame(frame);return true;
 }
+/* End-of-game dice: the board's own dice (same box, pip textures and light),
+   dropped and rolled once onto a fixed result, then frozen into a picture so
+   the WebGL context is released. Resolves false when WebGL is unavailable,
+   and the caller keeps its CSS dice. */
+function cap3dEndScreenDice(stage,a,b){
+  if(!stage)return Promise.resolve(false);
+  return cap3dEnsureThree().then(function(){
+    const T=window.THREE;if(!T||!T.WebGLRenderer||!stage.isConnected)return false;
+    const r=stage.getBoundingClientRect();if(r.width<2||r.height<2)return false;
+    const canvas=document.createElement("canvas");canvas.className="go-dice-canvas";canvas.setAttribute("aria-hidden","true");
+    const renderer=new T.WebGLRenderer({canvas:canvas,alpha:true,antialias:true,preserveDrawingBuffer:true});
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));renderer.setClearColor(0x000000,0);
+    if(T.SRGBColorSpace&&("outputColorSpace" in renderer))renderer.outputColorSpace=T.SRGBColorSpace;else if(T.sRGBEncoding)renderer.outputEncoding=T.sRGBEncoding;
+    renderer.setSize(Math.round(r.width),Math.round(r.height),false);
+    const scene=new T.Scene();scene.add(new T.HemisphereLight(0xffffff,0x9aa4b8,1.05));
+    const key=new T.DirectionalLight(0xffffff,1.2);key.position.set(2.5,4,3);scene.add(key);
+    const fill=new T.DirectionalLight(0xdfe8ff,.48);fill.position.set(-3,1,-2);scene.add(fill);
+    const camera=new T.PerspectiveCamera(25,r.width/r.height,.1,30);camera.position.set(.15,2.95,4.05);camera.lookAt(0,0,0);
+    const geo=cap3dDieGeo(1.1),mats=cap3dDieMaterials();
+    const targets=[cap3dDiceQuat(a,new T.Quaternion(),.78),cap3dDiceQuat(b,new T.Quaternion(),-.78)];
+    const dice=[-1,1].map(function(side){const m=new T.Mesh(geo,mats);m.position.set(side*.78,0,0);scene.add(m);return m;});
+    stage.appendChild(canvas);stage.classList.add("is-3d");
+    const finish=function(){
+      dice.forEach(function(m,i){m.position.y=0;m.quaternion.copy(targets[i]);});
+      renderer.render(scene,camera);
+      try{const img=new Image();img.className="go-dice-canvas";img.alt="";img.src=canvas.toDataURL("image/png");if(canvas.isConnected)canvas.replaceWith(img);}catch(_){}
+      geo.dispose();mats.forEach(function(m){if(m.map)m.map.dispose();m.dispose();});
+      renderer.dispose();if(renderer.forceContextLoss)renderer.forceContextLoss();
+    };
+    if(cap3dReducedMotion){finish();return true;}
+    const turns=[[-3,2,-1],[3,2,1]],dur=1300,delays=[150,310],start=performance.now();
+    const frame=function(now){
+      if(!stage.isConnected){finish();return;}
+      let done=true;
+      dice.forEach(function(m,i){
+        const p=Math.max(0,Math.min(1,(now-start-delays[i])/dur));if(p<1)done=false;
+        const ease=1-Math.pow(1-p,3),fade=1-ease;
+        // fall, land, one small bounce
+        m.position.y=p<.62?2.6*(1-Math.pow(p/.62,2)):.32*Math.sin((p-.62)/.38*Math.PI)*(1-(p-.62)/.38);
+        const spin=new T.Quaternion().setFromEuler(new T.Euler(turns[i][0]*Math.PI*2*fade,turns[i][1]*Math.PI*2*fade,turns[i][2]*Math.PI*2*fade));
+        m.quaternion.copy(targets[i]).multiply(spin);
+      });
+      if(done){finish();return;}
+      renderer.render(scene,camera);requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+    return true;
+  }).catch(function(){return false;});
+}
 function cap3dPipTexture(v){
   const cv=document.createElement("canvas");cv.width=128;cv.height=128;
   const ctx=cv.getContext("2d");

@@ -42,6 +42,15 @@ function rentLadder(t){
   return row||[0,0,0,0,0,0];
 }
 const PLAYER_COLORS = ['#e7b34c','#4ca6e7','#e05c5c','#4caf7d','#b877e0','#3ad1c4','#e0904c','#c7d63f'];
+/* Token colours for a table, in seat order. A seat keeps the colour it asked
+   for when that colour is in the palette and no earlier seat took it; every
+   other seat (bots, late or clashing picks) gets the first colour still free.
+   Every client runs this on the same member list, so all agree. */
+function assignPlayerColors(prefs){
+  const taken=new Set();
+  const picked=(prefs||[]).map(c=>{const ok=PLAYER_COLORS.includes(c)&&!taken.has(c)?c:null;if(ok)taken.add(ok);return ok;});
+  return picked.map(c=>{if(c)return c;const free=PLAYER_COLORS.find(x=>!taken.has(x))||PLAYER_COLORS[0];taken.add(free);return free;});
+}
 const BOT_NAMES_EN = ['Bot Anna','Bot Mark','Bot Irina','Bot Oleg','Bot Elena','Bot Timur','Bot Sofia','Bot Victor'];
 
 const tileEN = [

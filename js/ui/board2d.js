@@ -7,7 +7,7 @@ function applyLanguage(){
   const set=(sel,val)=>{const e=document.querySelector(sel);if(e)e.textContent=val;};
   set("#menuScreen .menu-sub",T("menuSub"));set("#btnPlay",T("play"));set("#btnHow",T("how"));set("#btnTutorial",T("tutorial"));
   set("#btnMultiplayer",T("multiplayer"));set("#btnJoin",T("join"));
-  set("#setupScreen .menu-title",T("setup"));const labs=document.querySelectorAll("#setupScreen .setup-label");if(labs[0])labs[0].textContent=T("nickname");if(labs[1])labs[1].textContent=T("players");if(labs[2])labs[2].textContent=T("startingMoney");const sm=document.getElementById("startingMoneySelect");if(sm){sm.setAttribute("aria-label",T("startingMoney"));sm.value=String(selectedStartingMoney);}
+  set("#setupScreen .menu-title",T("setup"));set('#setupScreen label[for="nickInput"]',T("nickname"));set("#countLabel",T("players"));set("#startingMoneyLabel",T("startingMoney"));const sm=document.getElementById("startingMoneySelect");if(sm){sm.setAttribute("aria-label",T("startingMoney"));sm.value=String(selectedStartingMoney);}
   set("#btnStart",T("start"));set("#btnBack",T("back"));set("#rollBtn",T("roll"));set("#quickLog",T("welcome"));set("#gameWrap .topbar p","BUILD YOUR EMPIRE");
   const hs=document.querySelectorAll("#gameWrap .panel h3");if(hs[0])hs[0].textContent=T("playersTitle");if(hs[1])hs[1].textContent=T("logTitle");if(hs[2])hs[2].textContent=T("actions");
   const tb=document.getElementById("tradeBtn");if(tb){tb.textContent=T("tradeBtn");tb.dataset.tooltip=mp.active?("Trade cash and properties with another player."):("Trade cash and properties with bots.");}

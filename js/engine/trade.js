@@ -127,38 +127,64 @@ function showGameOver(winner){
   const ranked=[...players].sort((a,b)=>{
     if(a.id===winnerId)return -1;if(b.id===winnerId)return 1;
     if(!!a.bankrupt!==!!b.bankrupt)return a.bankrupt?1:-1;
+    if(a.bankrupt&&b.bankrupt)return (b.outRound||0)-(a.outRound||0);
     return (b.money||0)-(a.money||0);
   });
   const humanRank=Math.max(1,(ranked.findIndex(p=>p.id===me?.id)+1)||ranked.length);
-  const propsOf=pl=>TILES.filter(t=>t.owner===pl.id&&["prop","station","util"].includes(t.type)).length;
-  const buildingsOf=pl=>TILES.filter(t=>t.owner===pl.id).reduce((n,t)=>n+(t.hotel?5:(t.houses||0)),0);
-  const winnerProps=winner?propsOf(winner):0;
-  const winnerBuildings=winner?buildingsOf(winner):0;
-  const avatar=(pl,large=false)=>`<div class="capital-win-avatar${large?" capital-win-avatar-lg":""}" style="--piece-color:${pl?.color||"#f6c84e"}" aria-hidden="true"><span class="win-avatar-shadow"></span><span class="win-avatar-base"></span><span class="win-avatar-body"><i class="win-avatar-tie"></i><i class="win-avatar-arm left"></i><i class="win-avatar-arm right"></i></span><span class="win-avatar-head"><i class="win-avatar-hair"></i><i class="win-avatar-eye left"></i><i class="win-avatar-eye right"></i></span></div>`;
-  const renderStanding=(pl,i)=>`<div class="capital-win-standing${pl.id===winnerId?" is-winner":""}${pl.bankrupt?" is-bankrupt":""}${pl.human?" is-human":""}"><div class="capital-win-place">${pl.id===winnerId?"🏆":`#${i+1}`}</div>${avatar(pl)}<div class="capital-win-player-info"><strong>${escapeHtml(playerLabel(pl))}</strong>${pl.bankrupt?`<span class="win-bankrupt">${"Bankrupt"}</span>`:`<span>${propsOf(pl)} ${(propsOf(pl)===1?"property":"properties")}</span>`}</div><div class="capital-win-money">$${Math.max(0,pl.money)}</div></div>`;
-  const allRows=ranked.map((pl,i)=>renderStanding(pl,i)).join("");
-  const winnerText=winner?escapeHtml(playerLabel(winner)):("No winner");
-  const victoryTitle="VICTORY!";
-  const defeatTitle="YOU LOST";
-  const completeLabel="GAME COMPLETE";
-  const victorySummary="The empire is yours.";
-  const defeatSummary="Your empire has fallen. The game is over.";
-  const againLabel="Play again";
-  const menuLabel="Main menu";
-  const standingsLabel="FINAL STANDINGS";
-  const propsLabel="Properties";
-  const buildingsLabel="Buildings";
-  const humanRankLabel="Your final place";
-  const humanStatus=me?.bankrupt?("Bankrupt"):("Eliminated");
-  const winnerCaption="Winner";
-  const rankCaption="Your final place";
-  const rootClass=humanWon?"capital-win-bg":"capital-defeat-bg capital-defeat-v2-bg";
-  const modalClass=humanWon?"capital-win-modal capital-win-modal-v2":"capital-win-modal capital-win-modal-v2 capital-defeat-modal-v2";
-  const title=humanWon?victoryTitle:defeatTitle;
-  const summary=humanWon?victorySummary:defeatSummary;
-  const icon=humanWon?"🏆":"✦";
-  const badge=humanWon?"01":"—";
-  modalRoot.innerHTML=`<div class="modal-bg ${rootClass}" data-gameover-screen="1"><div class="modal ${modalClass}" role="dialog" aria-label="${escapeHtml(title)}"><div class="capital-win-glow"></div><div class="capital-win-sparkles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="capital-win-topline"><span>${completeLabel}</span><b>${badge}</b></div><div class="capital-win-trophy capital-gameover-icon" aria-hidden="true">${icon}</div><div class="capital-win-kicker">${title}</div><div class="capital-win-summary">${summary}</div><div class="capital-win-hero ${humanWon?"":"capital-defeat-hero"}"><div class="capital-win-hero-avatar">${avatar(winner,true)}</div><div class="capital-win-hero-copy"><span>${winnerCaption}</span><strong>${winnerText}</strong><small>${winner?`${propsLabel}: <b>${winnerProps}</b> · ${buildingsLabel}: <b>${winnerBuildings}</b> · <b>$${Math.max(0,winner.money)}</b>`:""}</small></div></div>${humanWon?"":`<div class="capital-defeat-rank-v2"><span>${rankCaption}</span><strong>#${humanRank}</strong><em>${humanStatus}</em></div>`}<div class="capital-win-section-head"><span>${standingsLabel}</span><i></i></div><div class="capital-win-standings-scroll" aria-label="${"Final standings"}">${allRows}</div><div class="modal-btns capital-win-actions"><button class="btn yes" id="${humanWon?"goAgain":"goAgainDefeat"}">↻ ${againLabel}</button><button class="btn no" id="${humanWon?"goMenu":"goMenuDefeat"}">⌂ ${menuLabel}</button></div></div></div>`;
+  const round=(Number(completedRounds)||0)+1;
+  const owned=pl=>TILES.filter(t=>pl&&t.owner===pl.id&&["prop","station","util"].includes(t.type));
+  const netWorth=pl=>!pl||pl.bankrupt?0:Math.max(0,pl.money||0)+owned(pl).reduce((n,t)=>n+(t.mortgaged?Math.round((t.price||0)/2):(t.price||0))+(t.hotel?5:(t.houses||0))*(HOUSE_COST[t.group]||0),0);
+  const survived=pl=>Math.max(1,Math.min(round,pl.bankrupt?(pl.outRound||round):round));
+  // The board's own token: a ball in the player's colour with two eyes.
+  const avatar=(pl,large=false)=>`<span class="cap-token${large?" cap-token-lg":""}" style="--pc:${pl?.color||"#e7b34c"}" aria-hidden="true"></span>`;
+  const money=n=>"$"+Math.max(0,Math.round(n)).toLocaleString("en-US");
+  const count=(n,one,many)=>`${n} ${n===1?one:many}`;
+  const winnerName=winner?escapeHtml(playerLabel(winner)):"Nobody";
+  const winnerWorth=netWorth(winner);
+  // The winner's best cards, drawn like the title screen's deeds: flag, city, price.
+  const COUNTRY={"🇧🇷":"Brazil","🇺🇿":"Uzbekistan","🇹🇷":"Turkey","🇦🇪":"UAE","🇯🇵":"Japan","🇪🇸":"Spain","🇳🇱":"Netherlands","🇺🇸":"USA"};
+  const flagImage=t=>{const f=document.querySelector(`#tile-${t.id} .city-flag`);const img=f?getComputedStyle(f).backgroundImage:"none";return img&&img!=="none"?img:"";};
+  const deedKicker=t=>t.type==="station"?"Airport":t.type==="util"?"Utility":(COUNTRY[cityFlag(t.id)]||"City");
+  const deedColor=t=>t.type==="prop"?(GROUP_UI[t.group]||"#7183ff"):t.type==="station"?"#9aa6bd":"#e4bd48";
+  const deeds=owned(winner).sort((a,b)=>(b.price||0)-(a.price||0)).slice(0,5);
+  const deedHtml=(t,i,n)=>{const img=flagImage(t);const mid=(n-1)/2;return `<div class="go-deed" style="--g:${deedColor(t)};--i:${i};--o:${i-mid}">${img?`<span class="go-deed-flag" style='background-image:${img}'></span>`:`<span class="go-deed-flag go-deed-flag-emoji">${escapeHtml(cityFlag(t.id)||(t.type==="station"?"✈":"⚡"))}</span>`}<span class="go-deed-kicker">${escapeHtml(deedKicker(t))}</span><strong>${escapeHtml(tileLabel(t))}</strong><b>${money(t.price||0)}</b></div>`;};
+  const pips=n=>`<span class="go-face go-face-${n}">${"<i></i>".repeat(n)}</span>`;
+  const die=(i)=>`<div class="go-die" style="--i:${i}"><div class="go-cube">${[1,6,3,4,2,5].map(n=>pips(n)).join("")}</div></div>`;
+  const heroArt=humanWon
+    ?(deeds.length?`<div class="go-deeds" aria-hidden="true">${deeds.map((t,i)=>deedHtml(t,i,deeds.length)).join("")}</div>`:`<div class="go-dice is-win" aria-hidden="true">${die(0)}${die(1)}</div>`)
+    :`<div class="go-dice" aria-hidden="true">${die(0)}${die(1)}</div>`;
+  const confetti=humanWon?`<div class="go-confetti" aria-hidden="true">${Array.from({length:42},(_,i)=>{const c=[...players.map(p=>p.color),"#f4c95d","#7183ff"].filter(Boolean);return `<i style="--x:${(Math.random()*100).toFixed(1)}%;--d:${(Math.random()*.9).toFixed(2)}s;--t:${(2.2+Math.random()*1.4).toFixed(2)}s;--s:${(Math.random()*360).toFixed(0)}deg;--w:${(Math.random()*120-60).toFixed(0)}px;background:${c[i%c.length]}"></i>`;}).join("")}</div>`:"";
+  const title=humanWon?"Victory":(me?.bankrupt?"Bankrupt":"Game over");
+  const kicker=`${humanWon?"Game complete":"Game over"} · Round ${round}`;
+  const summary=humanWon
+    ?`Every rival is bankrupt. The table is yours after ${round} ${round===1?"round":"rounds"}.`
+    :`${winnerName} takes the table. You lasted ${survived(me||{})} of ${round} ${round===1?"round":"rounds"} and finish #${humanRank}.`;
+  const row=(pl,i)=>{const isW=pl.id===winnerId;const r=survived(pl);const pct=Math.round(r/round*100);
+    const status=isW?"Winner":pl.bankrupt?`Bankrupt · round ${r}`:"Still standing";
+    return `<li class="go-row${isW?" is-winner":""}${pl.bankrupt?" is-out":""}${me&&pl.id===me.id?" is-me":""}" style="--c:${pl.color||"#7183ff"};--i:${i}"><span class="go-rank">${i+1}</span>${avatar(pl)}<span class="go-who"><strong>${escapeHtml(playerLabel(pl))}${me&&pl.id===me.id?' <em>You</em>':""}</strong><small>${status}</small></span><span class="go-worth">${pl.bankrupt?"$0":money(netWorth(pl))}</span><span class="go-bar" aria-label="${r} of ${round} rounds"><span style="--p:${pct}%">${isW?"winner":r}</span></span></li>`;};
+  const rootClass=humanWon?"go-screen is-win":"go-screen is-lose";
+  modalRoot.innerHTML=`<div class="modal-bg ${rootClass}" data-gameover-screen="1">${confetti}<div class="go-stage" role="dialog" aria-modal="true" aria-labelledby="goTitle">
+<section class="go-hero">
+${heroArt}
+<p class="go-kicker">${kicker}</p>
+<h2 class="go-title" id="goTitle">${title}</h2>
+<p class="go-summary">${summary}</p>
+<div class="go-winner">${avatar(winner,true)}<div><span>${humanWon?"Net worth":"Winner"}</span><strong>${humanWon?`<span class="go-count" data-to="${winnerWorth}">${money(winnerWorth)}</span>`:`${winnerName} · ${money(winnerWorth)}`}</strong><small>${count(owned(winner).length,"property","properties")} · ${count(owned(winner).reduce((n,t)=>n+(t.hotel?1:0),0),"hotel","hotels")} · ${count(owned(winner).reduce((n,t)=>n+(t.hotel?0:(t.houses||0)),0),"house","houses")}</small></div></div>
+<div class="go-actions"><button class="btn yes go-btn" id="${humanWon?"goAgain":"goAgainDefeat"}" type="button">Play again</button><button class="btn no go-btn" id="${humanWon?"goMenu":"goMenuDefeat"}" type="button">Main menu</button></div>
+</section>
+<aside class="go-board" aria-label="Final standings">
+<div class="go-board-head"><h3>Final standings</h3><span>Rounds survived</span></div>
+<ol class="go-rows">${ranked.map(row).join("")}</ol>
+</aside>
+</div></div>`;
+  const diceStage=modalRoot.querySelector(".go-dice");
+  if(diceStage&&typeof cap3dEndScreenDice==="function")cap3dEndScreenDice(diceStage,humanWon?6:1,humanWon?6:1);
+  const counter=modalRoot.querySelector(".go-count");
+  if(counter&&!matchMedia("(prefers-reduced-motion: reduce)").matches){
+    const to=Number(counter.dataset.to)||0,t0=performance.now(),dur=1400;
+    const step=now=>{if(!counter.isConnected)return;const k=Math.min(1,(now-t0-500)/dur);counter.textContent=money(k<=0?0:to*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(step);};
+    requestAnimationFrame(step);
+  }
   const againButton=modalRoot.querySelector(humanWon?"#goAgain":"#goAgainDefeat");
   const menuButton=modalRoot.querySelector(humanWon?"#goMenu":"#goMenuDefeat");
   // A multiplayer room cannot be replayed locally: both buttons leave the room.

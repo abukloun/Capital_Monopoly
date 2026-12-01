@@ -111,7 +111,8 @@ button,input,select,textarea{font-family:var(--font-text)!important}
   justify-content:flex-start;text-align:left;padding-left:2px!important;
 }
 #menuScreen #menuButtons #btnHow:hover,#menuScreen #menuButtons #btnTutorial:hover{color:var(--t-ink)!important;background:transparent!important;border-color:transparent!important}
-#menuScreen .menu-audio-controls{position:absolute!important;top:0!important;right:0!important}
+/* music sits in the screen's top-right corner, clear of the title */
+#menuScreen .menu-audio-controls{position:absolute!important;top:max(24px,env(safe-area-inset-top))!important;right:max(24px,env(safe-area-inset-right))!important;z-index:5}
 #menuScreen .menu-audio-btn{width:44px;height:44px;border-radius:12px!important}
 
 /* deed cards: the game's own property cards, real prices and rents, the
@@ -234,3 +235,75 @@ button,input,select,textarea{font-family:var(--font-text)!important}
 @media (prefers-reduced-motion:reduce){
   *,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+/* the board's token: a ball in the player's colour with two eyes (css/board-2d.css) */
+.cap-token{
+  --d:38px;--pc:#e7b34c;--hi:color-mix(in srgb,var(--pc) 55%,#fff);--lo:color-mix(in srgb,var(--pc) 74%,#17132a);
+  position:relative;flex:none;display:block;width:var(--d);height:var(--d);border-radius:50%;isolation:isolate;
+  background:radial-gradient(circle at 31% 24%,var(--hi) 0%,var(--pc) 51%,var(--lo) 100%);
+  box-shadow:inset calc(var(--d)*-.085) calc(var(--d)*-.11) calc(var(--d)*.17) rgba(9,7,19,.21),inset calc(var(--d)*.037) calc(var(--d)*.05) calc(var(--d)*.11) rgba(255,255,255,.25),0 calc(var(--d)*.1) calc(var(--d)*.2) rgba(5,4,11,.42);
+}
+.cap-token::before,.cap-token::after{
+  content:"";position:absolute;right:calc(var(--d)*.085);width:calc(var(--d)*.293);height:calc(var(--d)*.329);border-radius:50%;
+  background:radial-gradient(ellipse 8% 8% at 63% 38%,#fff 98%,transparent 100%),radial-gradient(ellipse 31% 33% at 67% 43%,#12111b 98%,transparent 100%),radial-gradient(ellipse at 40% 34%,#fff 0 62%,#e1e2ea 100%);
+  box-shadow:0 calc(var(--d)*.024) calc(var(--d)*.05) rgba(23,19,38,.33),inset 0 0 0 1px rgba(255,255,255,.65);
+}
+.cap-token::before{top:calc(var(--d)*.146)}
+.cap-token::after{top:calc(var(--d)*.524)}
+.cap-token-lg{--d:58px;animation:cap-bob 2.6s ease-in-out infinite}
+@keyframes cap-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+
+
+/* the player's own token is a button that opens the colour picker */
+.cap-token-btn{position:relative;display:grid;place-items:center;width:34px;height:34px;padding:0;border:0;border-radius:50%;background:transparent;cursor:pointer;
+  transition:transform .2s var(--t-ease),box-shadow .2s ease}
+.cap-token-btn:after{content:"";position:absolute;right:-1px;bottom:-1px;width:13px;height:13px;border-radius:50%;
+  background:var(--t-surface-3) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5 6 7.5 9 4.5' fill='none' stroke='%23e6eaff' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/9px no-repeat;
+  box-shadow:0 0 0 2px var(--t-bg);transition:transform .2s var(--t-ease)}
+.cap-token-btn:hover{transform:scale(1.08)}
+.cap-token-btn:active{transform:scale(.96)}
+.cap-token-btn[aria-expanded="true"]{box-shadow:0 0 0 3px rgba(var(--t-accent-rgb),.45)}
+.cap-token-btn[aria-expanded="true"]:after{transform:rotate(180deg)}
+.cap-token-btn:focus-visible{outline:2px solid var(--t-accent);outline-offset:3px}
+
+/* colour picker card */
+.cap-color-pop{
+  --ox:28px;position:fixed;z-index:50000;width:264px;padding:14px;border-radius:18px;
+  background:linear-gradient(180deg,rgba(27,36,50,.98),rgba(16,21,31,.98));
+  border:1px solid rgba(255,255,255,.1);box-shadow:0 24px 60px rgba(0,0,0,.55),0 0 0 1px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.06);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  transform-origin:var(--ox) top;animation:cap-pop-in .2s var(--t-ease) both;
+}
+.cap-color-pop.is-above{transform-origin:var(--ox) bottom}
+.cap-color-pop:before{content:"";position:absolute;top:-6px;left:calc(var(--ox) - 6px);width:12px;height:12px;transform:rotate(45deg);
+  background:rgba(27,36,50,.98);border-left:1px solid rgba(255,255,255,.1);border-top:1px solid rgba(255,255,255,.1)}
+.cap-color-pop.is-above:before{top:auto;bottom:-6px;transform:rotate(225deg);background:rgba(16,21,31,.98)}
+.cap-color-pop.is-closing{animation:cap-pop-out .14s ease both}
+.cap-color-pop-head{display:flex;align-items:center;gap:12px;padding:2px 4px 12px;margin-bottom:12px;border-bottom:1px solid rgba(255,255,255,.07)}
+.cap-color-pop-head .cap-token{--d:40px;transition:background .2s ease}
+.cap-color-pop-head strong{display:block;font:600 15px/1.2 var(--font-display);letter-spacing:-.02em;color:#fff}
+.cap-color-pop-head small{display:block;margin-top:3px;font-size:12px;color:var(--t-muted)}
+.cap-color-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.cap-color{position:relative;display:grid;place-items:center;width:100%;aspect-ratio:1;padding:0;border-radius:14px;cursor:pointer;
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);transition:transform .18s var(--t-ease),border-color .18s ease,background .18s ease}
+.cap-color .cap-token{--d:32px}
+.cap-color:hover:not(:disabled){transform:translateY(-2px);background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.16)}
+.cap-color:active:not(:disabled){transform:translateY(0) scale(.95)}
+.cap-color.sel{border-color:var(--t-accent);background:rgba(var(--t-accent-rgb),.16);box-shadow:0 0 0 3px rgba(var(--t-accent-rgb),.2)}
+.cap-color.sel:after{content:"";position:absolute;right:5px;top:5px;width:14px;height:14px;border-radius:50%;
+  background:var(--t-accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 6.2 5.1 8.2 9 4' fill='none' stroke='white' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/10px no-repeat}
+.cap-color:disabled{cursor:not-allowed}
+.cap-color:disabled .cap-token{opacity:.3;filter:grayscale(.5)}
+.cap-color-taken{position:absolute;inset:auto 0 6px;margin:auto;width:fit-content;padding:2px 5px;border-radius:5px;background:rgba(0,0,0,.5)}
+.cap-color-taken:before{content:"Taken";font:600 8px/1 var(--font-text);letter-spacing:.06em;text-transform:uppercase;color:#c3cad8}
+.cap-color:focus-visible{outline:2px solid var(--t-accent);outline-offset:2px}
+@keyframes cap-pop-in{from{opacity:0;transform:translateY(-6px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes cap-pop-out{to{opacity:0;transform:translateY(-4px) scale(.96)}}
+
+/* multiplayer lobby: seats show the token */
+.capital-room-player .capital-room-token{--d:34px}
+.capital-room-token-btn{flex:0 0 34px}
+
+@media (prefers-reduced-motion:reduce){.cap-token-lg,.cap-color-pop,.cap-color-pop.is-closing{animation:none}.cap-color,.cap-token-btn{transition:none}}
+/* on the title screen the music settings open under the corner button */
+html:has(#menuScreen:not([style*="none"])) #capitalMusicSettings{top:calc(max(24px,env(safe-area-inset-top)) + 56px);bottom:auto;right:max(24px,env(safe-area-inset-right));transform-origin:top right}

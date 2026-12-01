@@ -122,12 +122,14 @@ function startGame(startingMoneyOverride=null){
   if(mp.active){
     const members=mp.pendingStart&&mp.pendingStart.length?mpMembersSortedFrom(mp.pendingStart):mpMembersSorted();
     mp.members=members;
-    players=members.map((m,i)=>({id:i,name:m.name||"Player",human:true,mpClientId:m.clientId,color:PLAYER_COLORS[i],money:startingMoney,pos:0,inJail:false,jailAttempts:0,getOutCards:0,doubles:0,bankrupt:false}));
+    const seatColors=assignPlayerColors(members.map(m=>m&&m.color));
+    players=members.map((m,i)=>({id:i,name:m.name||"Player",human:true,mpClientId:m.clientId,color:seatColors[i],money:startingMoney,pos:0,inJail:false,jailAttempts:0,getOutCards:0,doubles:0,bankrupt:false}));
     mp.pendingStart=null;
   }else{
-    players=[{id:0,name:nick,human:true,color:PLAYER_COLORS[0],money:startingMoney,pos:0,inJail:false,jailAttempts:0,getOutCards:0,doubles:0,bankrupt:false}];
+    const seatColors=assignPlayerColors([profileColor()].concat(Array(count-1).fill(null)));
+    players=[{id:0,name:nick,human:true,color:seatColors[0],money:startingMoney,pos:0,inJail:false,jailAttempts:0,getOutCards:0,doubles:0,bankrupt:false}];
     const names=BOT_NAMES_EN;
-    for(let i=1;i<count;i++)players.push({id:i,name:names[i-1],human:false,color:PLAYER_COLORS[i],money:startingMoney,pos:0,inJail:false,jailAttempts:0,getOutCards:0,doubles:0,bankrupt:false,personality:personalityForBot(i)});
+    for(let i=1;i<count;i++)players.push({id:i,name:names[i-1],human:false,color:seatColors[i],money:startingMoney,pos:0,inJail:false,jailAttempts:0,getOutCards:0,doubles:0,bankrupt:false,personality:personalityForBot(i)});
   }
   // RichUp-style random seat order: shuffle a copy so the lobby roster stays
   // untouched, then hand out board seats in the shuffled order.

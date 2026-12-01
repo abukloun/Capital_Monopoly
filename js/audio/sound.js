@@ -362,7 +362,7 @@ function installMusicSettings(){
   if(range)range.oninput=()=>setMusicVolume(range.value);
   const sfxRange=document.getElementById("capitalSfxRange");if(sfxRange)sfxRange.oninput=()=>setSfxVolume(sfxRange.value);
   if(close)close.onclick=()=>toggleMusicSettings(false);
-  document.addEventListener("pointerdown",e=>{const panel=document.getElementById("capitalMusicSettings"),button=document.getElementById("capitalMusicSettingsBtn");if(panel&&panel.classList.contains("open")&&!panel.contains(e.target)&&e.target!==button)toggleMusicSettings(false);},{passive:true});
+  document.addEventListener("pointerdown",e=>{const panel=document.getElementById("capitalMusicSettings"),button=document.getElementById("capitalMusicSettingsBtn");if(panel&&panel.classList.contains("open")&&!panel.contains(e.target)&&!(button&&button.contains(e.target))&&!e.target.closest?.("#menuMusicBtn"))toggleMusicSettings(false);},{passive:true});
   updateMusicVolumeUI();
 }
 
