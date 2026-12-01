@@ -54,6 +54,32 @@ function closeHumanAction(p,action){
   if(!validTurn(p)||state!==STATES.TILE_ACTION)return;clearModal();if(typeof action==="function")action();else completeTileAction(p);
 }
 
+/* Leaving jail. Paying the fine opens the cell and ends the turn on Just
+   Visiting, with no roll. The Get Out of Jail Free card opens the cell and the
+   player keeps the turn, rolling with Roll Dice when ready.
+   Shared by the local jail dialog and the host acting on a guest's choice. */
+function leaveJail(p,how){
+  if(!p||!p.inJail)return false;
+  if(how==="pay"){
+    const fineAmt=jailFineAmount();if(p.money<fineAmt)return false;
+    clearModal();p.money-=fineAmt;addVacationCash(fineAmt);SFX.penalty();
+    log(`${playerLabel(p)} pays $${fineAmt} and leaves Jail.`);
+    showActionEvent("jailfee",p,{titleEn:"JAIL FEE PAID",detailEn:`Paid $${fineAmt} to leave Jail`,amount:-fineAmt,icon:"🔓",tone:"red",duration:1450});
+  }else{
+    if(!(p.getOutCards>0))return false;
+    clearModal();useJailCard(p);SFX.coin();
+    log(`${playerLabel(p)} uses a Get Out of Jail Free card and leaves Jail.`);
+  }
+  p.inJail=false;p.jailAttempts=0;
+  renderPlayers();renderTokens();
+  // Paying ends the turn: the player stays on Just Visiting and rolls next turn.
+  if(how==="pay"){endTurn(p);return true;}
+  if(state!==STATES.WAITING_FOR_ROLL)setState(STATES.WAITING_FOR_ROLL);
+  updateBadge();
+  if(mp.active&&mp.host)mpPublishSnapshot(true);
+  return true;
+}
+
 function showJailModal(p){
   const remoteTurn=mp.active&&mp.host&&!mpIsLocalPlayer(p);
   const jailHtml=`<div class="modal-bg"><div class="modal"><h3>You're in Jail</h3><p>${"Choose how to leave."}</p><div class="modal-btns" style="flex-wrap:wrap"><button class="btn yes" id="jRoll">Roll for a double</button><button class="btn no" id="jPay" ${p.money<jailFineAmount()?"disabled":""}>Pay $${jailFineAmount()}</button>${p.getOutCards?`<button class="btn no" id="jCard">Use Get Out of Jail Free</button>`:""}</div></div></div>`;
@@ -68,8 +94,8 @@ function showJailModal(p){
   const root=openModal(jailHtml,"jail");
   if(!root)return;
   root.querySelector("#jRoll").onclick=()=>{if(remoteTurn)return;clearModal();beginTurnRoll(p,true);};
-  root.querySelector("#jPay").onclick=()=>{const fineAmt=jailFineAmount();if(remoteTurn||p.money<fineAmt)return;clearModal();p.money-=fineAmt;addVacationCash(fineAmt);SFX.penalty();p.inJail=false;p.jailAttempts=0;log(`${playerLabel(p)} pays $${fineAmt} and leaves Jail.`);showActionEvent("jailfee",p,{titleEn:"JAIL FEE PAID",detailEn:`Paid $${fineAmt} to leave Jail`,amount:-fineAmt,icon:"🔓",tone:"red",duration:1450});renderPlayers();if(checkBankrupt(p,null)){endTurn(p);return;}beginTurnRoll(p,false);};
-  const card=root.querySelector("#jCard");if(card)card.onclick=()=>{if(remoteTurn||!(p.getOutCards>0))return;clearModal();useJailCard(p);p.inJail=false;p.jailAttempts=0;SFX.coin();log(`${playerLabel(p)} uses a Get Out of Jail Free card and leaves Jail.`);beginTurnRoll(p,false);};
+  root.querySelector("#jPay").onclick=()=>{if(!remoteTurn)leaveJail(p,"pay");};
+  const card=root.querySelector("#jCard");if(card)card.onclick=()=>{if(!remoteTurn)leaveJail(p,"card");};
   // Clicking the backdrop only hides the dialog; "Roll Dice" reopens it. It no longer forfeits the turn.
   root.onclick=e=>{if(!remoteTurn&&e.target===root)clearModal();};
 }

@@ -186,8 +186,7 @@ function mpExecuteAction(msg){
   if(a.type==="jailRoll"||a.type==="jailPay"||a.type==="jailCard"){
     if(!isTurn||modalKind!=="jail")return;
     if(a.type==="jailRoll"){clearModal();beginTurnRoll(p,true);return;}
-    if(a.type==="jailPay"){const fineAmt=jailFineAmount();if(p.money<fineAmt)return;clearModal();p.money-=fineAmt;addVacationCash(fineAmt);SFX.penalty();p.inJail=false;p.jailAttempts=0;log(`${playerLabel(p)} pays $${fineAmt} and leaves Jail.`);renderPlayers();if(checkBankrupt(p,null)){endTurn(p);return;}beginTurnRoll(p,false);return;}
-    if(p.getOutCards<=0)return;clearModal();useJailCard(p);p.inJail=false;p.jailAttempts=0;SFX.coin();log(`${playerLabel(p)} uses a Get Out of Jail Free card and leaves Jail.`);beginTurnRoll(p,false);return;
+    leaveJail(p,a.type==="jailPay"?"pay":"card");return;
   }
 
   if(a.type==="cardOk"){

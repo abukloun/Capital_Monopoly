@@ -71,6 +71,8 @@ function buildBoard(){
     if(isLeft||isRight)div.innerHTML=`<div class="tile-side-content">${div.innerHTML}</div>`;
     const flag=cityFlag(t.id);if(flag)div.insertAdjacentHTML("beforeend",`<span class="city-flag" aria-label="${flag}" title="${escapeHtml(tileLabel(t))}">${flag}</span>`);
     const tok=document.createElement("div");tok.className="tokens";tok.id="tok-"+t.id;div.appendChild(tok);
+    // The jail corner has a cell over its drawn bars: prisoners stand there, visitors on the tile itself.
+    if(t.type==="jail")div.insertAdjacentHTML("beforeend",`<div class="jail-cell"><div class="tokens jail-tokens" id="tok-jail"></div></div>`);
     if(["prop","station","util"].includes(t.type)){div.style.cursor="pointer";div.addEventListener("click",()=>openPropertyModal(t.id));}
     boardEl.appendChild(div);
   });
@@ -127,13 +129,16 @@ function renderTokens(){
     }
   }
   TILES.forEach(t=>{const e=document.getElementById("tok-"+t.id);if(e)e.innerHTML="";});
+  const jailCell=document.getElementById("tok-jail");if(jailCell)jailCell.innerHTML="";
   const occupied=new Map();
   players.filter(p=>p&&!p.bankrupt).forEach(p=>{
     if(movingPlayerId!=null && String(p.id)===String(movingPlayerId))return;
-    const e=document.getElementById("tok-"+p.pos);
+    const jailed=p.inJail&&TILES[p.pos]?.type==="jail"&&jailCell;
+    const e=jailed?jailCell:document.getElementById("tok-"+p.pos);
     if(!e)return;
-    const index=occupied.get(p.pos)||0;
-    occupied.set(p.pos,index+1);
+    const slot=jailed?"jail":p.pos;
+    const index=occupied.get(slot)||0;
+    occupied.set(slot,index+1);
     const d=document.createElement("div");
     d.className="player-piece"+(players[turn]===p&&state!==STATES.GAME_OVER?" is-turn":"");
     d.dataset.playerId=p.id;
