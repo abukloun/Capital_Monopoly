@@ -300,10 +300,11 @@ button,input,select,textarea{font-family:var(--font-text)!important}
 @keyframes cap-pop-in{from{opacity:0;transform:translateY(-6px) scale(.94)}to{opacity:1;transform:none}}
 @keyframes cap-pop-out{to{opacity:0;transform:translateY(-4px) scale(.96)}}
 
-/* multiplayer lobby: seats show the token */
-.capital-room-player .capital-room-token{--d:34px}
-.capital-room-token-btn{flex:0 0 34px}
 
 @media (prefers-reduced-motion:reduce){.cap-token-lg,.cap-color-pop,.cap-color-pop.is-closing{animation:none}.cap-color,.cap-token-btn{transition:none}}
 /* on the title screen the music settings open under the corner button */
 html:has(#menuScreen:not([style*="none"])) #capitalMusicSettings{top:calc(max(24px,env(safe-area-inset-top)) + 56px);bottom:auto;right:max(24px,env(safe-area-inset-right));transform-origin:top right}
+
+/* event popups (tax, rent, jail…): the player's board token */
+.capital-action-avatar{display:grid;place-items:center}
+.capital-action-avatar .cap-token{--d:40px}

@@ -107,8 +107,8 @@ function propertyRentTableHtml(t){
 }
 const actionEventQueue=[];let actionEventBusy=false,actionEventTimer=null;
 function actionEventAvatar(p){
-  if(!p)return `<div class="capital-action-avatar neutral"><span class="win-avatar-shadow"></span><span class="win-avatar-base"></span><span class="win-avatar-body"></span><span class="win-avatar-head"></span></div>`;
-  return `<div class="capital-action-avatar" style="--piece-color:${p.color||"#f6c84e"}" aria-hidden="true"><span class="win-avatar-shadow"></span><span class="win-avatar-base"></span><span class="win-avatar-body"><i class="win-avatar-tie"></i><i class="win-avatar-arm left"></i><i class="win-avatar-arm right"></i></span><span class="win-avatar-head"><i class="win-avatar-hair"></i><i class="win-avatar-eye left"></i><i class="win-avatar-eye right"></i></span></div>`;
+  // The board's own token, in the player's colour (grey when nobody is named).
+  return `<div class="capital-action-avatar${p?"":" neutral"}" aria-hidden="true"><span class="cap-token" style="--pc:${p?.color||"#8f9aad"}"></span></div>`;
 }
 function showActionEvent(kind,p,{titleEn,detailEn="",amount=null,icon="✦",tone="gold",duration=1450}={}){
   actionEventQueue.push({kind,p,titleEn,detailEn,amount,icon,tone,duration,at:Date.now()});
