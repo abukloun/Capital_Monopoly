@@ -268,7 +268,7 @@ function resolveRoll(p,d1,d2,jailRoll){
   // that light up.
   if(isDouble&&!cap3dReducedMotion)try{cap3dFxDouble&&cap3dFxDouble();}catch(_){}
   if(isDouble)try{SFX.double();}catch(_){}
-  log(`${playerLabel(p)} rolled ${d1} + ${d2} = ${total}${isDouble?" — double, another turn!":"."}`);tutorialAfterRoll();
+  log(`${playerLabel(p)} rolled ${d1} + ${d2} = ${total}${isDouble&&!jailRoll?" — double, another turn!":"."}`);tutorialAfterRoll();
   if(jailRoll){
     if(isDouble){p.inJail=false;p.jailAttempts=0;p.doubles=0;extraTurnPending=false;log(`${playerLabel(p)} rolled a double (${d1} + ${d2}) and leaves Jail.`);showActionEvent("jailfree",p,{titleEn:"OUT OF JAIL",detailEn:`Double ${d1} + ${d2}`,icon:"🔓",tone:"green",duration:1350});SFX.coin();}
     else{p.jailAttempts=(p.jailAttempts||0)+1;if(p.jailAttempts>=3){const fineAmt=jailFineAmount();requirePayment(p,fineAmt,null,"Jail fine · three failed double rolls",settled=>{if(settled){addVacationCash(fineAmt);SFX.penalty();p.inJail=false;p.jailAttempts=0;p.doubles=0;extraTurnPending=false;log(`${playerLabel(p)} failed to roll a double three times, pays $${fineAmt} and moves ${total}.`);showActionEvent("jailfee",p,{titleEn:"JAIL FEE PAID",detailEn:"Three failed double rolls",amount:-fineAmt,icon:"🔓",tone:"red",duration:1450});renderPlayers();if(validTurn(p)){animateMove(p,total,()=>landPlayer(p));return;}}renderPlayers();endTurn(p);});return;}else{log(`${playerLabel(p)} failed the Jail roll (${d1} + ${d2}) and stays in Jail.`);endTurn(p);return;}}
